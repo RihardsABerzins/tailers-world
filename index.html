@@ -18,9 +18,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js?v=4"></script>
 <script>window.twIsAdmin=window.twIsAdmin||(()=>false);</script>
-<script src="tw-common.js?v=14"></script>
+<script src="tw-common.js?v=15"></script>
 <script src="tw-social.js?v=4"></script>
-<script src="tw-ach.js?v=11"></script>
+<script src="tw-ach.js?v=12"></script>
 <style>
   :root{--bg:#120f24;--card:#1f1a3a;--line:#ffffff1f;--text:#fff8ff;--muted:#c4bde6;--pink:#ff5fa2;--yellow:#ffd34d;--blue:#5ac8ff;--green:#7cff8a;--red:#ff6b7a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -296,6 +296,7 @@ const GAMES=[
 const SUPPORT_URL='';
 
 const $=id=>document.getElementById(id);
+try{ sessionStorage.removeItem('twFrom'); }catch(e){} // Tailers pilsēta: no sākumlapas atvērta spēle atgriežas sākumlapā
 const grid=$('grid');
 GAMES.forEach((g,i)=>{
   const d=document.createElement('div'); d.className='card'; d.style.animationDelay=(.15+i*.1)+'s';
@@ -303,6 +304,10 @@ GAMES.forEach((g,i)=>{
     <div class="btns"><a class="btn play" href="${g.url}">▶ Spēlēt</a>${g.players?`<a class="btn ghost" href="${g.players}">👥 Citi spēlētāji</a>`:''}</div></div>`;
   grid.appendChild(d);
 });
+// nākamā spēle – testā, redzama ar bildi, bet aizslēgta; admini/moderatori var testēt
+const soon=document.createElement('div'); soon.className='card soon'; soon.id='paCard'; soon.style.display='none'; // pagaidām kartīti redz tikai admini/moderatori
+soon.innerHTML=`<div class="thumb" style="position:relative"><img class="thumb" src="pasaule/cover.webp" alt="Tailers pilsēta" style="filter:grayscale(.55) brightness(.7)"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px">🔒</span></div><div class="body"><p class="title">🌍 Tailers pilsēta</p><p class="desc">Drīzumā! Skraidi pa pilsētu kopā ar draugiem, audzē fermu, šķil dzīvniekus, izpēti Krāsu tuneļus un ieej visās spēlēs.</p><div class="btns"><a class="btn play" id="paTest" href="pasaule/index.html" style="display:none">🛠 Testēt (admins)</a></div></div>`;
+grid.appendChild(soon);
 if(SUPPORT_URL){ const b=$('supportBtn'); b.href=SUPPORT_URL; b.target='_blank'; b.rel='noopener'; b.textContent='💛 Atbalstīt'; b.removeAttribute('aria-disabled'); }
 
 // ---- drauga uzaicinājums (?draugs=lietotājvārds) ----
@@ -371,7 +376,7 @@ let ME=null, HB=null;
 function paintMe(){ if(!ME) return; const disp=TW.display(ME.name,ME.nick), r=TW.role(ME.uid), mc=TWA.count(TWA.owned), fancy=r||mc>=50;
   $('meName').innerHTML=fancy?(r?'':'👤 ')+TW.nameHTML(disp,ME.uid,mc):'👤 '+disp.replace(/[<>&]/g,'');
   $('hello').innerHTML=`Sveiks, ${fancy?TW.nameHTML(disp,ME.uid,mc):disp.replace(/[<>&]/g,'')}! <span class="wave">👋</span>`;
-  $('panelLink').style.display=r?'inline-flex':'none'; }
+  $('panelLink').style.display=r?'inline-flex':'none'; const pt=$('paTest'); if(pt){ pt.style.display=r?'inline-flex':'none'; $('paCard').style.display=r?'':'none'; } }
 document.addEventListener('tw-roles',paintMe); document.addEventListener('tw-medals',paintMe);
 function curLang(){ try{ return localStorage.getItem('twLang')||'lv'; }catch(e){ return 'lv'; } }
 function paintLang(l){ document.querySelectorAll('#profForm .seg button').forEach(b=>b.classList.toggle('on',b.dataset.l===l)); }

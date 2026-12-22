@@ -1,0 +1,124 @@
+// Tailers pilsēta – atvērtā pasaule (3. persona, three.js r128): skraidi pa pilsētu, pie spēļu dēļiem ieej citās spēlēs, ferma, Krāsu tuneļi, darbiņi.
+// core.js – palīgi, saglabāšana, logi, skaņa, renderētājs, modeļu ielāde un ģeometriju „cepšana”. Teksti latviski.
+// Dati: users/{uid}/pasaule (progress), presence/pasaule/{uid} (citi spēlētāji), chat/pasaule (frāzes), nauda – kopīgais maciņš, tēls – users/{uid}/look.
+'use strict';
+const $ = id => document.getElementById(id), T3 = THREE;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const wrapA = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const levelOf = xp => { let l = 1, need = 100; while (xp >= need) { xp -= need; l++; need = 100 + 50 * (l - 1); } return { l, cur: xp, need }; };
+const viewH = () => window.TW && TW.viewH ? TW.viewH() : innerHeight;
+const eur = n => (n < 0 ? '−€' : '€') + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+$)/g, ' ');
+const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+const nowMs = () => window.TW && TW.now ? TW.now() : Date.now();
+
+// ================= Saglabāšana =================
+const SAVE0 = () => ({ v: 1, xp: 0, farm: { plots: {}, size: 6, seeds: { burkans: 3 }, bag: {}, water: 0, hen: 0, egg: 0, tut: 0 }, tun: { best: 0, runs: 0, paint: 0, up: {} }, pets: [], pet: -1, eggs: {}, veh: {}, home: {}, homeOwn: 0,
+  stars: {}, obby: 0, obbyT: 0, quests: null, st: { harvest: 0, jobs: 0, fish: 0, goals: 0, stars: 0, freed: 0, boss: 0, hatch: 0, km: 0, games: 0, water: 0 }, fishLog: {}, dex: {}, pos: null, tut: 0 });
+let save = SAVE0(), wallet = 0, UID = null, NAME = '', NICK = '';
+let LOOK = { ch: 'male-a', skin: '#f2c9a0', hood: 'auto', hat: 'cap', cap: 'orig', mask: 'none', pants: 'orig' };
+let OPT = { gfx: true, sens: 1, inv: false }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('paOpt')) || {}); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('paOpt', JSON.stringify(OPT)); } catch (e) {} };
+const LKEY = () => 'paSave' + (UID ? ':' + UID : '');
+const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); });
+  ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {}; };
+let dirty = 0, lastSave = 0;
+function persist(now) { dirty = 1; if (now) flush(); }
+function flush() { if (!dirty) return; dirty = 0; lastSave = performance.now(); save.t = nowMs(); try { localStorage.setItem(LKEY(), JSON.stringify(save)); } catch (e) {} if (UID) firebase.database().ref('users/' + UID + '/pasaule').set(JSON.parse(JSON.stringify(save))).catch(() => {}); }
+setInterval(() => { if (dirty && performance.now() - lastSave > 6000) flush(); }, 2000); addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+function walletAdd(m, quiet) { m = Math.round(m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
+  if (UID) TW.wallet.add(UID, m).then(v => { wallet = v; hudDirty(); }).catch(() => {}); else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
+function canPay(p) { if (wallet >= p) return true; toast(`💰 Vēl jānopelna ${eur(p - wallet)}`); sfx('bad'); return false; }
+function addXp(n) { const a = levelOf(save.xp).l; save.xp += Math.round(n); const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { setTimeout(() => { bigTxt(`⭐ ${b}. līmenis!`); sfx('win'); walletAdd(10 + b * 2, true); toast(`Balva: ${eur(10 + b * 2)}`); medals(); if (window.netMe) netMe(); }, 500); } }
+function bump(k, n = 1) { save.st[k] = (save.st[k] || 0) + n; persist(); if (window.questEvent) questEvent(k, n); }
+function medals() { if (!UID || !window.TWA) return; const S = save.st;
+  TWA.sync(UID, { paHarvest: S.harvest, paJobs: S.jobs, paFish: S.fish, paStars: S.stars, paFreed: S.freed, paBoss: S.boss, paPets: save.pets.length, paObby: save.obby, paGoals: S.goals, paLevel: levelOf(save.xp).l, paKm: Math.floor(S.km / 1000), paDepth: save.tun.best })
+    .then(n => n.forEach((m, i) => setTimeout(() => { toast(`🏅 Jauna medaļa!<br><span style="font-size:28px">${m.i}</span> ${TWA.title ? TWA.title(m) : m.t}`); sfx('win'); }, 3600 * i + 1500))).catch(() => {}); }
+setInterval(() => { if (UID) medals(); }, 60000);
+
+// ================= Logi un teksti =================
+let toastT = 0; function toast(h, ms = 2800) { const t = $('toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+let banT = 0; function banner(h, ms) { const b = $('banner'); if (!h) { b.classList.remove('on'); return; } b.innerHTML = h; b.classList.add('on'); clearTimeout(banT); if (ms) banT = setTimeout(() => b.classList.remove('on'), ms); }
+let sheetOn = false, onSheetClose = null;
+function sheet(h, o = {}) { const s = $('sheet'); s.className = 'sheet' + (o.cls ? ' ' + o.cls : ''); s.innerHTML = (o.noX ? '' : '<button class="xBtn" aria-label="Aizvērt">✕</button>') + h; s.scrollTop = o.keep ? o.keep : 0; $('ov').classList.remove('clr'); $('ov').classList.add('on'); sheetOn = true; onSheetClose = o.onClose || null; if (window.joyReset) joyReset();
+  const x = s.querySelector('.xBtn'); if (x) x.onclick = () => { sfx('tick'); closeSheet(); }; return s; }
+function closeSheet() { $('ov').classList.remove('on'); sheetOn = false; const f = onSheetClose; onSheetClose = null; if (f) f(); }
+function floatTxt(t, c = '#fff') { const d = document.createElement('div'); d.className = 'flt'; d.textContent = t; d.style.color = c; d.style.left = 50 + rnd(-6, 6) + '%'; $('fx').appendChild(d); setTimeout(() => d.remove(), 1300); }
+function bigTxt(t) { const d = document.createElement('div'); d.className = 'big1'; d.innerHTML = t; $('fx').appendChild(d); setTimeout(() => d.remove(), 2200); }
+
+// ================= Skaņa =================
+let FXV = 1; try { FXV = +(localStorage.getItem('paFx') ?? 1); } catch (e) {}
+let AC = null;
+function audioInit() { if (window.TWRadio) TWRadio.start(); if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+function tone(f0, f1, d, type = 'sine', vol = .1, delay = 0) { if (!AC || !FXV) return; const t0 = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + d);
+  g.gain.setValueAtTime(Math.max(.0011, vol * FXV), t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + .05); }
+function noise(d, vol, f0, delay = 0) { if (!AC || !FXV) return; const t0 = AC.currentTime + delay, n = AC.createBuffer(1, Math.floor(AC.sampleRate * d), AC.sampleRate), x = n.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / x.length) ** 2;
+  const s = AC.createBufferSource(); s.buffer = n; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = f0; const g = AC.createGain(); g.gain.value = vol * FXV; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t0); }
+const SFX = { tick: () => tone(900, 1200, .06, 'sine', .07), bad: () => tone(300, 200, .28, 'triangle', .1), win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .25, 'triangle', .1, i * .1)), coin: () => { tone(988, 988, .08, 'square', .04); tone(1319, 1319, .2, 'square', .04, .08); },
+  jump: () => tone(260, 520, .16, 'sine', .08), step: () => noise(.05, .05, 700), land: () => noise(.1, .12, 500), pop: () => tone(500, 900, .09, 'triangle', .1), plant: () => { noise(.12, .18, 900); tone(300, 420, .1, 'sine', .06); }, water: () => { noise(.4, .12, 2600); },
+  harvest: () => { tone(500, 900, .1, 'triangle', .1); tone(900, 1300, .12, 'triangle', .08, .08); }, shoot: () => tone(700 + Math.random() * 120, 260, .09, 'triangle', .045), splat: () => { noise(.12, .14, 1400); tone(300, 160, .1, 'sine', .06); }, hurt: () => { tone(220, 110, .25, 'sawtooth', .07); }, splash: () => { noise(.6, .3, 1800); },
+  horn: () => { tone(420, 420, .16, 'square', .035); tone(420, 420, .2, 'square', .035, .22); }, kick: () => { tone(160, 70, .12, 'triangle', .2); noise(.06, .15, 1500); }, reel: () => { for (let i = 0; i < 5; i++) tone(1400, 1300, .03, 'square', .025, i * .05); }, star: () => [880, 1175, 1568].forEach((f, i) => tone(f, f, .18, 'sine', .09, i * .07)), whoosh: () => noise(.45, .18, 1700), boss: () => [160, 130, 100].forEach((f, i) => tone(f, f * .8, .5, 'sawtooth', .08, i * .25)) };
+function sfx(k) { if (AC && SFX[k]) try { SFX[k](); } catch (e) {} }
+
+// ================= Renderētājs =================
+let W = innerWidth, H = viewH();
+const renderer = new T3.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
+const PRMAX = Math.min(2, devicePixelRatio || 1), DYN = { pr: PRMAX, acc: 0, n: 0, slow: 0, fast: 0 }; renderer.setPixelRatio(PRMAX);
+renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new T3.Scene(); scene.background = new T3.Color(0x8fd0ff); scene.fog = new T3.Fog(0xbfe3ff, 90, 250);
+const camera = new T3.PerspectiveCamera(60, 1, .2, 420);
+const hemi = new T3.HemisphereLight(0xeaf6ff, 0x8a9a6a, .9); scene.add(hemi);
+const sun = new T3.DirectionalLight(0xfff1d6, 1.1); scene.add(sun, sun.target);
+sun.shadow.mapSize.set(1536, 1536); { const c = sun.shadow.camera; c.left = -46; c.right = 46; c.top = 46; c.bottom = -46; c.near = 10; c.far = 220; } sun.shadow.bias = -.0012; sun.shadow.normalBias = .06;
+renderer.shadowMap.type = T3.PCFSoftShadowMap;
+function setGfx(hi) { OPT.gfx = hi; renderer.shadowMap.enabled = hi; sun.castShadow = hi; scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); }
+function resize() { W = innerWidth; H = viewH(); renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 68 : 56; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); setInterval(() => { if (innerWidth !== W || viewH() !== H) resize(); }, 1000);
+// izšķirtspēja pati samazinās, ja kadri krītas (un atgriežas)
+function dyn(dt) { DYN.acc += dt; DYN.n++; if (DYN.acc < 1.5) return; const fps = DYN.n / DYN.acc; DYN.fps = fps; DYN.acc = DYN.n = 0; if (document.hidden) return;
+  if (fps < 40 && DYN.pr > .9) { DYN.pr = Math.max(.9, DYN.pr - .25); renderer.setPixelRatio(DYN.pr); resize(); DYN.fast = 0; } else if (fps < 26 && OPT.gfx && ++DYN.slow > 3) { setGfx(false); DYN.slow = 0; }
+  else if (fps > 56 && DYN.pr < PRMAX && ++DYN.fast > 6) { DYN.pr = Math.min(PRMAX, DYN.pr + .25); renderer.setPixelRatio(DYN.pr); resize(); DYN.fast = 0; } }
+
+// ================= Ģeometriju cepšana: daudzas detaļas → viens zīmējums =================
+const lin = h => new T3.Color(h).convertSRGBToLinear();
+const m4 = new T3.Matrix4(), q0 = new T3.Quaternion(), e0 = new T3.Euler(), v3 = new T3.Vector3(), v4 = new T3.Vector3(), UP = new T3.Vector3(0, 1, 0);
+const TRS = (p, r, s) => new T3.Matrix4().compose(new T3.Vector3(p[0], p[1], p[2]), new T3.Quaternion().setFromEuler(new T3.Euler(r ? r[0] : 0, r ? r[1] : 0, r ? r[2] : 0)), Array.isArray(s) ? new T3.Vector3(s[0], s[1], s[2]) : new T3.Vector3(s || 1, s || 1, s || 1));
+// Batch krāj ģeometrijas (pozīcija, normāle, uv, krāsa) un beigās dod vienu BufferGeometry
+class Batch { constructor() { this.P = []; this.N = []; this.U = []; this.C = []; this.I = []; this.n = 0; }
+  add(g, mx, color, uvFix) { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, gc = g.attributes.color, nm = new T3.Matrix3().getNormalMatrix(mx), c = color == null ? null : color.isColor ? color : lin(color), b = this.n;
+    for (let i = 0; i < p.count; i++) { v3.fromBufferAttribute(p, i).applyMatrix4(mx); this.P.push(v3.x, v3.y, v3.z); v3.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.N.push(v3.x, v3.y, v3.z);
+      if (uvFix && u) { const w = uvFix(u.getX(i), u.getY(i)); this.U.push(w[0], w[1]); } else this.U.push(WHITE[0], WHITE[1]);
+      if (gc) this.C.push(gc.getX(i) * (c ? c.r : 1), gc.getY(i) * (c ? c.g : 1), gc.getZ(i) * (c ? c.b : 1)); else if (c) this.C.push(c.r, c.g, c.b); else this.C.push(1, 1, 1); }
+    if (g.index) for (let i = 0; i < g.index.count; i++) this.I.push(g.index.getX(i) + b); else for (let i = 0; i < p.count; i++) this.I.push(i + b);
+    this.n += p.count; return this; }
+  geo() { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(this.P, 3)); g.setAttribute('normal', new T3.Float32BufferAttribute(this.N, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(this.U, 2)); g.setAttribute('color', new T3.Float32BufferAttribute(this.C, 3)); g.setIndex(this.I); g.computeBoundingSphere(); return g; } }
+const flat = g => { const x = g.index ? g.toNonIndexed() : g; x.computeVertexNormals(); return x; };
+const G = { box: new T3.BoxGeometry(1, 1, 1), cyl: new T3.CylinderGeometry(1, 1, 1, 12), cyl6: flat(new T3.CylinderGeometry(1, 1, 1, 6)), cone: new T3.ConeGeometry(1, 1, 12), cone4: flat(new T3.ConeGeometry(1, 1, 4)), cone6: flat(new T3.ConeGeometry(1, 1, 6)), sph: new T3.SphereGeometry(1, 14, 10), ico: flat(new T3.IcosahedronGeometry(1, 1)), ico0: flat(new T3.IcosahedronGeometry(1, 0)), tor: new T3.TorusGeometry(1, .22, 8, 20), dome: new T3.SphereGeometry(1, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2),
+  prism: (() => { const s = new T3.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(0, 1); s.closePath(); return flat(new T3.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -.5)); })() };
+// īsraksts modeļiem no pamatformām: [forma, krāsa, [x,y,z], izmērs, [rotācija]]
+const bake = parts => { const b = new Batch(); parts.forEach(([g, c, p, s, r]) => b.add(typeof g === 'string' ? G[g] : g, TRS(p || [0, 0, 0], r, s), c)); return b.geo(); };
+// kopīgā tekstūra: kreisā puse – KayKit pilsēta, labā – KayKit mežs, apakšējais stūris – balts (krāsai no virsotnēm)
+const WHITE = [.998, .002]; const uvCity = (u, v) => [u * .5, v], uvForest = (u, v) => [.5 + u * .5, v];
+const ATLAS = new T3.Texture(); ATLAS.encoding = T3.sRGBEncoding; ATLAS.flipY = false; ATLAS.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const MAT = new T3.MeshLambertMaterial({ map: ATLAS, vertexColors: true }), VC = new T3.MeshLambertMaterial({ vertexColors: true }), VCT = new T3.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false });
+const mesh = (g, m, sh = true) => { const o = new T3.Mesh(g, m || VC); o.castShadow = sh; o.receiveShadow = true; return o; };
+const glow = (c, o) => new T3.MeshBasicMaterial(Object.assign({ color: lin(c) }, o || {}));
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t; };
+// uzraksts 3D pasaulē
+function signTex(txt, o = {}) { return canvasTex(o.w || 512, o.h || 128, (g, w, h) => { if (o.bg) { g.fillStyle = o.bg; g.beginPath(); const r = o.r ?? 24; g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, r); g.arcTo(0, h, 0, 0, r); g.arcTo(0, 0, w, 0, r); g.fill(); if (o.bd) { g.lineWidth = 10; g.strokeStyle = o.bd; g.stroke(); } }
+  const L = txt.split('\n'); let s = o.s || h * .62 / L.length; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${s}px system-ui,sans-serif`; const mw = Math.max(...L.map(x => g.measureText(x).width)); if (mw > w * .92) { s *= w * .92 / mw; g.font = `900 ${s}px system-ui,sans-serif`; }
+  L.forEach((l, i) => { const y = h / 2 + (i - (L.length - 1) / 2) * s * 1.12; if (o.ol) { g.lineWidth = s * .16; g.lineJoin = 'round'; g.strokeStyle = o.ol; g.strokeText(l, w / 2, y); } g.fillStyle = o.c || '#fff'; g.fillText(l, w / 2, y); }); }); }
+function signMesh(txt, w, h, o = {}) { const t = signTex(txt, Object.assign({ w: 512, h: Math.round(512 * h / w) }, o)); return new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .05, side: o.two ? T3.DoubleSide : T3.FrontSide })); }
+
+// ================= Modeļi =================
+const V = '1', KK = {}, PPL = {};
+const getGLB = u => new Promise(r => new T3.GLTFLoader().load(u, r, undefined, () => r(null)));
+const imgLoad = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = u; });
+async function loadModels(prog) {
+  const [c, t, p] = await Promise.all([getGLB('../atra-palidziba/models/kk/city.glb?v=1'), getGLB('../atra-palidziba/models/kk/trees.glb?v=1'), getGLB('../rampa/models/bgpeople.glb?v=1')]); prog(.6);
+  let ci = null, ti = null; const grab = (g, k) => { g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const geo = o.geometry.clone().applyMatrix4(o.matrixWorld); geo.computeBoundingBox(); const b = geo.boundingBox; geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); geo.computeBoundingBox(); KK[o.name.replace(/\.\d+$/, '')] = { geo, w: b.max.x - b.min.x, h: b.max.y - b.min.y, d: b.max.z - b.min.z, uv: k }; const im = o.material.map && o.material.map.image; if (k === uvCity) ci = ci || im; else ti = ti || im; }); };
+  if (c) grab(c, uvCity); if (t) grab(t, uvForest);
+  if (p) p.scene.traverse(o => { if (!o.isMesh) return; let g = o.geometry; if (!g.attributes.normal) g = flat(g); PPL[o.name] = g; });
+  const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2048, 1024); if (ci) g.drawImage(ci, 0, 0, 1024, 1024); if (ti) g.drawImage(ti, 1024, 0, 1024, 1024); g.fillStyle = '#fff'; g.fillRect(2032, 0, 16, 12); ATLAS.image = cv; ATLAS.needsUpdate = true; prog(.75);
+}

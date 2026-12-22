@@ -1,0 +1,6 @@
+Tailers pilsēta – 3D modeļi (visi CC0 1.0)
+- KayKit City Builder Bits, Forest Nature Pack, Furniture Bits – Kay Lousberg, www.kaylousberg.com (mājas, mašīnas, koki, mēbeles)
+- Kenney Mini Characters – www.kenney.nl (spēlētāju tēli)
+- Quaternius Posed Background Characters – quaternius.com (gājēji un pārdevēji)
+Augi, mājdzīvnieki, Pelēči, braucamrīki, ferma, torņi un pārējais – zīmēts ar kodu (pasaule/*.js).
+Licences: models/License-KayKit-Furniture.txt, ../atra-palidziba/models/kk/, ../rampa/models/licenses/

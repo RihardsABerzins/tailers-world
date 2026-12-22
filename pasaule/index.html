@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<title>Tailers pilsēta</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../firebase-config.js?v=4"></script>
+<script src="../tw-common.js?v=15"></script>
+<script src="../tw-ach.js?v=12"></script>
+<script src="../tw-radio.js?v=3"></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f1220">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="tags"></div>
+
+<!-- augšā: līmenis/nauda, uzdevums, minikarte -->
+<div id="top">
+  <div id="stat" class="glass"><button id="gear" title="Iestatījumi">⚙</button><b id="sLv">🌍 1. līm.</b><div class="xp"><i id="sXp"></i></div><span id="sMoney">💰 €0</span></div>
+</div>
+<canvas id="mm" width="220" height="220"></canvas>
+<div id="quest" class="glass"></div>
+<div id="tunHud"></div>
+
+<!-- vadība -->
+<div id="joyHint"><span>👆</span></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="bAct"></button>
+<button id="bJump">⤴</button>
+<button id="bRide" class="rb">🛹</button>
+<button id="bSay" class="rb">💬</button>
+<button id="bBag" class="rb">🎒</button>
+<div id="wheel" class="glass"></div>
+<div id="fishUI"></div>
+
+<div id="fx"></div>
+<div id="banner"></div>
+<div id="ov" class="ov"><div id="sheet" class="sheet"></div></div>
+<div id="toast"></div>
+<div id="fade"></div>
+<div id="loading"><b>🌍</b>Tailers pilsēta<div class="ldb"><i id="ldBar"></i></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="core.js?v=1"></script>
+<script src="world.js?v=1"></script>
+<script src="player.js?v=1"></script>
+<script src="ferma.js?v=1"></script>
+<script src="dzivnieki.js?v=1"></script>
+<script src="darbi.js?v=1"></script>
+<script src="tuneli.js?v=1"></script>
+<script src="maja.js?v=1"></script>
+<script src="notikumi.js?v=1"></script>
+<script src="main.js?v=1"></script>
+</body>
+</html>

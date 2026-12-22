@@ -64,7 +64,7 @@
   // Tiešsaiste visās spēlēs: online/{uid} (redz admins un moderatori) + playing/{spēle}/{uid} (redz visi ielogotie –
   // „👥 Kas vēl spēlē”: tikai iesauka, līmenis, medaļu skaits un īss statuss). info: {game, where, name, nick, lv}.
   const GAMEKEY = (location.pathname.split('/').filter(Boolean)[0] || '').replace(/\.html$/, '');
-  TW.GAMES = { grafiti: ['🎨', 'Graffiti'], 'atra-palidziba': ['🚑', 'Ātrā palīdzība'], skola: ['🏫', 'Skola'], rampa: ['🚀', 'Mega rampa'] };
+  TW.GAMES = { grafiti: ['🎨', 'Graffiti'], 'atra-palidziba': ['🚑', 'Ātrā palīdzība'], skola: ['🏫', 'Skola'], rampa: ['🚀', 'Mega rampa'], pasaule: ['🌍', 'Tailers pilsēta'] };
   let myMedals = 0;
   TW.heartbeat = (uid, info) => {
     const ref = db.ref('online/' + uid), pref = TW.GAMES[GAMEKEY] ? db.ref('playing/' + GAMEKEY + '/' + uid) : null;
@@ -157,8 +157,10 @@
       #top{left:calc(64px + env(safe-area-inset-left)) !important} #stat > #home{display:none !important} #hud{left:64px !important}`;
     document.head.appendChild(st);
     const add = () => { if (document.getElementById('twHome')) return; const b = document.createElement('button'); b.id = 'twHome'; b.type = 'button'; b.title = 'Uz sākumlapu'; b.setAttribute('aria-label', 'Uz sākumlapu');
-      b.innerHTML = '<b>🏠</b><span>Uz sākumu?</span>'; let t = 0;
-      const go = e => { e.preventDefault(); e.stopPropagation(); if (b.classList.contains('ask')) { location.href = '../index.html'; return; }
+      // no Tailers pilsētas (pasaule/) ienācis spēlētājs atgriežas pilsētā, nevis sākumlapā (sessionStorage twFrom)
+      let city = false; try { city = GAMEKEY !== 'pasaule' && sessionStorage.getItem('twFrom') === 'pasaule'; } catch (e) {}
+      b.innerHTML = city ? '<b>🌍</b><span>Uz pilsētu?</span>' : '<b>🏠</b><span>Uz sākumu?</span>'; let t = 0;
+      const go = e => { e.preventDefault(); e.stopPropagation(); if (b.classList.contains('ask')) { location.href = city ? '../pasaule/index.html' : '../index.html'; return; }
         b.classList.add('ask'); clearTimeout(t); t = setTimeout(() => b.classList.remove('ask'), 3000); };
       b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('pointerup', go); b.addEventListener('click', e => e.preventDefault()); document.body.appendChild(b); };
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
