@@ -86,9 +86,9 @@ const m4 = new T3.Matrix4(), q0 = new T3.Quaternion(), e0 = new T3.Euler(), v3 =
 const TRS = (p, r, s) => new T3.Matrix4().compose(new T3.Vector3(p[0], p[1], p[2]), new T3.Quaternion().setFromEuler(new T3.Euler(r ? r[0] : 0, r ? r[1] : 0, r ? r[2] : 0)), Array.isArray(s) ? new T3.Vector3(s[0], s[1], s[2]) : new T3.Vector3(s || 1, s || 1, s || 1));
 // Batch krāj ģeometrijas (pozīcija, normāle, uv, krāsa) un beigās dod vienu BufferGeometry
 class Batch { constructor() { this.P = []; this.N = []; this.U = []; this.C = []; this.I = []; this.n = 0; }
-  add(g, mx, color, uvFix) { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, gc = g.attributes.color, nm = new T3.Matrix3().getNormalMatrix(mx), c = color == null ? null : color.isColor ? color : lin(color), b = this.n;
+  add(g, mx, color, uvFix, lit) { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, gc = g.attributes.color, nm = new T3.Matrix3().getNormalMatrix(mx), c = color == null ? null : color.isColor ? color : lin(color), b = this.n;
     for (let i = 0; i < p.count; i++) { v3.fromBufferAttribute(p, i).applyMatrix4(mx); this.P.push(v3.x, v3.y, v3.z); v3.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); this.N.push(v3.x, v3.y, v3.z);
-      if (uvFix && u) { const w = uvFix(u.getX(i), u.getY(i)); this.U.push(w[0], w[1]); } else this.U.push(WHITE[0], WHITE[1]);
+      if (uvFix && u) { const w = uvFix(u.getX(i), u.getY(i)); this.U.push(w[0], w[1]); } else if (lit) this.U.push(WLIT[0], WLIT[1]); else this.U.push(WHITE[0], WHITE[1]);
       if (gc) this.C.push(gc.getX(i) * (c ? c.r : 1), gc.getY(i) * (c ? c.g : 1), gc.getZ(i) * (c ? c.b : 1)); else if (c) this.C.push(c.r, c.g, c.b); else this.C.push(1, 1, 1); }
     if (g.index) for (let i = 0; i < g.index.count; i++) this.I.push(g.index.getX(i) + b); else for (let i = 0; i < p.count; i++) this.I.push(i + b);
     this.n += p.count; return this; }
@@ -99,9 +99,13 @@ const G = { box: new T3.BoxGeometry(1, 1, 1), cyl: new T3.CylinderGeometry(1, 1,
 // īsraksts modeļiem no pamatformām: [forma, krāsa, [x,y,z], izmērs, [rotācija]]
 const bake = parts => { const b = new Batch(); parts.forEach(([g, c, p, s, r]) => b.add(typeof g === 'string' ? G[g] : g, TRS(p || [0, 0, 0], r, s), c)); return b.geo(); };
 // kopīgā tekstūra: kreisā puse – KayKit pilsēta, labā – KayKit mežs, apakšējais stūris – balts (krāsai no virsotnēm)
-const WHITE = [.998, .002]; const uvCity = (u, v) => [u * .5, v], uvForest = (u, v) => [.5 + u * .5, v];
+const WHITE = [.998, .002], WLIT = [.998, .0092]; // WLIT – balts punkts logiem, kas naktī spīd
+ const uvCity = (u, v) => [u * .5, v], uvForest = (u, v) => [.5 + u * .5, v];
 const ATLAS = new T3.Texture(); ATLAS.encoding = T3.sRGBEncoding; ATLAS.flipY = false; ATLAS.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-const MAT = new T3.MeshLambertMaterial({ map: ATLAS, vertexColors: true }), VC = new T3.MeshLambertMaterial({ vertexColors: true }), VCT = new T3.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false });
+const NIGHTU = { value: 0 }, MAT = new T3.MeshLambertMaterial({ map: ATLAS, vertexColors: true }), VC = new T3.MeshLambertMaterial({ vertexColors: true }), VCT = new T3.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false });
+// naktī daļa logu iedegas (KayKit stikla krāsas laukums atlantā + WLIT logi)
+MAT.onBeforeCompile = s => { s.uniforms.uN = NIGHTU; s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP = position;'); s.fragmentShader = 'varying vec3 vWP; uniform float uN;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  if ((vUv.x < .125 && vUv.y > .75) || (vUv.x > .99 && vUv.y > .0075 && vUv.y < .013)) { float h = fract(sin(dot(floor(vWP * vec3(.5, .4, .5)), vec3(12.98, 78.23, 37.71))) * 43758.545); totalEmissiveRadiance += mix(vec3(.95, .5, .12), vec3(.9, .66, .3), h) * uN * step(.42, h); }`); };
 const mesh = (g, m, sh = true) => { const o = new T3.Mesh(g, m || VC); o.castShadow = sh; o.receiveShadow = true; return o; };
 const glow = (c, o) => new T3.MeshBasicMaterial(Object.assign({ color: lin(c) }, o || {}));
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t; };
