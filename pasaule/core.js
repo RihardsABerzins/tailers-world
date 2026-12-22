@@ -22,7 +22,9 @@ let OPT = { gfx: true, sens: 1, inv: false }; try { Object.assign(OPT, JSON.pars
 const saveOpt = () => { try { localStorage.setItem('paOpt', JSON.stringify(OPT)); } catch (e) {} };
 const LKEY = () => 'paSave' + (UID ? ':' + UID : '');
 const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); });
-  ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {}; };
+  ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {};
+  // Firebase skaitliskas atslēgas (0,1,2…) atdod kā masīvu ar tukšumiem – atpakaļ par objektu
+  [[save.farm, 'plots'], [save, 'stars']].forEach(([o, k]) => { const n = {}; for (const i in o[k]) if (o[k][i]) n[i] = o[k][i]; o[k] = n; }); };
 let dirty = 0, lastSave = 0;
 function persist(now) { dirty = 1; if (now) flush(); }
 function flush() { if (!dirty) return; dirty = 0; lastSave = performance.now(); save.t = nowMs(); try { localStorage.setItem(LKEY(), JSON.stringify(save)); } catch (e) {} if (UID) firebase.database().ref('users/' + UID + '/pasaule').set(JSON.parse(JSON.stringify(save))).catch(() => {}); }
