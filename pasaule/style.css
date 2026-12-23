@@ -111,3 +111,4 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 /* mazās spēles laikā – tīrs ekrāns */
 .mgOn #quest,.mgOn #bLvl,.mgOn #bRide{display:none!important}
 @media (max-aspect-ratio:3/4){#timer{top:calc(env(safe-area-inset-top) + 128px)}}
+.splat{position:fixed;inset:0;pointer-events:none;z-index:8;animation:splA 1.5s ease-in forwards}.splat i{position:absolute;aspect-ratio:1;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;opacity:.92;box-shadow:0 0 0 6px #ffffff44}@keyframes splA{0%{opacity:0;transform:scale(1.2)}8%{opacity:1;transform:none}60%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
