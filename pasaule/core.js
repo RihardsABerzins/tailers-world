@@ -22,13 +22,30 @@ let OPT = { gfx: true, sens: 1, inv: false }; try { Object.assign(OPT, JSON.pars
 const saveOpt = () => { try { localStorage.setItem('paOpt', JSON.stringify(OPT)); } catch (e) {} };
 const LKEY = () => 'paSave' + (UID ? ':' + UID : '');
 const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); });
-  ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {};
+  ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {}; if (save.quests && !Array.isArray(save.quests.q)) save.quests.q = Object.values(save.quests.q || {});
   // Firebase skaitliskas atslēgas (0,1,2…) atdod kā masīvu ar tukšumiem – atpakaļ par objektu
   [[save.farm, 'plots'], [save, 'stars']].forEach(([o, k]) => { const n = {}; for (const i in o[k]) if (o[k][i]) n[i] = o[k][i]; o[k] = n; }); };
-let dirty = 0, lastSave = 0;
-function persist(now) { dirty = 1; if (now) flush(); }
-function flush() { if (!dirty) return; dirty = 0; lastSave = performance.now(); save.t = nowMs(); try { localStorage.setItem(LKEY(), JSON.stringify(save)); } catch (e) {} if (UID) firebase.database().ref('users/' + UID + '/pasaule').set(JSON.parse(JSON.stringify(save))).catch(() => {}); }
-setInterval(() => { if (dirty && performance.now() - lastSave > 6000) flush(); }, 2000); addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+// Saglabāšana. Ierīcē – uzreiz, serverī – ik pēc dažām sekundēm ar transakciju. BASE = servera versija, no kuras šī spēle turpina (save.b);
+// ja serverī ir jaunāka versija no citas ierīces/cilnes (cits sid), šī NEKO nepārraksta, bet apstājas (saveLock) – citādi aizmirsta cilne nodzēstu progresu.
+let dirty = 0, lastSave = 0, BASE = 0, LOCKED = 0, sending = 0, sendT = 0, locT = 0, savedAt = 0; const SID = Math.random().toString(36).slice(2, 8);
+const saveRef = () => firebase.database().ref('users/' + UID + '/pasaule');
+function saveLocal() { clearTimeout(locT); locT = 0; if (LOCKED) return; save.t = nowMs(); save.b = BASE; save.sid = SID; try { localStorage.setItem(LKEY(), JSON.stringify(save)); } catch (e) {} }
+function persist(now) { dirty = 1; if (now) flush(); else if (!locT) locT = setTimeout(saveLocal, 300); }
+function flush() { if (!dirty || LOCKED) return; dirty = 0; lastSave = performance.now(); saveLocal(); if (!UID) return; if (sending && performance.now() - sendT < 20000) { dirty = 1; return; }
+  const c = JSON.parse(JSON.stringify(save)), id = ++sending; sendT = performance.now();
+  saveRef().transaction(v => v && v.sid && v.sid !== SID && (v.t || 0) > BASE ? undefined : c, null, false).then(r => { if (sending === id) sending = 0; if (r.committed) { BASE = Math.max(BASE, c.t); savedAt = Date.now(); } else saveLock(); }).catch(() => { if (sending === id) sending = 0; dirty = 1; }); }
+function saveLock() { if (LOCKED) return; LOCKED = 1; paused = true; clearTimeout(locT); if (window.joyReset) joyReset(); sheet('<h2>📱 Tu jau spēlē citur!</h2><p>Spēle ir atvērta citā ierīcē vai cilnē, tāpēc šeit to apturēju. Tā nekas nepazudīs.</p><button class="main green" id="lkGo">Spēlēt šeit</button>', { noX: 1 }); $('lkGo').onclick = () => location.reload(); }
+// ielāde: servera un ierīces kopija; ierīces kopiju ņem tikai tad, ja tā turpina to pašu servera versiju. Ja serveri nesasniedz un kopijas nav – nesāk no nulles.
+async function loadSave() { let l = null, v, ok = false, u = {}; try { l = JSON.parse(localStorage.getItem(LKEY())); } catch (e) {}
+  for (let i = 0; i < 3 && !ok; i++) try { v = (await Promise.race([firebase.database().ref('users/' + UID).get(), new Promise((r, j) => setTimeout(() => j(new Error('laiks')), 7000))])).val(); ok = true; } catch (e) { firebase.database().goOnline(); await new Promise(r => setTimeout(r, 900)); }
+  if (ok) { u = v || {}; let s = u.pasaule, ot = s && s.t || 0, os = s && s.sid; if (!s) save = l || save; else {
+      // „pieteicos”: serverī uzreiz ieraksta šo cilni kā aktīvo – vecā cilne vai cita ierīce apstājas (saveLock) pati
+      try { const r = await Promise.race([saveRef().transaction(c => { if (!c) return c; ot = c.t || 0; os = c.sid; return Object.assign({}, c, { sid: SID, t: nowMs() }); }, null, false), new Promise((q, j) => setTimeout(() => j(new Error('laiks')), 5000))]); if (r.snapshot.val()) s = r.snapshot.val(); } catch (e) {}
+      const same = l && (l.b == null || l.b === ot || l.sid === os); save = same && (l.t || 0) > ot ? l : s; BASE = s.t || 0; if (save === l) dirty = 1; } } else if (l) { save = l; BASE = l.b || l.t || 0; } else return null; return u; }
+function saveWatch() { saveRef().on('value', s => { const v = s.val(); if (v && v.sid && v.sid !== SID && (v.t || 0) > BASE) saveLock(); }, () => {}); }
+setInterval(() => { if (dirty && performance.now() - lastSave > 3000) flush(); }, 1000);
+// capture: jāpaspēj pirms tw-common.js, kas paslēpjot lapu atslēdz savienojumu
+addEventListener('pagehide', () => { dirty = 1; flush(); }, true); document.addEventListener('visibilitychange', () => { if (document.hidden) { dirty = 1; flush(); } }, true);
 function walletAdd(m, quiet) { m = Math.round(m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
   if (UID) TW.wallet.add(UID, m).then(v => { wallet = v; hudDirty(); }).catch(() => {}); else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
 function canPay(p) { if (wallet >= p) return true; toast(`💰 Vēl jānopelna ${eur(p - wallet)}`); sfx('bad'); return false; }
