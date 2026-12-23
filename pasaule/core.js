@@ -21,7 +21,7 @@ let LOOK = { ch: 'male-a', skin: '#f2c9a0', hood: 'auto', hat: 'cap', cap: 'orig
 let OPT = { gfx: true, sens: 1, inv: false }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('paOpt')) || {}); } catch (e) {}
 const saveOpt = () => { try { localStorage.setItem('paOpt', JSON.stringify(OPT)); } catch (e) {} };
 const LKEY = () => 'paSave' + (UID ? ':' + UID : '');
-const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); });
+const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); }); /* rūķi agrāk kļūdaini dalīja lauku gn ar dienas vārtiem */ if (save.gn && typeof save.gn === 'object') { save.ruk = Object.assign({}, save.gn, save.ruk); save.gn = 0; }
   ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {}; if (save.quests && !Array.isArray(save.quests.q)) save.quests.q = Object.values(save.quests.q || {});
   // Firebase skaitliskas atslēgas (0,1,2…) atdod kā masīvu ar tukšumiem – atpakaļ par objektu
   [[save.farm, 'plots'], [save, 'stars']].forEach(([o, k]) => { const n = {}; for (const i in o[k]) if (o[k][i]) n[i] = o[k][i]; o[k] = n; }); };
