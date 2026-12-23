@@ -112,3 +112,14 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .mgOn #quest,.mgOn #bLvl,.mgOn #bRide{display:none!important}
 @media (max-aspect-ratio:3/4){#timer{top:calc(env(safe-area-inset-top) + 128px)}}
 .splat{position:fixed;inset:0;pointer-events:none;z-index:8;animation:splA 1.5s ease-in forwards}.splat i{position:absolute;aspect-ratio:1;border-radius:46% 54% 60% 40%/55% 45% 55% 45%;opacity:.92;box-shadow:0 0 0 6px #ffffff44}@keyframes splA{0%{opacity:0;transform:scale(1.2)}8%{opacity:1;transform:none}60%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
+
+/* foto kabīne */
+.phW{position:relative;width:min(62vw,calc(var(--twH,100vh)*.42*.75),300px);margin:4px auto 8px;border:6px solid #fff;border-radius:14px;overflow:hidden;line-height:0}
+.phW canvas{width:100%;display:block}
+#phN{position:absolute;right:10px;top:8px;line-height:1;font-size:54px;font-weight:900;text-shadow:0 3px 0 #1b2140,0 0 10px #1b2140}
+#phF{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#phF.on{animation:phf .45s ease-out}@keyframes phf{0%{opacity:1}100%{opacity:0}}
+.phP{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.phP button{height:54px;font-size:28px;border-radius:14px;border:2px solid #ffffff33;background:#ffffff14;padding:0}.phP button.on{background:#ffe14d;border-color:#fff}
+.phR img{display:block;width:min(66vw,calc(var(--twH,100vh)*.46*.76),330px);margin:0 auto 8px;border-radius:8px;transform:rotate(-2deg);box-shadow:0 8px 24px #0008;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.phT{text-align:center;margin:6px 0}.phA{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}.phA i{font-style:normal;font-size:22px;opacity:.45}.phA i.on{opacity:1}
+a.main{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+@media (orientation:landscape) and (max-height:520px){.phW{width:calc(var(--twH,100vh)*.5*.75)}.phP button{height:50px}.phBt{display:flex;gap:10px}}
