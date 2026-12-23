@@ -31,3 +31,5 @@ function skrTick(dt) { const vis = near(SKR.x, SKR.z, 110) || SKR.on; SKR.G.visi
   SKR.my.position.set(me.x, me.y + hop, me.z); SKR.my.rotation.set(SKR.hit > 0 ? .35 : -SKR.hv * .02, me.ry, Math.sin(SKR.ph) * .06, 'YXZ'); if (me.g) { me.g.position.set(me.x - Math.sin(me.ry) * .55, me.y + hop + 1.1, me.z - Math.cos(me.ry) * .55); me.g.rotation.set(0, me.ry, 0); me.g.play('sit'); } if (SKR.bo > 0 && Math.random() < .6) spark(me.x, .5, me.z, 0xffb05c, 2.4, .5, 1.1);
   const T = $('timer'); T.textContent = `${['🥇', '🥈', '🥉', '4️⃣'][pl - 1]} · aplis ${Math.min(N, lap + 1)}/${N} · 🥕 ${MG.n}`; T.style.color = ''; if (SKR.s >= N * L) { SKR.pl = pl; me.y = .1; mgEnd(); } }
 window.skrejInit = () => { skrInit(); TICKS.push(skrTick); };
+// citi spēlētāji redz sacensību kā jāšanu (RK 'zvers', player.js)
+window.skrOn = () => !!SKR.on; window.skrMount = k => { const o = petMesh(PETS[k] ? k : 'calis'); o.scale.setScalar(2.7); return o; };

@@ -39,7 +39,7 @@ function prim(g, c, x, y, z, s, r) { chunk(x, z).add(typeof g === 'string' ? G[g
 function block(c, x, y0, z, w, h, d, o) { prim('box', c, x, y0 + h / 2, z, [w, h, d]); return solid(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y0 + h, y0, o); }
 const BLDS = []; function building(n, x, z, ry, o = {}) { const s = o.s || KS, k = put(n, x, z, ry, s, o); if (!k) return; const t = Math.abs(Math.sin(ry)) > .5, w = (t ? k.d : k.w) * s, d = (t ? k.w : k.d) * s; solid(x - w / 2, x + w / 2, z - d / 2, z + d / 2, k.h * s * .985); BLDS.push({ x, z, w, d, h: k.h * s * .985 }); return { w, d, h: k.h * s }; }
 function tree(x, z, s = 5, k = 0, y) { const n = 'T_' + (k + 1); if (!KK[n]) return; put(n, x, z, (x * 7 + z * 3) % 6.28, s, { y: (y ?? terrainH(x, z)) - .05 }); const yy = terrainH(x, z); solid(x - .28, x + .28, z - .28, z + .28, yy + s * .5, yy - 1, { thin: 1 }); }
-function bush(x, z, s = 1.2) { if (KK.T_5) put('T_5', x, z, x, s, { y: terrainH(x, z) - .05 }); }
+function bush(x, z, s = 1.2) { if (Math.hypot(x + 156, z - 98) < 19) return; /* Plombīra arēna */ if (KK.T_5) put('T_5', x, z, x, s, { y: terrainH(x, z) - .05 }); }
 function inter(o) { o = Object.assign({ r: 2.6, y: 0 }, o); INTER.push(o); return o; }
 function person(x, z, ry, pose, sex, shirt, y = 0) { SPOTS.people = SPOTS.people || []; SPOTS.people.push({ x, z, ry, pose, sex, shirt, y }); solid(x - .25, x + .25, z - .25, z + .25, y + 1.6, y, { thin: 1 }); }
 function lamp(x, z, ry) { put('S_light', x, z, ry, KS); solid(x - .14, x + .14, z - .14, z + .14, 4, 0, { thin: 1 }); LAMPS.push([x + Math.cos(ry) * .75, 4.05, z - Math.sin(ry) * .75]); }
