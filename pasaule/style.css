@@ -123,3 +123,5 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 .phT{text-align:center;margin:6px 0}.phA{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}.phA i{font-style:normal;font-size:22px;opacity:.45}.phA i.on{opacity:1}
 a.main{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 @media (orientation:landscape) and (max-height:520px){.phW{width:calc(var(--twH,100vh)*.5*.75)}.phP button{height:50px}.phBt{display:flex;gap:10px}}
+
+.places.dg{grid-template-columns:1fr!important;display:grid;margin:10px 0 4px}.places.dg button{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left;background:linear-gradient(120deg,#ff8a1f,#ffc53a);color:#2a1400;border:0;padding:12px 16px;width:100%}.places.dg i{font-size:30px}.places.dg b{display:block;font-size:16px}.places.dg small{font-size:13px;opacity:.85}
