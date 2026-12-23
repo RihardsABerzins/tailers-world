@@ -7,7 +7,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b
 const wrapA = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const levelOf = xp => { let l = 1, need = 100; while (xp >= need) { xp -= need; l++; need = 100 + 50 * (l - 1); } return { l, cur: xp, need }; };
+const levelOf = xp => { let l = 1, need = 100; while (xp >= need) { xp -= need; l++; need = 100 + 35 * (l - 1); } return { l, cur: xp, need }; };
 const viewH = () => window.TW && TW.viewH ? TW.viewH() : innerHeight;
 const eur = n => (n < 0 ? '−€' : '€') + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+$)/g, ' ');
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -34,7 +34,7 @@ function persist(now) { dirty = 1; if (now) flush(); else if (!locT) locT = setT
 function flush() { if (!dirty || LOCKED) return; dirty = 0; lastSave = performance.now(); saveLocal(); if (!UID) return; if (sending && performance.now() - sendT < 20000) { dirty = 1; return; }
   const c = JSON.parse(JSON.stringify(save)), id = ++sending; sendT = performance.now();
   saveRef().transaction(v => v && v.sid && v.sid !== SID && (v.t || 0) > BASE ? undefined : c, null, false).then(r => { if (sending === id) sending = 0; if (r.committed) { BASE = Math.max(BASE, c.t); savedAt = Date.now(); } else saveLock(); }).catch(() => { if (sending === id) sending = 0; dirty = 1; }); }
-function saveLock() { if (LOCKED) return; LOCKED = 1; paused = true; clearTimeout(locT); if (window.joyReset) joyReset(); sheet('<h2>📱 Tu jau spēlē citur!</h2><p>Spēle ir atvērta citā ierīcē vai cilnē, tāpēc šeit to apturēju. Tā nekas nepazudīs.</p><button class="main green" id="lkGo">Spēlēt šeit</button>', { noX: 1 }); $('lkGo').onclick = () => location.reload(); }
+function saveLock() { if (LOCKED) return; LOCKED = 1; paused = true; clearTimeout(locT); if (window.joyReset) joyReset(); sheet('<h2>📱 Tu jau spēlē citur!</h2><p>Pilsēta ir vaļā vēl kaut kur, citā telefonā vai logā. Lai nekas nepazustu, šeit uzliku pauzi.</p><button class="main green" id="lkGo">Spēlēt šeit</button>', { noX: 1 }); $('lkGo').onclick = () => location.reload(); }
 // ielāde: servera un ierīces kopija; ierīces kopiju ņem tikai tad, ja tā turpina to pašu servera versiju. Ja serveri nesasniedz un kopijas nav – nesāk no nulles.
 async function loadSave() { let l = null, v, ok = false, u = {}; try { l = JSON.parse(localStorage.getItem(LKEY())); } catch (e) {}
   for (let i = 0; i < 3 && !ok; i++) try { v = (await Promise.race([firebase.database().ref('users/' + UID).get(), new Promise((r, j) => setTimeout(() => j(new Error('laiks')), 7000))])).val(); ok = true; } catch (e) { firebase.database().goOnline(); await new Promise(r => setTimeout(r, 900)); }
@@ -46,10 +46,10 @@ function saveWatch() { saveRef().on('value', s => { const v = s.val(); if (v && 
 setInterval(() => { if (dirty && performance.now() - lastSave > 3000) flush(); }, 1000);
 // capture: jāpaspēj pirms tw-common.js, kas paslēpjot lapu atslēdz savienojumu
 addEventListener('pagehide', () => { dirty = 1; flush(); }, true); document.addEventListener('visibilitychange', () => { if (document.hidden) { dirty = 1; flush(); } }, true);
-function walletAdd(m, quiet) { m = Math.round(m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
+function walletAdd(m, quiet) { m = Math.round(m > 0 && !quiet && window.tal ? m * (1 + tal('cash')) : m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
   if (UID) TW.wallet.add(UID, m).then(v => { wallet = v; hudDirty(); }).catch(() => {}); else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
-function canPay(p) { if (wallet >= p) return true; toast(`💰 Vēl jānopelna ${eur(p - wallet)}`); sfx('bad'); return false; }
-function addXp(n) { const a = levelOf(save.xp).l; save.xp += Math.round(n); const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { setTimeout(() => { bigTxt(`⭐ ${b}. līmenis!`); sfx('win'); walletAdd(10 + b * 2, true); toast(`Balva: ${eur(10 + b * 2)}`); medals(); if (window.netMe) netMe(); }, 500); } }
+function canPay(p) { if (wallet >= p) return true; toast(`💰 Pietrūkst ${eur(p - wallet)}`); sfx('bad'); return false; }
+function addXp(n) { const a = levelOf(save.xp).l; save.xp += Math.round(n * (1 + (window.tal ? tal('xp') : 0))); const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { levelUp(a, b); setTimeout(() => { medals(); if (window.netMe) netMe(); }, 900); } }
 function bump(k, n = 1) { save.st[k] = (save.st[k] || 0) + n; persist(); if (window.questEvent) questEvent(k, n); }
 function medals() { if (!UID || !window.TWA) return; const S = save.st;
   TWA.sync(UID, { paHarvest: S.harvest, paJobs: S.jobs, paFish: S.fish, paStars: S.stars, paFreed: S.freed, paBoss: S.boss, paPets: save.pets.length, paObby: save.obby, paGoals: S.goals, paLevel: levelOf(save.xp).l, paKm: Math.floor(S.km / 1000), paDepth: save.tun.best })

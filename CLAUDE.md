@@ -174,6 +174,11 @@ Mini spēļu vietne https://tailersworld.lv (GitHub Pages, repo `RihardsABerzins
 - **Mājdzīvnieki** (`PETS` 15, 4 retumi, olas tikai par spēles naudu, izredzes redzamas), bonusi `petBuff(k)`. **Uzdevumi**: `STEPS` (pirmie soļi), tad 3 dienas uzdevumi `QPOOL`; notikumus ziņo `questEvent(k, n)` / `bump(k)`.
 - Lāde (ik 8 min), cunami vilnis (ik 15 s) un diennakts (12 min) rēķināti no servera laika – visiem vienādi. Medaļu grupa `pasaule` (pa*).
 - **Ziema** (decembris–janvāris, `SEASON`/`winter()`): sniegs šeiderī uz visa, kas skatās augšup (`SNOWU`), snigšana, egle strūklakas vietā un sarkanas cepures līdz 7. janvārim (`XMAS`); ⚙ „❄ Sniegs” izslēdz. Sarunās ar cilvēkiem – jautājumi no `skola/questions.js`.
+- **Līmeņi un balvas** (`limeni.js`): katrā līmenī izvēlies 1 no 3 kartītēm (`TAL`: ātrums, lēciens, nauda, magnēts, ferma, veiksme, XP; vai cepure/kaste), noteiktos līmeņos `LVLM` prasmes (3 deja, 7 robots, 10 atspēriens no sienas, 12 breiks, 15 dubultās monētas, 20 ieskrējiens, 30 dubultlēciens, 40 trīskāršais…; `hasLv(n)`). Cepures `HATS`, pēdas `TRAILS`, noslēpumu kaste `openBox` (tikai nopelnāma vai par spēles naudu). Balvu logs gaida, kamēr spēlētājs mierīgi stāv (`bigQ`). Dati `save.tal, lvC, lvG, cos, box`. Dejas – kods `danceFx` (player.js), citiem anim. kods 13–15.
+- **Jautrās lietas** (`jautri.js`): automāti ar dīvainiem dzērieniem (`DRINK`/`fxOn`), tualešu teleporti `WCS`, miskastes, banānu mizas, sniega pikas (`ammo`, F), zoss Zigfrīds; mini spēles ar kopīgu rāmi `mgStart/mgEnd`: vistas `HEN`, kurmji `MOL`, lielgabals `CN`, krāsu grīda `FL` (pēc servera laika, visiem kopā), sniegavīru šautuve `SG`.
+- **Neredzamie ceļi** (`celi.js`, `HUNTS`): 20 pazudušas zeķes uz jumtiem un mākoņos; sākums – krīta zeķīte uz zemes, pakāpieni redzami tikai tuvumā; veidi 0 parasts, 1 pazūdošs, 2 kustīgs, 3 atsperīgs. Dati `save.sock`.
+- **Uzdevumu ķēde** (`stasts.js`): 7 pilsētas tēli `NPC` un `STORY` (18 uzdevumi ar sarunām, beigās ballīte), progress no tiem pašiem `questEvent`. Dati `save.story`.
+- **Valoda**: īsi, dzīvi, ar humoru; bez „X – Y” paskaidrojumu stila.
 - Tests: lokāli bez konta (`localStorage paSave`, `paWalletDev`); `ADV(n)` – n soļi uz priekšu. Kešatmiņa: mainot failus, palielini `?v=` pasaule/index.html.
 
 ## Plānots
