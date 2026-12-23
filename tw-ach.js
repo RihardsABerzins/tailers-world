@@ -109,6 +109,12 @@
     n => `Noskrēji ${n} km pa pilsētu`, n => `Ran ${n} km around the city`);
   tiers('pasaule', 'paLevel', 'pal', [[5, '🏙️', 'Pilsētnieks', 'Citizen'], [10, '🎖️', 'Pilsētas zvaigzne', 'City star'], [25, '👑', 'Pilsētas leģenda', 'City legend']],
     n => `Tailers pilsētā ${n}. līmenis`, n => `Level ${n} in Tailers City`);
+  tiers('pasaule', 'paSocks', 'paz', [[1, '🧦', 'Viena zeķe', 'One sock'], [10, '🧺', 'Zeķu detektīvs', 'Sock detective'], [20, '☁️', 'Visas zeķes!', 'All the socks!']],
+    n => n === 1 ? 'Atradi pirmo pazudušo zeķi' : `Pa neredzamiem ceļiem atradi ${n} zeķes`, n => `Found ${n} lost sock${n > 1 ? 's' : ''} on invisible paths`);
+  tiers('pasaule', 'paTasks', 'pau', [[3, '🤝', 'Labais kaimiņš', 'Good neighbour'], [18, '🎉', 'Pilsētas mīlulis', 'City favourite'], [60, '🦸', 'Bez tevis nekā', 'Lost without you']],
+    n => `Izpildīji ${n} pilsētas ļaužu uzdevumus`, n => `Completed ${n} tasks for the city folk`);
+  tiers('pasaule', 'paMini', 'pai', [[5, '🎪', 'Jautrais prāts', 'Fun seeker'], [50, '🤹', 'Spēļu meistars', 'Game master']],
+    n => `Uzspēlēji ${n} mazās spēles pilsētā`, n => `Played ${n} mini games in the city`);
 
   // ---- Graffiti RPG ----
   tiers('grafiti', 'painted', 'paint', [[1, '🎨', 'Pirmais grafiti', 'First graffiti'], [10, '🖍️', '10 sienas', '10 walls'], [25, '🖌️', 'Ielu mākslinieks', 'Street artist'], [50, '🧱', '50 sienas', '50 walls'], [100, '🌈', 'Grafiti meistars', 'Graffiti master'], [250, '🏙️', '250 sienas', '250 walls'], [500, '🎭', '500 sienas', '500 walls'], [1000, '🗿', '1000 sienas', '1000 walls'], [2000, '🏛️', 'Pilsētas leģenda', 'City legend']],

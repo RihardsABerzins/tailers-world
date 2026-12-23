@@ -52,7 +52,7 @@ function canPay(p) { if (wallet >= p) return true; toast(`💰 Pietrūkst ${eur(
 function addXp(n) { const a = levelOf(save.xp).l; save.xp += Math.round(n * (1 + (window.tal ? tal('xp') : 0))); const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { levelUp(a, b); setTimeout(() => { medals(); if (window.netMe) netMe(); }, 900); } }
 function bump(k, n = 1) { save.st[k] = (save.st[k] || 0) + n; persist(); if (window.questEvent) questEvent(k, n); }
 function medals() { if (!UID || !window.TWA) return; const S = save.st;
-  TWA.sync(UID, { paHarvest: S.harvest, paJobs: S.jobs, paFish: S.fish, paStars: S.stars, paFreed: S.freed, paBoss: S.boss, paPets: save.pets.length, paObby: save.obby, paGoals: S.goals, paLevel: levelOf(save.xp).l, paKm: Math.floor(S.km / 1000), paDepth: save.tun.best })
+  TWA.sync(UID, { paHarvest: S.harvest, paJobs: S.jobs, paFish: S.fish, paStars: S.stars, paFreed: S.freed, paBoss: S.boss, paPets: save.pets.length, paObby: save.obby, paGoals: S.goals, paLevel: levelOf(save.xp).l, paKm: Math.floor(S.km / 1000), paDepth: save.tun.best, paSocks: typeof sockN === 'function' ? sockN() : 0, paTasks: S.fav || 0, paMini: S.mini || 0 })
     .then(n => n.forEach((m, i) => setTimeout(() => { toast(`🏅 Jauna medaļa!<br><span style="font-size:28px">${m.i}</span> ${TWA.title ? TWA.title(m) : m.t}`); sfx('win'); }, 3600 * i + 1500))).catch(() => {}); }
 setInterval(() => { if (UID) medals(); }, 60000);
 
