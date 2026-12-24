@@ -1,7 +1,7 @@
 // iedz.js – iedzīvotāju uzdevumi (❗ virs galvas): atkritumi, ķēpājumu tīrīšana, pazudis dzīvnieks, kūstošs saldējums. Kā MMORPG, tikai jautri.
 // Ik pēc 12 min (servera laiks) 6 no 14 vietām ir kāds ar ❗ – visiem vieni un tie paši. id = laika logs * 16 + vieta; no id izrēķina visu (veidu, vietas, balvu).
 // Kopā: kas ņēmis to pašu uzdevumu, palīdz viens otram – presence pq{istaba}/{uid} x = "id:maska". Dati: save.rq {id, m, c}, save.rqD (padarītie), save.rqN.
-const RQP = [[17.5, 17.5], [-17.5, 30], [30.5, 17.5], [65, 30], [-30.5, -17.5], [-65, 17.5], [17.5, -30.5], [65, -17.5], [-17.5, 65], [30.5, 78], [-78, -30.5], [78, -65], [-30.5, -65], [-65, 65]].map(([x, z]) => ({ x, z }));
+const RQP = [[17.5, 17.5], [-17.5, 30], [30.5, 17.5], [61, 33], [-30.5, -17.5], [-65, 17.5], [17.5, -30.5], [65, -17.5], [-17.5, 65], [30.5, 78], [-78, -30.5], [78, -65], [-30.5, -65], [-65, 65]].map(([x, z]) => ({ x, z }));
 const RQN = [['Kristīne', 'f'], ['Oskars', 'm'], ['Tante Vija', 'f'], ['Rūdis', 'm'], ['Elza', 'f'], ['Pastnieks Juris', 'm'], ['Dace', 'f'], ['Onkulis Fricis', 'm'], ['Marta', 'f'], ['Kaspars', 'm']];
 const RQT = {
   trash: { i: '🗑️', n: 8, m: 16, xp: 45, q: 'Savāc 8 atkritumus', s: 'Savāc atkritumus', say: ['Vējš izgāza miskasti! Es vējam teicu, lai sakopj, bet viņš tikai pūš.', 'Kāds te rīkoja pikniku un aizmirsa līdzi… visu.', 'Vakar uz bundžas paslīdēja pats mērs. Skaisti, bet sāpīgi.'], end: ['Spīd un laistās! Tagad te var ēst no zemes. Bet labāk nevajag.', 'Tīrs! Pat baloži noslaucīja kājas.'] },
