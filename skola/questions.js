@@ -78,7 +78,7 @@ window.FACTS = [
   ['daba', 1, 'Ar ko mēs elpojam?', 'Ar plaušām', 'Ar sirdi|Ar kuņģi|Ar ausīm', 'Plaušas ieelpo skābekli un izelpo ogļskābo gāzi.'],
   ['daba', 2, 'Kurš ir cilvēka lielākais orgāns?', 'Āda', 'Sirds|Aknas|Smadzenes', 'Āda pārklāj visu ķermeni un sargā to.'],
   ['daba', 2, 'Cik piena zobu ir bērnam?', '20', '32|10|28', 'Vēlāk tos nomaina līdz 32 pastāvīgajiem zobiem.'],
-  ['daba', 1, 'Kurš ir lielākais dzīvnieks pasaulē?', 'Zilais valis', 'Zilonis|Žirafe|Haizivs', 'Zilais valis var būt garāks par 3 autobusiem!'],
+  ['daba', 1, 'Kurš ir lielākais dzīvnieks pasaulē?', 'Zilais valis', 'Zilonis|Žirafe|Haizivs', 'Zilais valis var būt garāks par 2 autobusiem!'],
   ['daba', 1, 'Kurš ir ātrākais sauszemes dzīvnieks?', 'Gepards', 'Zirgs|Lauva|Lācis', 'Gepards var skriet ap 100 km/h.'],
   ['daba', 1, 'Kuram dzīvniekam ir visgarākais kakls?', 'Žirafei', 'Zilonim|Zirgam|Kamielim', 'Žirafes kaklā ir tikai 7 skriemeļi – tikpat, cik cilvēkam!'],
   ['daba', 1, 'Kas ir pingvīns?', 'Putns', 'Zivs|Zīdītājs|Rāpulis', 'Pingvīns nelido, bet lieliski peld.'],
