@@ -28,7 +28,7 @@ const STEP = .5;
 function groundAt(x, z, y, r = .3) { let h = terrainH(x, z), s = null; for (const b of nearSolids(x, z, r)) if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r && b.y1 <= y + STEP && b.y1 > h) { h = b.y1; s = b; }
   for (const p of SLOPES) if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) { const q = p.h(x, z); if (q <= y + 1.1 && q > h) { h = q; s = p; } } groundAt.s = s; return h; }
 // izstumj no sienām; atgriež, vai trāpīja
-function pushOut(o, r, hgt) { let hit = false; for (let it = 0; it < 2; it++) for (const b of nearSolids(o.x, o.z, r)) { if (b.y1 <= o.y + STEP || b.y0 >= o.y + hgt) continue; const nx = clamp(o.x, b.x0, b.x1), nz = clamp(o.z, b.z0, b.z1); let dx = o.x - nx, dz = o.z - nz, d = Math.hypot(dx, dz);
+function pushOut(o, r, hgt) { let hit = false; for (let it = 0; it < 2; it++) for (const b of nearSolids(o.x, o.z, r)) { if (b.ip || b.y1 <= o.y + STEP || b.y0 >= o.y + hgt) continue; const nx = clamp(o.x, b.x0, b.x1), nz = clamp(o.z, b.z0, b.z1); let dx = o.x - nx, dz = o.z - nz, d = Math.hypot(dx, dz);
     if (d >= r) continue; hit = true; if (d > 1e-5) { const k = (r - d) / d; o.x += dx * k; o.z += dz * k; } else { const l = o.x - b.x0, R = b.x1 - o.x, t = o.z - b.z0, B = b.z1 - o.z, m = Math.min(l, R, t, B); if (m === l) o.x = b.x0 - r; else if (m === R) o.x = b.x1 + r; else if (m === t) o.z = b.z0 - r; else o.z = b.z1 + r; } } return hit; }
 // vai līnija brīva (kamerai): atgriež attālumu līdz šķērslim
 function rayFree(a, d, max) { const st = .45; for (let t = .6; t <= max; t += st) { const x = a.x + d.x * t, y = a.y + d.y * t, z = a.z + d.z * t; if (y < terrainH(x, z) + .25) return t - st; for (const b of nearSolids(x, z, .2)) if (!b.thin && x > b.x0 - .2 && x < b.x1 + .2 && z > b.z0 - .2 && z < b.z1 + .2 && y > b.y0 - .1 && y < b.y1 + .15) return t - st; } return max; }
@@ -42,7 +42,7 @@ function put(n, x, z, ry = 0, s = KS, o = {}) { const k = KK[n]; if (!k) return 
 function prim(g, c, x, y, z, s, r) { chunk(x, z).add(typeof g === 'string' ? G[g] : g, TRS([x, y, z], r, s), c, null, c === 0x8fd8ff || c === 0x7cc8f0 || c === 0xbfe9ff || c === 0x9fdcff); }
 // kaste ar sadursmi: y0 – apakša
 function block(c, x, y0, z, w, h, d, o) { prim('box', c, x, y0 + h / 2, z, [w, h, d]); return solid(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y0 + h, y0, o); }
-const BLDS = []; function building(n, x, z, ry, o = {}) { const s = o.s || KS, k = put(n, x, z, ry, s, o); if (!k) return; const t = Math.abs(Math.sin(ry)) > .5, w = (t ? k.d : k.w) * s, d = (t ? k.w : k.d) * s; solid(x - w / 2, x + w / 2, z - d / 2, z + d / 2, k.h * s * .985); BLDS.push({ x, z, w, d, h: k.h * s * .985 }); return { w, d, h: k.h * s }; }
+const BLDS = [], HYD = []; function building(n, x, z, ry, o = {}) { const s = o.s || KS, k = put(n, x, z, ry, s, o); if (!k) return; const t = Math.abs(Math.sin(ry)) > .5, w = (t ? k.d : k.w) * s, d = (t ? k.w : k.d) * s; solid(x - w / 2, x + w / 2, z - d / 2, z + d / 2, k.h * s * .985); BLDS.push({ x, z, w, d, h: k.h * s * .985 }); return { w, d, h: k.h * s }; }
 function tree(x, z, s = 5, k = 0, y) { const n = 'T_' + (k + 1); if (!KK[n] || Math.hypot(x + 156, z - 98) < 14.5 /* Plombīra arēna */) return; put(n, x, z, (x * 7 + z * 3) % 6.28, s, { y: (y ?? terrainH(x, z)) - .05 }); const yy = terrainH(x, z); solid(x - .28, x + .28, z - .28, z + .28, yy + s * .5, yy - 1, { thin: 1 }); }
 function bush(x, z, s = 1.2) { if (Math.hypot(x + 156, z - 98) < 19) return; /* Plombīra arēna */ if (KK.T_5) put('T_5', x, z, x, s, { y: terrainH(x, z) - .05 }); }
 function inter(o) { o = Object.assign({ r: 2.6, y: 0 }, o); INTER.push(o); return o; }
@@ -69,7 +69,7 @@ function buildWorld() {
   for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const cx = i * P, cz = j * P, k = CELLS[i + ',' + j] || 'b'; (ZONE[k] || ZONE.b)(cx, cz, R);
     // ielu lampas, hidranti, miskastes, soliņi gar ietvi
     for (const [dx, dz, ry] of [[-10, -16.6, Math.PI / 2], [10, 16.6, -Math.PI / 2], [16.6, -10, 0], [-16.6, 10, Math.PI]]) lamp(cx + dx, cz + dz, ry);
-    if (R() < .6) { const x = cx + 15, z = cz - 17; put('S_hydrant', x, z, 0, KS); solid(x - .3, x + .3, z - .3, z + .3, .9); }
+    if (R() < .6) { const x = cx + 15, z = cz - 17; put('S_hydrant', x, z, 0, KS); HYD.push({ x, z }); solid(x - .3, x + .3, z - .3, z + .3, .9); }
     for (const [sx, sz] of [[-1, -1], [1, 1]]) { const x = cx + sx * 17.4, z = cz + sz * 17.4; put('S_tlight', x, z, sx < 0 ? Math.PI : 0, KS * .95); solid(x - .15, x + .15, z - .15, z + .15, 4, 0, { thin: 1 }); } }
   asBuild(); buildFarmland(R); buildSea(R); buildRamp(); buildForest(R); buildEdges(R); buildStadium();
   for (const [k, b] of CHUNKS) { const o = new T3.Mesh(b.geo(), MAT); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); }

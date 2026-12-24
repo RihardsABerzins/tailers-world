@@ -26,17 +26,18 @@ let LOOK = { ch: 'male-a', skin: '#f2c9a0', hood: 'auto', hat: 'cap', cap: 'orig
 let OPT = { gfx: true, sens: 1, inv: false }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('paOpt')) || {}); } catch (e) {}
 const saveOpt = () => { try { localStorage.setItem('paOpt', JSON.stringify(OPT)); } catch (e) {} };
 const LKEY = () => 'paSave' + (UID ? ':' + UID : '');
-const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); xpMig(save); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); }); /* rūķi agrāk kļūdaini dalīja lauku gn ar dienas vārtiem */ if (save.gn && typeof save.gn === 'object') { save.ruk = Object.assign({}, save.gn, save.ruk); save.gn = 0; }
+const fixSave = () => { LOADED = 1; const d = SAVE0(); save = Object.assign(d, save || {}); xpMig(save); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); }); /* rūķi agrāk kļūdaini dalīja lauku gn ar dienas vārtiem */ if (save.gn && typeof save.gn === 'object') { save.ruk = Object.assign({}, save.gn, save.ruk); save.gn = 0; }
   ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {}; save.tun.cp = Object.values(save.tun.cp || {}).filter(q => q && q.f > 1 && q.s && q.n > 0); if (save.quests && !Array.isArray(save.quests.q)) save.quests.q = Object.values(save.quests.q || {});
   // Firebase skaitliskas atslēgas (0,1,2…) atdod kā masīvu ar tukšumiem – atpakaļ par objektu
   [[save.farm, 'plots'], [save, 'stars']].forEach(([o, k]) => { const n = {}; for (const i in o[k]) if (o[k][i]) n[i] = o[k][i]; o[k] = n; }); };
 // Saglabāšana. Ierīcē – uzreiz, serverī – ik pēc dažām sekundēm ar transakciju. BASE = servera versija, no kuras šī spēle turpina (save.b);
 // ja serverī ir jaunāka versija no citas ierīces/cilnes (cits sid), šī NEKO nepārraksta, bet apstājas (saveLock) – citādi aizmirsta cilne nodzēstu progresu.
+let LOADED = 0; // 1 = progress ielādēts (fixSave). Līdz tam NEKO nesaglabā – citādi, aizverot lapu ielādes brīdī, tukšs progress pārrakstītu īsto
 let dirty = 0, lastSave = 0, BASE = 0, LOCKED = 0, sending = 0, sendT = 0, locT = 0, savedAt = 0; const SID = Math.random().toString(36).slice(2, 8);
 const saveRef = () => firebase.database().ref('users/' + UID + '/pasaule');
-function saveLocal() { clearTimeout(locT); locT = 0; if (LOCKED) return; save.t = nowMs(); save.b = BASE; save.sid = SID; try { localStorage.setItem(LKEY(), JSON.stringify(save)); } catch (e) {} }
+function saveLocal() { clearTimeout(locT); locT = 0; if (LOCKED || !LOADED) return; save.t = nowMs(); save.b = BASE; save.sid = SID; try { localStorage.setItem(LKEY(), JSON.stringify(save)); } catch (e) {} }
 function persist(now) { dirty = 1; if (now) flush(); else if (!locT) locT = setTimeout(saveLocal, 300); }
-function flush() { if (!dirty || LOCKED) return; dirty = 0; lastSave = performance.now(); saveLocal(); if (!UID) return; if (sending && performance.now() - sendT < 20000) { dirty = 1; return; }
+function flush() { if (!dirty || LOCKED || !LOADED) return; dirty = 0; lastSave = performance.now(); saveLocal(); if (!UID) return; if (sending && performance.now() - sendT < 20000) { dirty = 1; return; }
   const c = JSON.parse(JSON.stringify(save)), id = ++sending; sendT = performance.now();
   saveRef().transaction(v => v && v.sid && v.sid !== SID && (v.t || 0) > BASE ? undefined : c, null, false).then(r => { if (sending === id) sending = 0; if (r.committed) { BASE = Math.max(BASE, c.t); savedAt = Date.now(); } else saveLock(); }).catch(() => { if (sending === id) sending = 0; dirty = 1; }); }
 function saveLock() { if (LOCKED) return; LOCKED = 1; paused = true; clearTimeout(locT); if (window.joyReset) joyReset(); sheet('<h2>📱 Tu jau spēlē citur!</h2><p>Pilsēta ir vaļā vēl kaut kur, citā telefonā vai logā. Lai nekas nepazustu, šeit uzliku pauzi.</p><button class="main green" id="lkGo">Spēlēt šeit</button>', { noX: 1 }); $('lkGo').onclick = () => location.reload(); }
@@ -51,8 +52,11 @@ function saveWatch() { saveRef().on('value', s => { const v = s.val(); if (v && 
 setInterval(() => { if (dirty && performance.now() - lastSave > 3000) flush(); }, 1000);
 // capture: jāpaspēj pirms tw-common.js, kas paslēpjot lapu atslēdz savienojumu
 addEventListener('pagehide', () => { dirty = 1; flush(); }, true); document.addEventListener('visibilitychange', () => { if (document.hidden) { dirty = 1; flush(); } }, true);
+// maciņš uzreiz mainās ekrānā; serverim sūta pa vienai transakcijai, un kamēr tā ceļā, jaunās summas krājas wPend (citādi veca atbilde uz brīdi noņemtu tikko paņemto monētu)
+let wPend = 0, wBusy = false; const walletGot = v => { wallet = v + wPend; hudDirty(); };
+function walletSend() { if (wBusy || !wPend) return; const d = wPend; wPend = 0; wBusy = true; const end = () => { wBusy = false; walletSend(); }; TW.wallet.add(UID, d).then(v => { walletGot(v); end(); }).catch(end); }
 function walletAdd(m, quiet) { m = Math.round(m > 0 && !quiet && window.tal ? m * (1 + tal('cash')) : m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
-  if (UID) TW.wallet.add(UID, m).then(v => { wallet = v; hudDirty(); }).catch(() => {}); else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
+  if (UID) { wPend += m; walletSend(); } else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
 function canPay(p) { if (wallet >= p) return true; toast(`💰 Pietrūkst ${eur(p - wallet)}`); sfx('bad'); return false; }
 function addXp(n) { const a = levelOf(save.xp).l; save.xp += Math.round(n * (1 + (window.tal ? tal('xp') : 0))); const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { levelUp(a, b); setTimeout(() => { medals(); if (window.netMe) netMe(); }, 900); } }
 function bump(k, n = 1) { save.st[k] = (save.st[k] || 0) + n; persist(); if (window.questEvent) questEvent(k, n); }
