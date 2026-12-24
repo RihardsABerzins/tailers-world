@@ -58,7 +58,7 @@ setInterval(() => { if (UID) medals(); }, 60000);
 
 // ================= Logi un teksti =================
 let toastT = 0; function toast(h, ms = 2800) { const t = $('toast'); t.innerHTML = h; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
-let banT = 0; function banner(h, ms) { const b = $('banner'); if (!h) { b.classList.remove('on'); return; } b.innerHTML = h; b.classList.add('on'); clearTimeout(banT); if (ms) banT = setTimeout(() => b.classList.remove('on'), ms); }
+let banT = 0; function banner(h, ms) { if (h && h.slice(0, 2) !== '🎆' && window.slShow && slShow()) return; const b = $('banner'); if (!h) { b.classList.remove('on'); return; } b.innerHTML = h; b.classList.add('on'); clearTimeout(banT); if (ms) banT = setTimeout(() => b.classList.remove('on'), ms); }
 let sheetOn = false, onSheetClose = null;
 function sheet(h, o = {}) { const s = $('sheet'); s.className = 'sheet' + (o.cls ? ' ' + o.cls : ''); s.innerHTML = (o.noX ? '' : '<button class="xBtn" aria-label="Aizvērt">✕</button>') + h; s.scrollTop = o.keep ? o.keep : 0; $('ov').classList.remove('clr'); $('ov').classList.add('on'); sheetOn = true; onSheetClose = o.onClose || null; if (window.joyReset) joyReset();
   const x = s.querySelector('.xBtn'); if (x) x.onclick = () => { sfx('tick'); closeSheet(); }; return s; }

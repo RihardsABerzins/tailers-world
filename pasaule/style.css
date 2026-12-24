@@ -130,3 +130,4 @@ a.main{display:block;text-align:center;text-decoration:none;box-sizing:border-bo
 .places.dg.md{grid-template-columns:1fr 1fr!important}.places.dg.md button{padding:10px 11px;gap:9px}.places.dg.md b{font-size:14.5px}.places.dg.md small{font-size:12px}
 .svA button{min-height:64px!important;justify-content:center}.svA b{font-size:16.5px}
 .svA{grid-template-columns:repeat(3,1fr)!important}
+.slG{grid-template-columns:repeat(4,1fr)!important}.slG button{min-height:64px!important;justify-content:center}.slG i{font-size:32px}
