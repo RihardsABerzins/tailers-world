@@ -18,6 +18,7 @@
     for (let L = 1; L <= NL; L++) lv.push(Object.assign({ n: tiers[TIER(L)] + ' ' + ((L - 1) % 7 + 1), p: price(base, L), tier: TIER(L), i: ic[TIER(L) + 1] || i }, f(L)));
     return { i, n, lv }; }
   const RAMPS = []; for (let L = 0; L <= NL; L++) { const h = Math.round(55 + 165 * Math.pow(L / NL, .6)); RAMPS.push({ h, n: h + ' m', p: L ? price(25, L) : 0 }); }
+  const ROLL = 200; // tik metru mašīna noripo, kad gāzes vairs nav
   const LIP = 18, EXIT = 30 * D2R, SLOPE = 42 * D2R, R1 = 10, R2 = 48, FLAT = 3;
   // rampas profils: plakans starts → izliekums → taisns slīpums → liels izliekums → atlēciena mala z=0, y=LIP, leņķis EXIT
   function rampProfile(H) {
@@ -156,6 +157,8 @@
         if (b && b !== this.W.landing) this.roofs++; this.ev.push(['bounce', vn, b && b !== this.W.landing]); return; }
       // pēc katapultas mašīna/skūteris bez vadītāja aizripo pa zemi un apstājas
       if (this.coast && st.wheels && err < 60 * D2R) { this.mode = 'ground'; this.v = Math.max(0, vt); this.phi = be; this.w = 0; this.ev.push(['touch', vn, !!b && b !== this.W.landing]); return; }
+      // mašīna pēc nosēšanās ripo tālāk: kamēr ir nitro, var vēl uzgāzēt; bez gāzes – ap ROLL metru un stop
+      if (st.vid === 'car' && !this.coast && err < 60 * D2R) { this.mode = 'ground'; this.v = Math.max(0, vt); this.phi = be; this.w = 0; if (this.flyZ == null) this.flyZ = this.maxZ; this.ev.push(['touch', vn, !!b && b !== this.W.landing]); return; }
       // pieskāriens zemei vai jumtam – lidojums beidzas uzreiz (bez ripošanas)
       this.phi = be; this.w = 0; this.ev.push(['touch', vn, !!b && b !== this.W.landing]); this.done('land'); }
     hitWall(b, v, x0, z0) { const st = this.st; this.x = x0; this.z = z0; this.wall = b;
@@ -165,9 +168,11 @@
       const D = .5 * RHO * v * v * st.cda / st.m;
       this.bank *= 1 - DT * 4;
       // pēc piezemēšanās – bremzes (lai nav jāgaida lēna ripošana), stūrē arī pa zemi
-      this.v += (-G * Math.sin(be) - (st.roll + st.brake * (this.coast ? 3 : 1)) * G * Math.cos(be) - D + (this.thr ? st.T / st.m : 0)) * DT;
+      if (st.vid === 'car' && !this.coast) { const gas = st.T && this.fuel > 0 && !this.engDead; let br = .13 * G; if (gas) this.rolled = 0; else { const left = ROLL - (this.rolled = (this.rolled || 0) + v * DT); br = Math.max(br, left > 1 ? v * v / (2 * left) : 40); }
+        this.v += this.thr ? (st.T / st.m - D) * DT : -br * DT; if (this.v <= 1.2 && gas) { this.v = 1.2; if ((this.idle = (this.idle || 0) + DT) < 3) { if (!this.thr) this.v = 0; } else { this.v = 0; return this.done('land'); } } else this.idle = 0; }
+      else this.v += (-G * Math.sin(be) - (st.roll + st.brake * (this.coast ? 3 : 1)) * G * Math.cos(be) - D + (this.thr ? st.T / st.m : 0)) * DT;
       this.psi = clamp(this.psi - (inp.roll || 0) * .7 * Math.min(1, this.v / 5) * DT, -80 * D2R, 80 * D2R);
-      if (this.v <= 1.2) { this.v = 0; return this.done('stop'); }
+      if (this.v <= 1.2 && !this.idle) { this.v = 0; return this.done(st.vid === 'car' && !this.coast ? 'land' : 'stop'); }
       const z0 = this.z, x0 = this.x; this.z += this.v * Math.cos(be) * Math.cos(this.psi) * DT; this.x += this.v * Math.cos(be) * Math.sin(this.psi) * DT; this.maxZ = Math.max(this.maxZ, this.z);
       const s2 = surfAt(this.W, this.x, this.z);
       if (s2.b && s2.b !== s.b && s2.h > this.y + .6 && s2.b !== this.W.landing) return this.hitWall(s2.b, this.v, x0, z0);
