@@ -1,5 +1,5 @@
 // ragavas.js – „Ragavas no mākoņa”: ~850 m gara sniega tekne pāri visai pilsētai (RG). Kustība pa līkni (s – metri, u – pāri teknei), nevis fizika.
-const RG = { x: 30, z: 42, W: 3.5, s: 0, u: 0, uv: 0, v: 0, on: 0, bo: 0, hit: 0, P: [[95, 58, -150], [40, 52, -125], [-40, 46, -95], [-92, 41, -30], [-62, 36, 45], [0, 31.5, 34], [52, 27.5, -28], [104, 23, 8], [88, 19.5, 72], [44, 17, 100], [14, 14.8, 134], [26, 12, 172], [66, 8, 194], [112, 1.6, 197]] };
+const RG = { x: 30, z: 42, W: 3.5, s: 0, u: 0, uv: 0, v: 0, on: 0, bo: 0, hit: 0, P: [[95, 58, -150], [40, 52, -125], [-40, 46, -95], [-92, 41, -30], [-62, 36, 45], [0, 31.5, 34], [52, 27.5, -28], [104, 23, 8], [88, 19.5, 72], [44, 17, 100], [14, 14.8, 134], [24, 12, 170], [42, 8, 198], [70, 1.6, 227]] };
 const rgV = new T3.Vector3(), rgR = new T3.Vector3(), rgN = new T3.Vector3(), rgM = new T3.Matrix4(), rgQ = new T3.Quaternion();
 // punkts teknē: rāmis no iepriekš izrēķinātiem paraugiem (ik ~1,5 m)
 function rgAt(s, u, h = 0) { const f = clamp(s / RG.L, 0, .9999) * RG.n, i = Math.floor(f), k = f - i, a = RG.F[i], b = RG.F[i + 1]; rgV.lerpVectors(a.p, b.p, k); rgR.lerpVectors(a.r, b.r, k).normalize(); rgN.lerpVectors(a.n, b.n, k).normalize(); rgV.addScaledVector(rgR, u).addScaledVector(rgN, u * u / (RG.W * RG.W) * 1.15 + h); return a; }
