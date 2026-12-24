@@ -6,7 +6,7 @@
 // Ar 50 medaļām vārds sarkani spīd, ar 100 – zili (TW.nameHTML / spēles vārda zīme).
 (function(){
   const A = window.TWA = { owned: null, uid: null };
-  A.GROUPS = [{ g: 'profils', t: '👤 Profils un draugi' }, { g: 'grafiti', t: '🎨 Graffiti RPG' }, { g: 'ap', t: '🚑 Ātrā palīdzība' }, { g: 'skola', t: '🏫 Skola' }, { g: 'rampa', t: '🛫 Mega rampa' }, { g: 'pasaule', t: '🌍 Tailers pilsēta' }];
+  A.GROUPS = [{ g: 'profils', t: '👤 Profils un draugi' }, { g: 'grafiti', t: '🎨 Graffiti RPG' }, { g: 'ap', t: '🚑 Ātrā palīdzība' }, { g: 'skola', t: '🏫 Skola' }, { g: 'rampa', t: '🛫 Mega rampa' }, { g: 'pasaule', t: '🌍 Tailerija' }];
   const L = A.LIST = [];
   const add = (g, id, i, t, te, d, de, ok) => L.push({ g, id, i, t, te, d, de, ok });
   // Pakāpju medaļas: rows = [[skaits, ikona, nosaukums, nosaukums EN, id?]]
@@ -84,7 +84,7 @@
     n => n === 1 ? 'Lidojumā satiki putnu (tas aizlidoja sveiks!)' : `Lidojumos satiki ${n} putnus`, n => `Bumped into ${n} bird${n > 1 ? 's' : ''} (they flew away fine!)`);
   tiers('rampa', 'rpLevel', 'rplv', [[5, '🎖️', 'Lēcējs', 'Jumper'], [10, '🏅', 'Mega lēcējs', 'Mega jumper'], [20, '👑', 'Rampas karalis', 'Ramp king']],
     n => `Sasniedzi ${n}. līmeni mega rampā`, n => `Reached level ${n} on the mega ramp`);
-  // ---- Tailers pilsēta (ctx: paHarvest, paJobs, paFish, paStars, paFreed, paBoss, paPets, paObby, paGoals, paLevel, paKm, paDepth) ----
+  // ---- Tailerija (ctx: paHarvest, paJobs, paFish, paStars, paFreed, paBoss, paPets, paObby, paGoals, paLevel, paKm, paDepth) ----
   tiers('pasaule', 'paHarvest', 'pah', [[1, '🥕', 'Pirmā raža', 'First harvest'], [50, '🧺', 'Čaklais dārznieks', 'Busy gardener'], [300, '🚜', 'Lielsaimnieks', 'Big farmer']],
     n => n === 1 ? 'Novāci pirmo ražu fermā' : `Novāci ražu ${n} reizes`, n => `Harvested ${n} crop${n > 1 ? 's' : ''}`);
   tiers('pasaule', 'paJobs', 'paj', [[1, '📦', 'Pirmā paciņa', 'First parcel'], [25, '🚚', 'Ātrais kurjers', 'Fast courier'], [100, '🏅', 'Kurjeru karalis', 'Courier king']],
@@ -108,7 +108,7 @@
   tiers('pasaule', 'paKm', 'pak', [[5, '👟', '5 kilometri', '5 kilometres'], [42, '🏃', 'Maratons', 'Marathon']],
     n => `Noskrēji ${n} km pa pilsētu`, n => `Ran ${n} km around the city`);
   tiers('pasaule', 'paLevel', 'pal', [[5, '🏙️', 'Pilsētnieks', 'Citizen'], [10, '🎖️', 'Pilsētas zvaigzne', 'City star'], [25, '👑', 'Pilsētas leģenda', 'City legend']],
-    n => `Tailers pilsētā ${n}. līmenis`, n => `Level ${n} in Tailers City`);
+    n => `Tailerijā ${n}. līmenis`, n => `Level ${n} in Tailerija`);
   tiers('pasaule', 'paSocks', 'paz', [[1, '🧦', 'Viena zeķe', 'One sock'], [10, '🧺', 'Zeķu detektīvs', 'Sock detective'], [20, '☁️', 'Visas zeķes!', 'All the socks!']],
     n => n === 1 ? 'Atradi pirmo pazudušo zeķi' : `Pa neredzamiem ceļiem atradi ${n} zeķes`, n => `Found ${n} lost sock${n > 1 ? 's' : ''} on invisible paths`);
   tiers('pasaule', 'paTasks', 'pau', [[3, '🤝', 'Labais kaimiņš', 'Good neighbour'], [18, '🎉', 'Pilsētas mīlulis', 'City favourite'], [60, '🦸', 'Bez tevis nekā', 'Lost without you']],

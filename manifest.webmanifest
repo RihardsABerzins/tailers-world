@@ -1,7 +1,7 @@
 {
   "name": "Tailers World LV",
   "short_name": "Tailers World",
-  "description": "Bezmaksas mini spēles",
+  "description": "Tailerija – atvērtā pasaule, ko spēlē kopā ar draugiem",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

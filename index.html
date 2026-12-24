@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <title>Tailers World LV</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Tailers World LV – bezmaksas mini spēles">
+<meta name="description" content="Tailerija – bezmaksas atvērtās pasaules spēle: skraidi pa pilsētu kopā ar draugiem, būvē māju, audzē fermu un spēlē visas spēles.">
+<meta property="og:title" content="Tailerija – Tailers World LV">
+<meta property="og:description" content="Atvērta pasaule, ko spēlē kopā ar draugiem. Bez maksas!">
+<meta property="og:image" content="https://tailersworld.lv/pasaule/hero-ziema.webp">
 <meta name="theme-color" content="#120f24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,9 +21,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js?v=4"></script>
 <script>window.twIsAdmin=window.twIsAdmin||(()=>false);</script>
-<script src="tw-common.js?v=15"></script>
+<script src="tw-common.js?v=16"></script>
 <script src="tw-social.js?v=4"></script>
-<script src="tw-ach.js?v=13"></script>
+<script src="tw-ach.js?v=14"></script>
 <style>
   :root{--bg:#120f24;--card:#1f1a3a;--line:#ffffff1f;--text:#fff8ff;--muted:#c4bde6;--pink:#ff5fa2;--yellow:#ffd34d;--blue:#5ac8ff;--green:#7cff8a;--red:#ff6b7a}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -99,9 +102,6 @@
   .desc{color:var(--muted);font-size:15px;margin:0 0 14px}
   .btns{display:flex;gap:10px;flex-wrap:wrap}
   .btns .btn{flex:1 1 auto}
-  .soon{opacity:.6}
-  .soon .thumb{display:grid;place-items:center;font-size:54px;background:repeating-linear-gradient(45deg,#2a2350 0 16px,#1f1a3a 16px 32px)}
-  .soon .thumb span{animation:bob 2.6s ease-in-out infinite}
 
   .support{margin-top:30px;background:linear-gradient(135deg,#ff5fa233,#ffd34d22);border:2px solid #ff5fa255;border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   .heart{font-size:40px;animation:beat 1.3s ease-in-out infinite}
@@ -157,6 +157,16 @@
   .confetti{position:fixed;top:-20px;font-size:22px;z-index:60;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* Tailerija – viena bilde un poga */
+  .world{position:relative;display:block;width:100%;padding:0;margin:0 0 22px;border:0;border-radius:26px;overflow:hidden;background:#5b9fe6;box-shadow:0 18px 44px #0008;cursor:pointer;font:inherit;color:#fff;text-align:center;text-decoration:none;animation:rise .7s both;-webkit-tap-highlight-color:transparent}
+  .world img{display:block;width:100%;height:min(56vh,560px);min-height:300px;object-fit:cover;object-position:50% 60%}
+  .world .wt{position:absolute;left:0;right:0;top:12px;font-size:clamp(40px,11vw,84px);line-height:1;font-weight:900;letter-spacing:.5px;color:#ffe14d;-webkit-text-stroke:0;text-shadow:0 3px 0 #b3450f,0 6px 0 #7a2a08,0 10px 22px #0009,-2px -2px 0 #7a2a08,2px -2px 0 #7a2a08,-2px 2px 0 #7a2a08,2px 2px 0 #7a2a08;transform:rotate(-2deg)}
+  .world .wb{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(88%,380px);min-height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5.6vw,26px);font-weight:900;background:linear-gradient(180deg,#7ee07a,#35b15a);color:#06210f;box-shadow:0 7px 0 #1f7a3a,0 16px 30px #0007;animation:wbp 1.8s ease-in-out infinite}
+  .world:active .wb{transform:translateX(-50%) translateY(4px);box-shadow:0 3px 0 #1f7a3a}
+  @keyframes wbp{50%{transform:translateX(-50%) scale(1.035)}}
+  @media (orientation:landscape) and (max-height:520px){.world img{height:74vh;min-height:220px;object-position:50% 55%}.world .wt{font-size:44px}.world .wb{min-height:54px;bottom:12px}.hero{margin:4px 0 8px}.hero h1{font-size:26px;margin:0}.hero .lead{display:none}.news img{display:none!important}.news ul{grid-template-columns:1fr 1fr}.news{max-width:640px!important;width:min(640px,100%)!important}}
+  details.more{margin:22px 0}details.more>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;background:#ffffff14;border:1px solid var(--line);font-weight:900}details.more>summary::-webkit-details-marker{display:none}details.more[open]>summary{margin-bottom:18px}
+  .news{text-align:center;padding:0!important;overflow:hidden;max-width:430px}.news img{display:block;width:100%;height:min(21vh,170px);object-fit:cover;object-position:50% 60%}.news>div{padding:16px 18px 18px}.news h3{font-size:26px;margin:0 0 6px}.news ul{list-style:none;margin:10px 0 12px;padding:0;text-align:left;display:grid;gap:6px;font-weight:800;font-size:15.5px;line-height:1.3}.news li{background:#ffffff12;border-radius:13px;padding:9px 11px}
 </style>
 </head>
 <body>
@@ -170,11 +180,8 @@
     <p class="lead">Čau, mani sauc Tailers, un es taisu spēles, kādas man pašam patīk! Pievienojies, un spēlējam kopā <span class="free">BEZ MAKSAS</span> – kurš tiks tālāk? 😉</p>
   </div>
 
-  <div class="notify" id="appBox" style="border-color:#7cff8a66;background:linear-gradient(135deg,#7cff8a22,#5ac8ff22)">
-    <div class="bell" style="animation:bob 2.6s ease-in-out infinite">📲</div>
-    <p><b>Uzliec spēles uz telefona kā lietotni!</b><small>Tad nebūs katru reizi jāielogojas.</small></p>
-    <div style="display:flex;flex-direction:column;gap:8px"><button class="btn play" id="appInstall" style="display:none">⬇️ Uzstādīt</button><a class="btn ghost" href="lietotne.html">Kā to izdarīt?</a></div>
-  </div>
+  <!-- Tailerija: viena bilde un poga (visas spēles ir pilsētas iekšienē) -->
+  <a class="world" id="world" href="pasaule/index.html"><img id="worldImg" src="pasaule/cover.webp" alt="Tailerija – pilsēta, kur spēlēt kopā ar draugiem"><span class="wt">Tailerija</span><span class="wb">▶ Atvērt pasauli</span></a>
 
   <div class="loading" id="loading">Ielādē…</div>
   <div class="invbanner" id="invBanner"></div>
@@ -205,6 +212,12 @@
     </form>
   </div>
 
+  <div class="notify" id="appBox" style="border-color:#7cff8a66;background:linear-gradient(135deg,#7cff8a22,#5ac8ff22)">
+    <div class="bell" style="animation:bob 2.6s ease-in-out infinite">📲</div>
+    <p><b>Uzliec spēles uz telefona kā lietotni!</b><small>Tad nebūs katru reizi jāielogojas.</small></p>
+    <div style="display:flex;flex-direction:column;gap:8px"><button class="btn play" id="appInstall" style="display:none">⬇️ Uzstādīt</button><a class="btn ghost" href="lietotne.html">Kā to izdarīt?</a></div>
+  </div>
+
   <!-- Paziņojumi -->
   <div class="notify" id="notify">
     <div class="bell">🔔</div>
@@ -223,13 +236,12 @@
   </form>
 
   <div class="games" id="games">
+    <details class="more" id="more"><summary>🏅 Medaļas, draugi un idejas <span>▾</span></summary>
     <div class="invite" id="inviteBox">
       <div class="ico">💌</div>
       <p><b>Uzaicini draugu un saņem medaļu!</b><small id="invInfo">Kad draugs izveidos profilu ar tavu saiti, jūs abi saņemsiet medaļu.</small></p>
       <div class="btns"><button class="btn pinkb" id="invShare">📤 Sūtīt saiti</button><button class="btn ghost" id="invCopy">📋 Kopēt</button></div>
     </div>
-    <h2>🕹️ Spēles</h2>
-    <div class="grid" id="grid"></div>
     <div class="medals">
       <h2>🏅 Manas medaļas <span id="mCount"></span></h2>
       <p class="hint" style="margin:-6px 0 4px">Medaļas krājas tavā profilā no visām spēlēm.</p>
@@ -242,6 +254,9 @@
       <div class="err" id="ideaMsg"></div>
       <button class="btn play" type="submit">Nosūtīt ideju</button>
     </form>
+
+    <a class="btn ghost full" href="speletaji.html?spele=grafiti" style="margin-top:16px">👥 Citi spēlētāji</a>
+    </details>
 
     <div class="support">
       <div class="heart">💛</div>
@@ -258,6 +273,15 @@
       <button id="modePlayer">🎮 Spēlētājs</button>
     </div>
   </div></div>
+
+  <!-- Lielais jaunums (vienreiz katram, kas jau ir ielogojies) -->
+  <div class="modal" id="newsModal"><div class="panel news"><img id="newsImg" alt=""><div>
+    <h3>🎉 Lielas pārmaiņas!</h3>
+    <p style="margin:0">Visas spēles tagad ir vienā pilsētā. Tās vārds ir <b style="color:#ffe14d">Tailerija</b>.</p>
+    <ul><li>👥 Skraidi pa pilsētu kopā ar draugiem</li><li>🏡 Tev būs sava sala ar māju un fermu</li><li>🎨 Visas vecās spēles gaida laukumā</li><li>💰 Tava nauda, līmeņi un medaļas ir turpat</li></ul>
+    <a class="btn play full" id="newsGo" href="pasaule/index.html">▶ Atvērt pasauli</a>
+    <button class="btn ghost full" id="newsLater" style="margin-top:8px">Vēlāk</button>
+  </div></div></div>
 
   <!-- Jauna medaļa -->
   <div class="modal" id="medalModal"><div class="panel newmedal">
@@ -285,29 +309,17 @@
   <footer>© Tailers World LV · Mūzika: Papīra Lidmašīnas</footer>
 </div>
 <script>
-// Spēļu saraksts – jaunu spēli pievieno šeit
-const GAMES=[
-  {title:'Graffiti RPG', desc:'Skrien pa pilsētu, zīmē grafiti, krāj naudu, pērc krāsas un mašīnas – un bēdz no policijas!', cover:'grafiti/cover.webp', url:'grafiti/index.html', players:'speletaji.html?spele=grafiti'},
-  {title:'🚑 Ātrā palīdzība 112', desc:'Brauc ar ātro palīdzību (vai lido ar helikopteru!) pa pilsētu, noskaidro, kas noticis, palīdzi pacientiem un mācies pirmo palīdzību.', cover:'atra-palidziba/cover.webp', url:'atra-palidziba/index.html'},
-  {title:'🛫 Mega rampa', desc:'Nobrauc no milzu rampas, lido pāri pilsētai ar lidmašīnu, skūteri vai mašīnu un uzlabo to darbnīcā.', cover:'rampa/cover.webp', url:'rampa/index.html'},
-  {title:'🏫 Skola', desc:'Vadi stundu, atrodi pareizo atbildi un pieķer draiskuļus, pirms viņi izjoko klasi.', cover:'skola/cover.webp', url:'skola/index.html'},
-];
 // Atbalsta saite (piem., Buy Me a Coffee) – kad būs, ieliec šeit
 const SUPPORT_URL='';
 
 const $=id=>document.getElementById(id);
-try{ sessionStorage.removeItem('twFrom'); }catch(e){} // Tailers pilsēta: no sākumlapas atvērta spēle atgriežas sākumlapā
-const grid=$('grid');
-GAMES.forEach((g,i)=>{
-  const d=document.createElement('div'); d.className='card'; d.style.animationDelay=(.15+i*.1)+'s';
-  d.innerHTML=`<a href="${g.url}"><img class="thumb" src="${g.cover}" alt="${g.title}"></a><div class="body"><p class="title">${g.title}</p><p class="desc">${g.desc}</p>
-    <div class="btns"><a class="btn play" href="${g.url}">▶ Spēlēt</a>${g.players?`<a class="btn ghost" href="${g.players}">👥 Citi spēlētāji</a>`:''}</div></div>`;
-  grid.appendChild(d);
-});
-// nākamā spēle – testā, redzama ar bildi, bet aizslēgta; admini/moderatori var testēt
-const soon=document.createElement('div'); soon.className='card soon'; soon.id='paCard'; soon.style.display='none'; // pagaidām kartīti redz tikai admini/moderatori
-soon.innerHTML=`<div class="thumb" style="position:relative"><img class="thumb" src="pasaule/cover.webp" alt="Tailers pilsēta" style="filter:grayscale(.55) brightness(.7)"><span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px">🔒</span></div><div class="body"><p class="title">🌍 Tailers pilsēta</p><p class="desc">Drīzumā! Skraidi pa pilsētu kopā ar draugiem, audzē fermu, šķil dzīvniekus, izpēti Krāsu tuneļus un ieej visās spēlēs.</p><div class="btns"><a class="btn play" id="paTest" href="pasaule/index.html" style="display:none">🛠 Testēt (admins)</a></div></div>`;
-grid.appendChild(soon);
+try{ sessionStorage.removeItem('twFrom'); }catch(e){} // Tailerija: no sākumlapas atvērta spēle atgriežas sākumlapā
+// bilde: ziemā svētku pilsēta, citādi parastā
+{ const d=new Date(), x=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7), im=x?'pasaule/hero-ziema.webp?v=1':'pasaule/cover.webp?v=2'; $('worldImg').src=im; $('newsImg').src=im; }
+// viesis: poga ved uz profila izveidi (pilsētā vajag kontu)
+$('world').addEventListener('click',e=>{ if(ME) return; e.preventDefault(); if($('auth').style.display!=='grid') return; if(!$('regForm').classList.contains('open')&&!$('loginForm').classList.contains('open')) authTab('reg'); else $('auth').scrollIntoView({behavior:'smooth',block:'nearest'}); });
+function showNews(created){ try{ if(localStorage.getItem('twNews')==='tailerija') return; localStorage.setItem('twNews','tailerija'); }catch(e){} if(created&&Date.now()-created<6e5) return; $('newsModal').classList.add('on'); }
+$('newsLater').onclick=()=>$('newsModal').classList.remove('on');
 if(SUPPORT_URL){ const b=$('supportBtn'); b.href=SUPPORT_URL; b.target='_blank'; b.rel='noopener'; b.textContent='💛 Atbalstīt'; b.removeAttribute('aria-disabled'); }
 
 // ---- drauga uzaicinājums (?draugs=lietotājvārds) ----
@@ -365,7 +377,7 @@ auth.onAuthStateChanged(async u=>{
   let name=u.email.split('@')[0], prof={}; try{ const s=await db.ref('users/'+u.uid).get(); if(s.exists()){ prof=s.val()||{}; if(prof.name) name=prof.name; } }catch(e){}
   await TW.ready; ME={uid:u.uid,name,nick:prof.nick||''};
   $('invBanner').style.display='none'; $('auth').style.display='none'; $('games').style.display='block'; $('me').style.display='flex'; paintMe();
-  setupNotify(u.uid); setupEmail(u.uid,prof); setupStaff(); setupIdeas(); setupMedals(u.uid,prof);
+  setupNotify(u.uid); setupEmail(u.uid,prof); setupStaff(); setupIdeas(); setupMedals(u.uid,prof); showNews(prof.created);
   if(!window.TWS.me) TWS.init(ME,{});
   if(!window._wW){ window._wW=1; TW.wallet.watch(ME.uid,v=>{ $('meMoney').textContent=v!=null?'💰 €'+v:''; $('meMoney').style.color=v<0?'#ff5a6a':'#ffd34d'; }); }
   if(!HB) HB=TW.heartbeat(u.uid,()=>({game:'Sākumlapa',where:'',name:ME.name,nick:ME.nick||''}));
@@ -376,7 +388,7 @@ let ME=null, HB=null;
 function paintMe(){ if(!ME) return; const disp=TW.display(ME.name,ME.nick), r=TW.role(ME.uid), mc=TWA.count(TWA.owned), fancy=r||mc>=50;
   $('meName').innerHTML=fancy?(r?'':'👤 ')+TW.nameHTML(disp,ME.uid,mc):'👤 '+disp.replace(/[<>&]/g,'');
   $('hello').innerHTML=`Sveiks, ${fancy?TW.nameHTML(disp,ME.uid,mc):disp.replace(/[<>&]/g,'')}! <span class="wave">👋</span>`;
-  $('panelLink').style.display=r?'inline-flex':'none'; const pt=$('paTest'); if(pt){ pt.style.display=r?'inline-flex':'none'; $('paCard').style.display=r?'':'none'; } }
+  $('panelLink').style.display=r?'inline-flex':'none'; }
 document.addEventListener('tw-roles',paintMe); document.addEventListener('tw-medals',paintMe);
 function curLang(){ try{ return localStorage.getItem('twLang')||'lv'; }catch(e){ return 'lv'; } }
 function paintLang(l){ document.querySelectorAll('#profForm .seg button').forEach(b=>b.classList.toggle('on',b.dataset.l===l)); }

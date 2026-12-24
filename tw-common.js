@@ -8,7 +8,10 @@
   TW.viewH = () => { let h = innerHeight;
     if (standalone()) { const land = innerWidth > innerHeight, sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); if (sh > h && sh - h < 140) h = sh; }
     return Math.round(h); };
-  let twH0 = 0; const setTwH = () => { const h = TW.viewH(); if (h !== twH0) { twH0 = h; document.documentElement.style.setProperty('--twH', h + 'px'); } };
+  // iPad „no sākuma ekrāna”: iPadOS mēdz ziņot augšējo drošo zonu 0 un innerHeight īsāku par statusa joslu → HUD paliek zem pulksteņa. --twT = trūkstošā augša (tikai pasaule/, kur to lieto).
+  const padTop = () => { const el = document.documentElement; if (!/\/pasaule\//.test(location.pathname) || !standalone() || Math.min(screen.width, screen.height) < 700 || !document.body) return; const p = document.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top)'; document.body.appendChild(p); const t = p.offsetHeight; p.remove(); const d = TW.viewH() - innerHeight; if (t < 15) { el.style.setProperty('--twT', clampT(d) + 'px'); el.style.overflow = 'visible'; document.body.style.overflow = 'visible'; if (scrollY) scrollTo(0, 0); } else el.style.removeProperty('--twT'); };
+  const clampT = d => d >= 15 && d <= 60 ? d : 24;
+  let twH0 = 0; const setTwH = () => { padTop(); const h = TW.viewH(); if (h !== twH0) { twH0 = h; document.documentElement.style.setProperty('--twH', h + 'px'); } };
   setTwH(); setInterval(setTwH, 1000); addEventListener('resize', setTwH); addEventListener('orientationchange', () => setTimeout(setTwH, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', setTwH);
   const db = firebase.database();
   TW.BAD = ['fuck','shit','bitch','dick','sex','porn','nazi','hitler','pimp','pis','dirs','sūd','sud','kak','huj','hui','bljad','blyat','suka','pidar','pedik','idiot','muļķ','mulk'];
@@ -64,7 +67,7 @@
   // Tiešsaiste visās spēlēs: online/{uid} (redz admins un moderatori) + playing/{spēle}/{uid} (redz visi ielogotie –
   // „👥 Kas vēl spēlē”: tikai iesauka, līmenis, medaļu skaits un īss statuss). info: {game, where, name, nick, lv}.
   const GAMEKEY = (location.pathname.split('/').filter(Boolean)[0] || '').replace(/\.html$/, '');
-  TW.GAMES = { grafiti: ['🎨', 'Graffiti'], 'atra-palidziba': ['🚑', 'Ātrā palīdzība'], skola: ['🏫', 'Skola'], rampa: ['🚀', 'Mega rampa'], pasaule: ['🌍', 'Tailers pilsēta'] };
+  TW.GAMES = { grafiti: ['🎨', 'Graffiti'], 'atra-palidziba': ['🚑', 'Ātrā palīdzība'], skola: ['🏫', 'Skola'], rampa: ['🚀', 'Mega rampa'], pasaule: ['🌍', 'Tailerija'] };
   let myMedals = 0;
   TW.heartbeat = (uid, info) => {
     const ref = db.ref('online/' + uid), pref = TW.GAMES[GAMEKEY] ? db.ref('playing/' + GAMEKEY + '/' + uid) : null;
@@ -83,7 +86,7 @@
   TW.who = uid => {
     if (TW.who.on || !document.body) return; TW.who.on = true; let all = {};
     const st = document.createElement('style'); st.textContent = `
-      #twWho{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));z-index:2147482500;height:34px;min-width:48px;padding:0 10px;box-sizing:border-box;border-radius:17px;border:2px solid #ffffff44;background:rgba(16,20,36,.78);color:#fff;font:800 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
+      #twWho{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(62px + var(--twT,env(safe-area-inset-top)));z-index:2147482500;height:34px;min-width:48px;padding:0 10px;box-sizing:border-box;border-radius:17px;border:2px solid #ffffff44;background:rgba(16,20,36,.78);color:#fff;font:800 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
       #twWho.has{border-color:#5ef08a;box-shadow:0 0 0 2px #5ef08a44}
       #twWhoOv{position:fixed;inset:0;z-index:2147482600;background:rgba(8,10,22,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:system-ui,sans-serif;color:#fff}
       #twWhoOv .p{width:min(440px,100%);max-height:100%;overflow:auto;background:#151a30;border:2px solid #ffffff22;border-radius:18px;padding:14px 14px 10px;box-sizing:border-box;box-shadow:0 10px 40px #000a}
@@ -152,13 +155,13 @@
   const me = document.currentScript, inGame = me && /^\.\.\//.test(me.getAttribute('src') || '');
   if (inGame) {
     const st = document.createElement('style'); st.textContent = `
-      #twHome{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:2147483000;height:48px;min-width:48px;padding:0 12px;box-sizing:border-box;border-radius:24px;border:2px solid #ffffff55;background:rgba(16,20,36,.82);color:#fff;font:800 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 16px #0006;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
+      #twHome{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + var(--twT,env(safe-area-inset-top)));z-index:2147483000;height:48px;min-width:48px;padding:0 12px;box-sizing:border-box;border-radius:24px;border:2px solid #ffffff55;background:rgba(16,20,36,.82);color:#fff;font:800 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 16px #0006;cursor:pointer;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);touch-action:manipulation}
       #twHome b{font-size:22px;line-height:1}#twHome span{display:none;white-space:nowrap}#twHome.ask{background:linear-gradient(160deg,#ffd34d,#ffb020);color:#2b1a00;border-color:#fff}#twHome.ask span{display:inline}
       #top{left:calc(64px + env(safe-area-inset-left)) !important} #stat > #home{display:none !important} #hud{left:64px !important}`;
     document.head.appendChild(st);
     const add = () => { if (document.getElementById('twHome')) return; const b = document.createElement('button'); b.id = 'twHome'; b.type = 'button'; b.title = 'Uz sākumlapu'; b.setAttribute('aria-label', 'Uz sākumlapu');
-      // no Tailers pilsētas (pasaule/) ienācis spēlētājs atgriežas pilsētā, nevis sākumlapā (sessionStorage twFrom)
-      let city = false; try { city = GAMEKEY !== 'pasaule' && sessionStorage.getItem('twFrom') === 'pasaule'; } catch (e) {}
+      // spēles ir Tailerijas iekšpusē: 🌍 vienmēr ved atpakaļ pilsētā, tajā pašā vietā (sessionStorage twFrom)
+      let city = false; try { city = GAMEKEY !== 'pasaule'; if (city) sessionStorage.setItem('twFrom', 'pasaule'); } catch (e) {}
       b.innerHTML = city ? '<b>🌍</b><span>Uz pilsētu?</span>' : '<b>🏠</b><span>Uz sākumu?</span>'; let t = 0;
       const go = e => { e.preventDefault(); e.stopPropagation(); if (b.classList.contains('ask')) { location.href = city ? '../pasaule/index.html' : '../index.html'; return; }
         b.classList.add('ask'); clearTimeout(t); t = setTimeout(() => b.classList.remove('ask'), 3000); };
