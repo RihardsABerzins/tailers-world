@@ -1,12 +1,12 @@
 // telefons.js – telefona būdiņas (TB): ik pēc 2,5 min viena no sešām zvana 45 s (visiem vienlaikus – servera laiks). Zvanītāji TBC: [ikona, vārds, teiktais, [[atbilde, reakcija, efekts]…]]. Savāktie – save.tel.
-const TB = { L: [[17, 14, 0], [-31, 34, 1], [79, -31, 2], [-65, -31, 3], [31, 88, 4], [-79, 82, 5]], T: 150000, dur: 45, s: -1, on: null, r: 0 };
+const TB = { L: [[13.4, 8.4, 0], [-33.2, 34, 1], [80.9, -13, 2], [-62.8, -33.2, 3], [15, 88, 4], [-81.2, 82, 5]], T: 150000, dur: 45, s: -1, on: null, r: 0 };
 const TBC = {
   zoss: ['🪿', 'Zigfrīds', 'Honk. Te Zigfrīds. Man vajag tavu cepuri. Kāds tev izmērs?', [['Pavisam mazs!', 'Par mazu. Pārzvanīšu, kad būsi izaudzis. Honk.', 'yes'], ['Man nav cepures!', 'Meli. Es tevi redzu. Paskaties aiz muguras.', 'lec']]],
   pica: ['🍕', 'Picērija', 'Labdien! Vai tu pasūtīji 400 picas ar burkāniem?', [['Jā, protams!', 'Lieliski! Tās jau lido. Uzmani galvu.', 'lec'], ['Nē!!!', 'Ak vai. Tad kam es tikko aizsūtīju lielgabalu?', 'no']]],
   rit: ['🫵', 'Tu pats', 'Čau, te tu. Es zvanu no rītdienas.', [['Kā tur ir?', 'Labi! Tikai neēd to zaļo sieru. Tu sapratīsi.', 'yes'], ['Pierādi!', 'Tu tagad domā par pankūkām. Redzi?', 'die']]],
   krums: ['🌳', 'Krūms no parka', 'Šššš! Te krūms. Man tuvojas suns. Ko darīt?!', [['Bēdz!', 'Kā?! Man ir SAKNES!', 'die'], ['Pasaki „vau”!', 'Vau! …Viņš atbildēja. Tagad mēs esam draugi.', 'yes']]],
   omite: ['👵', 'Omīte Biruta', 'Saulīt, vai tu neesi redzējis televizora pulti?', [['Ledusskapī!', 'Ir! Blakus manām brillēm! Tu esi gaišreģis.', 'yes'], ['Zem dīvāna!', 'Nav. Bet atradu vectēvu. Viņš tur arī meklē pulti.', 'no']]],
-  robots: ['🤖', 'Automāts', 'Ja esi robots, spied 1. Ja neesi, bet gribētu būt, spied 2.', [['1️⃣', 'Bīp. Prieks dzirdēt, brāli. Tavs auksto zupu termiņš ir beidzies.', 'yes'], ['2️⃣', 'Vēlēšanās pieņemta. Rīt pamodīsies ar skrūvi ausī.', 'die']]],
+  robots: ['🤖', 'Automāts', 'Ja esi robots, spied 1. Ja neesi, bet gribētu būt, spied 2.', [['Spiežu 1', 'Bīp. Prieks dzirdēt, brāli. Tavs auksto zupu termiņš ir beidzies.', 'yes'], ['Spiežu 2', 'Vēlēšanās pieņemta. Rīt pamodīsies ar skrūvi ausī.', 'die']]],
   kakis: ['🐱', 'Priekšnieks', 'Ņau. Te tavs priekšnieks. Kāpēc mana bļoda ir tukša?', [['Tu tikko ēdi!', 'Tas bija pirms septiņām minūtēm. Cits laikmets.', 'no'], ['Jau nesu!', 'Labi. Un pakasi aiz auss. Kreisās. Nē, otras kreisās.', 'yes']]],
   ledus: ['🧊', 'Ledusskapis', 'Te tavs ledusskapis. Kāds atkal stāvēja durvīs un skatījās.', [['Es meklēju!', 'Desmit minūtes? Siers ir tas pats, kas vakar.', 'no'], ['Tas biju ne es…', 'Es tevi redzēju. Man iekšā ir lampiņa.', 'die']]],
   janis: ['📞', 'Nepareizs numurs', 'Sveiki! Vai tur Jānis?', [['Jā, te Jānis!', 'Jāni! Beidzot! Nāc mājās, tavs lama apēda dīvānu!', 'lec'], ['Nē, te nav Jāņa.', 'Jāni, beidz jokot. Lama jau ķeras pie skapja.', 'die']]],
