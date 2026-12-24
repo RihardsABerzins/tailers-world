@@ -153,3 +153,4 @@ a.main{display:block;text-align:center;text-decoration:none;box-sizing:border-bo
 .wS{max-height:min(210px,24vh);overflow-y:auto}.sheet .tabs{overflow-x:auto;scrollbar-width:none}.mhome #x,.mgOn #fbS,.tuns #fbS,.tuns #plM{display:none!important}
 @media (orientation:landscape) and (max-height:520px){#quest{width:150px}#fbS{top:calc(8px + var(--st));left:52%}#mgB{top:calc(118px + var(--st))}#jnB{bottom:calc(20px + var(--sb))}#plM{width:min(520px,70vw);bottom:calc(8px + var(--sb))}.pmG button{min-height:52px}.kmZ{bottom:calc(16px + var(--sb))}.kmZ button{width:46px;min-height:46px}.asP svg{height:76px}.asP.em{font-size:44px}.asA{grid-template-columns:repeat(3,1fr)}#bAct{min-height:48px}}
 @media (orientation:landscape) and (max-height:520px){#bmUI{left:calc(236px + var(--sl,0px));right:calc(8px + var(--sr));top:calc(6px + var(--st));width:auto}.bmOn #banner{top:auto;bottom:calc(16px + var(--sb))}}
+.brOn #quest,.brOn #bLvl{display:none!important}
