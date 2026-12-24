@@ -7,7 +7,12 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b
 const wrapA = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const levelOf = xp => { let l = 1, need = 100; while (xp >= need) { xp -= need; l++; need = 100 + 26 * (l - 1); } return { l, cur: xp, need }; };
+// Līmeņi 1–70 (kā WoW Classic): līdz 10. viegli (~40 min), tad katrs prasa vairāk; līdz 70. ~40 h spēlēšanas. XPN(l) – cik XP vajag no l uz l+1.
+const LMAX = 70, XPN = l => l < 10 ? [60, 90, 120, 150, 180, 200, 220, 240, 260][l - 1] : Math.round((280 + 26 * (l - 10) + .75 * (l - 10) ** 2) / 10) * 10, XPT = [0, 0]; for (let l = 1; l < LMAX; l++) XPT[l + 1] = XPT[l] + XPN(l); // XPT[l] – kopā līdz līmenim l
+let lvX = -1, lvR = null; const levelOf = xp => { if (xp === lvX) return lvR; let l = 1; while (l < LMAX && xp >= XPT[l + 1]) l++; const need = XPN(l), max = l >= LMAX; lvX = xp; return lvR = { l, cur: max ? need : xp - XPT[l], need, max }; };
+const lvOk = l => l <= 1 || (save.all && l < 20) || levelOf(save.xp).l >= l; // vai līmenis atver šo lietu (atverts.js)
+// vecā līkne (līdz 2026-12-25) → jaunā: līmenis un josla paliek, kā bija; virs 70 → 70
+const xpMig = s => { if (s.xv) return; let x = s.xp || 0, l = 1, n = 100; while (x >= n) { x -= n; l++; n = 100 + 26 * (l - 1); } if ((s.tut || 0) >= 3 || l >= 5 || (s.pets || []).length || Object.keys(s.veh || {}).length || s.homeOwn || (s.st && s.st.harvest)) s.all = 1; s.xp = l >= LMAX ? XPT[LMAX] : Math.round(XPT[l] + x / n * (XPN(l) - 1)); s.xv = 2; };
 const viewH = () => window.TW && TW.viewH ? TW.viewH() : innerHeight;
 const eur = n => (n < 0 ? '−€' : '€') + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+$)/g, ' ');
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -21,7 +26,7 @@ let LOOK = { ch: 'male-a', skin: '#f2c9a0', hood: 'auto', hat: 'cap', cap: 'orig
 let OPT = { gfx: true, sens: 1, inv: false }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('paOpt')) || {}); } catch (e) {}
 const saveOpt = () => { try { localStorage.setItem('paOpt', JSON.stringify(OPT)); } catch (e) {} };
 const LKEY = () => 'paSave' + (UID ? ':' + UID : '');
-const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); }); /* rūķi agrāk kļūdaini dalīja lauku gn ar dienas vārtiem */ if (save.gn && typeof save.gn === 'object') { save.ruk = Object.assign({}, save.gn, save.ruk); save.gn = 0; }
+const fixSave = () => { const d = SAVE0(); save = Object.assign(d, save || {}); xpMig(save); ['farm', 'tun', 'st'].forEach(k => save[k] = Object.assign(SAVE0()[k], save[k] || {})); ['pets'].forEach(k => { if (!Array.isArray(save[k])) save[k] = Object.values(save[k] || {}); }); /* rūķi agrāk kļūdaini dalīja lauku gn ar dienas vārtiem */ if (save.gn && typeof save.gn === 'object') { save.ruk = Object.assign({}, save.gn, save.ruk); save.gn = 0; }
   ['plots', 'seeds', 'bag'].forEach(k => { save.farm[k] = save.farm[k] || {}; }); ['eggs', 'veh', 'home', 'stars', 'fishLog', 'dex'].forEach(k => { save[k] = save[k] || {}; }); save.tun.up = save.tun.up || {}; save.tun.cp = Object.values(save.tun.cp || {}).filter(q => q && q.f > 1 && q.s && q.n > 0); if (save.quests && !Array.isArray(save.quests.q)) save.quests.q = Object.values(save.quests.q || {});
   // Firebase skaitliskas atslēgas (0,1,2…) atdod kā masīvu ar tukšumiem – atpakaļ par objektu
   [[save.farm, 'plots'], [save, 'stars']].forEach(([o, k]) => { const n = {}; for (const i in o[k]) if (o[k][i]) n[i] = o[k][i]; o[k] = n; }); };
