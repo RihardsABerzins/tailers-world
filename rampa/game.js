@@ -13,7 +13,7 @@ let W = innerWidth, H = viewH();
 
 // ================= Saglabāšana =================
 let save = { xp: 0, flights: 0, veh: 'plane', ramp: 0, own: { plane: { wheel: 0, wing: 0, eng: 0, long: 0 } }, best: { plane: 0, scoot: 0, car: 0 }, st: { landP: 0, landS: 0, landC: 0, crash: 0, flips: 0, roofs: 0 }, first: 0 };
-let OPT = { help: true, streaks: true, gfx: true }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('rpOpt')) || {}); } catch (e) {}
+let OPT = { help: true, streaks: true, gfx: true, fp: false }; try { Object.assign(OPT, JSON.parse(localStorage.getItem('rpOpt')) || {}); } catch (e) {}
 const saveOpt = () => { try { localStorage.setItem('rpOpt', JSON.stringify(OPT)); } catch (e) {} };
 // tēls – kopīgs visās spēlēs (users/{uid}/look, kā Graffiti LOOK0): ch – Kenney Mini Characters id; hood/pants/cap – 'auto'/'orig' vai krāsa
 let LOOK = { ch: 'male-a', skin: '#f2c9a0', hood: 'auto', hat: 'cap', cap: 'orig', mask: 'none', pants: 'orig' };
@@ -241,7 +241,7 @@ function chunkCity(list) { for (const m of list) { if (!m.isInstancedMesh || m.u
 // sākumā visus gabalus vienreiz uzzīmē (GPU saņem buferus/šeiderus uzreiz → lidojumā nav aizķeršanās, kad parādās jauns gabals)
 function warmUp() { CHUNKS.forEach(c => c.s.visible = true); renderer.compile(scene, camera); renderer.render(scene, camera); }
 function cullChunks() { const z = camera.position.z, kc = Math.floor(z / CH);
-  for (const c of CHUNKS) { const near = c.k >= kc && c.k <= kc + 1; c.s.visible = c.z1 > z - 220 && c.z0 < z + 1300 && (c.lod === 'near' ? near : c.lod === 'far' ? !near : true); } }
+  for (const c of CHUNKS) { const near = c.k >= kc && c.k <= kc + 1; c.s.visible = c.z1 > z - (FPV.back ? 750 : 220) && c.z0 < z + 1300 && (c.lod === 'near' ? near : c.lod === 'far' ? !near : true); } }
 function label(text, fg, bg, size) { const t = tex(256, 88, (g, w, h) => { g.fillStyle = bg; const r = 26; g.beginPath(); g.moveTo(r, 4); g.arcTo(w - 4, 4, w - 4, h - 4, r); g.arcTo(w - 4, h - 4, 4, h - 4, r); g.arcTo(4, h - 4, 4, 4, r); g.arcTo(4, 4, w - 4, 4, r); g.fill();
   g.fillStyle = fg; g.font = `900 ${size * 2}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2); });
   return new T3.Sprite(new T3.SpriteMaterial({ map: t, depthWrite: false, fog: false })); }
@@ -462,6 +462,22 @@ function buildVehicle2(vid, sel, st) {
   return V;
 }
 
+// ================= Skats no pilota acīm (👀) =================
+// Acis – pilota galvas vietā; rokas un stūre piestiprinātas braucamrīkam, redzamas tikai šajā skatā. Kamera griežas līdzi: slīpums, sānsvere, salto.
+function fpRig(V, vid) { const r = new T3.Group(), st = new T3.Group(), P = V.pilot.position, C = LOOKC(), sl = isCol(LOOK.hood) ? LOOK.hood : (MINIC[LOOK.ch] || ['#e53935'])[0];
+  const KR = {}, kr = c => KR[c] || (KR[c] = new T3.MeshLambertMaterial({ color: new T3.Color(c).convertSRGBToLinear() })), M = (geo, c, x, y, z, to) => { const m = new T3.Mesh(geo, kr(c)); m.position.set(x, y, z); (to || st).add(m); return m; }, tor = (R, t, a) => new T3.TorusGeometry(R, t, 8, 28, a || Math.PI * 2);
+  const arm = (x, y, z) => { M(new T3.SphereGeometry(.062, 12, 9), new T3.Color(C.skin).multiplyScalar(.88).getStyle(), x, y, z).scale.set(1, 1.1, 1.15); const a = new T3.Vector3(x, y - .02, z - .05), b = new T3.Vector3(x * 1.5 + Math.sign(x) * .06, y - .34, z - .62), d = b.clone().sub(a), m = M(new T3.CylinderGeometry(.056, .085, d.length(), 10), sl, 0, 0, 0); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new T3.Vector3(0, 1, 0), d.normalize()); };
+  if (vid === 'plane') { V.eye = new T3.Vector3(0, P.y + .92, P.z + .05); st.position.set(0, -.52, .86); st.scale.setScalar(.66);
+    M(tor(.17, .022, Math.PI), 0x23262f, 0, 0, 0).rotation.z = Math.PI; [-.17, .17].forEach(x => { M(new T3.CylinderGeometry(.024, .024, .13, 10), 0x23262f, x, .05, 0); arm(x, .05, -.01); });
+    M(new T3.BoxGeometry(.11, .08, .05), 0xd23c2c, 0, -.17, 0); M(new T3.CylinderGeometry(.022, .022, .5, 8), 0x8c939e, 0, -.4, .06).rotation.x = -.2; }
+  else if (vid === 'scoot') { V.eye = new T3.Vector3(0, P.y + 1.24, P.z - .14); [-.215, .215].forEach(x => arm(x, P.y + .845 - V.eye.y, .425 - V.eye.z)); }
+  else { V.eye = new T3.Vector3(-.34, P.y + 1.13, P.z + .02); st.position.set(0, -.43, .62); st.scale.setScalar(.7);
+    const bx = (w, h, d, c, x, y, z) => M(new T3.BoxGeometry(w, h, d), c, x - V.eye.x, P.y + y - V.eye.y, z - V.eye.z, r); // panelis un durvis (mašīnas modelim salona nav)
+    bx(1.8, .5, .45, 0x4a5166, 0, .47, 1.02); bx(1.7, .05, .1, 0x8a93ab, 0, .7, .8); [-.93, .93].forEach(x => bx(.1, .75, 2, 0x5a6278, x, .3, .2)); bx(1.8, .06, 2.2, 0x343a49, 0, .08, 0);
+    bx(.34, .17, .02, 0x0b0d13, .06, .58, .785); bx(.3, .13, .02, 0x3d8bff, .06, .58, .78);
+    M(tor(.19, .024), 0x2b303c, 0, 0, 0); M(new T3.BoxGeometry(.36, .035, .02), 0x3a3f4a, 0, 0, 0); M(new T3.CylinderGeometry(.05, .05, .03, 16), 0xd23c2c, 0, 0, -.01).rotation.x = Math.PI / 2; arm(-.185, .03, -.01); arm(.185, .03, -.01); }
+  r.position.copy(V.eye); r.add(st); r.visible = false; V.g.add(r); V.rig = r; V.str = st; V.str0 = st.position.clone(); }
+
 // ================= Gaisa plūsmas līnijas (kā vēja tunelī) =================
 // Līnijas aprēķina katrā kadrā no vienkārša plūsmas lauka ap braucamrīku (elipsoīds + spārns + virpuļi + turbulenta vaga).
 // Krāsa: gaiši dzeltena – brīva plūsma, balta – gaiss paātrinās (pāri spārnam), oranža/sarkana – sitas pret neveiklu priekšgalu, zilganā – virpuļojoša vaga.
@@ -516,7 +532,7 @@ function updateStreaks(V, dt, sp, alpha, cl, on) {
       const iz = 1 / Math.max(.35, -f[2]); x += clamp(f[0] * iz, -.7, .7) * h; y += clamp(f[1] * iz, -.7, .7) * h; z -= h; L += h; }
     // lente pret kameru
     for (let k = 0; k < K; k++) { const a = Math.max(0, k - 1), c2 = Math.min(K - 1, k + 1), tx = P[c2 * 3] - P[a * 3], ty = P[c2 * 3 + 1] - P[a * 3 + 1], tz = P[c2 * 3 + 2] - P[a * 3 + 2];
-      const vx = tc.x - P[k * 3], vy = tc.y - P[k * 3 + 1], vz = tc.z - P[k * 3 + 2]; let sx = ty * vz - tz * vy, sy = tz * vx - tx * vz, sz = tx * vy - ty * vx; const sl = Math.hypot(sx, sy, sz) || 1, w = wd * (.5 + .5 * Math.sin(Math.PI * k / (K - 1)));
+      const vx = tc.x - P[k * 3], vy = tc.y - P[k * 3 + 1], vz = tc.z - P[k * 3 + 2]; let sx = ty * vz - tz * vy, sy = tz * vx - tx * vz, sz = tx * vy - ty * vx; const sl = Math.hypot(sx, sy, sz) || 1, w = wd * (.5 + .5 * Math.sin(Math.PI * k / (K - 1))) * (FPV.on ? Math.min(1, Math.hypot(vx, vy, vz) / 9) * .7 : 1);
       sx *= w / sl; sy *= w / sl; sz *= w / sl; const b = (i * K + k) * 6;
       pos[b] = P[k * 3] - sx; pos[b + 1] = P[k * 3 + 1] - sy; pos[b + 2] = P[k * 3 + 2] - sz; pos[b + 3] = P[k * 3] + sx; pos[b + 4] = P[k * 3 + 1] + sy; pos[b + 5] = P[k * 3 + 2] + sz; } }
   geo.setDrawRange(0, N * (K - 1) * 6); geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = geo.attributes.uv.needsUpdate = true;
@@ -636,7 +652,7 @@ function placeBest() { if (BEST) { scene.remove(BEST); BEST = null; } const b = 
 function setVehicle() {
   if (VEHM) { scene.remove(VEHM.g); }
   disposeDebris(); if (PIL) { scene.remove(PIL.o); PIL = null; }
-  const vid = save.veh, sel = selOf(vid); ST = stats(vid, sel); VEHM = buildVehicle2(vid, sel, ST); scene.add(VEHM.g); sharpenTextures(VEHM.g); VEHM.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); VEHM.g.add(STRK.grp);
+  const vid = save.veh, sel = selOf(vid); ST = stats(vid, sel); VEHM = buildVehicle2(vid, sel, ST); fpRig(VEHM, vid); scene.add(VEHM.g); sharpenTextures(VEHM.g); VEHM.g.traverse(o => { if (o.isMesh) o.castShadow = true; }); VEHM.g.add(STRK.grp);
   const p = RAMP.pts[0]; VEHM.g.position.set(0, p.y, p.z); VEHM.g.rotation.set(0, 0, 0); placeBest();
 }
 let BASEFOV = 72;
@@ -669,7 +685,7 @@ function gfxSet(on) { GFX.hi = on; renderer.shadowMap.enabled = on; dayKey = -1;
 function gfxResize() { if (!GFX.rt) return; const v = renderer.getDrawingBufferSize(new T3.Vector2()); GFX.rt.setSize(v.x, v.y); GFX.mat.uniforms.res.value.copy(v); }
 function gfxRender() { if (!GFX.hi || !GFX.rt) return renderer.render(scene, camera);
   const tp = state === 'run' && ejected && PIL ? PIL.o.position : VEHM ? VEHM.g.position : camera.position; sun.target.position.copy(tp); sun.position.copy(tp).addScaledVector(GFX.sunDir, 250); sun.shadow.intensity = 1;
-  GFX.fv.copy(tp).project(camera); GFX.mat.uniforms.focus.value = clamp((GFX.fv.y + 1) / 2, .2, .8); GFX.mat.uniforms.night.value = 1 - dayLight();
+  GFX.fv.copy(tp).project(camera); GFX.mat.uniforms.focus.value = FPV.on ? .5 : clamp((GFX.fv.y + 1) / 2, .2, .8); GFX.mat.uniforms.night.value = 1 - dayLight();
   renderer.setRenderTarget(GFX.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(GFX.sc, GFX.cam); }
 function resize() { W = innerWidth; H = viewH(); renderer.setSize(W, H, false); gfxResize(); camera.aspect = W / H; camera.fov = BASEFOV = W < H ? 72 : 58; camera.updateProjectionMatrix(); viewOffset(); }
 function viewOffset() { if (state === 'shop') { const land = W > H, sh = $('shop').getBoundingClientRect();
@@ -830,6 +846,17 @@ function mmDraw(px, pz) { const { g, T, COLS, ROWS } = MM, S = BLK / 2; if (!MM.
   g.fillStyle = '#ffd34d'; MM.trail.forEach(([x, z]) => { const [a, b] = at(x, z); g.fillRect(Math.round(a) - 1, Math.round(b) - 1, 2, 2); });
   const [a, b] = at(px, pz); tile(15, a - T / 2, b - T / 2); }
 const camT = new T3.Vector3(), camL = new T3.Vector3(), tmp = new T3.Vector3(), camOff = new T3.Vector3(); let camPsi = 0, camSnap = true;
+// ---- 👀 skats no pilota acīm: rampā, lidojumā un pēc katapultas (līdz piezemējas); darbnīcā, avārijā un beigās – no malas ----
+const FPV = { on: false, q: new T3.Quaternion(), q180: new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0, 1, 0), Math.PI), qd: new T3.Quaternion(), e: new T3.Euler(), back: false };
+const fpNow = () => OPT.fp && VEHM && VEHM.eye && (state === 'ready' || state === 'run' && (ejected ? !!PIL && !PIL.landed : sim && sim.mode !== 'done'));
+function fpMode(on) { if (on === FPV.on) return; FPV.on = on; FPV.back = false; VEHM.rig.visible = on && !ejected; camera.near = on ? .12 : .3; camera.updateProjectionMatrix(); if (!on) { camera.up.set(0, 1, 0); if (state === 'ready' || state === 'run') camSnap = true; else FPV.out = true; } FPV.snap = true; }
+function fpCam(dt) { if (camSnap) { FPV.snap = true; camSnap = false; FPV.dn = 0; } const V = VEHM, k = FPV.snap ? 1 : 1 - Math.exp(-dt * 24); V.rig.visible = !ejected; (ejected ? PIL.o : V.pilot).visible = false;
+  if (ejected) { const v = PIL.v, h = Math.hypot(v.x, v.z); FPV.e.set(clamp(Math.atan2(v.y, h) * .55, -.75, .5), Math.atan2(v.x, v.z) + Math.PI, 0, 'YXZ'); FPV.q.setFromEuler(FPV.e); camera.position.copy(PIL.o.position); camera.position.y += .6; camera.quaternion.slerp(FPV.q, FPV.snap ? 1 : 1 - Math.exp(-dt * 6)); }
+  else { V.g.updateMatrixWorld(); camera.position.copy(V.eye); V.g.localToWorld(camera.position); FPV.dn = state === 'ready' ? .3 : (FPV.dn || 0) + ((sim.mode === 'ramp' ? .1 : save.veh === 'car' ? .3 : .2) - (FPV.dn || 0)) * Math.min(1, dt * 2.5); FPV.e.set(-FPV.dn, 0, 0); FPV.q.copy(V.g.quaternion).multiply(FPV.q180).multiply(FPV.qd.setFromEuler(FPV.e)); camera.quaternion.slerp(FPV.q, k);
+    const s = V.str, t = 1 - Math.exp(-dt * 10), pl = save.veh === 'plane'; s.rotation.z += (inp.roll * (pl ? .7 : .85) - s.rotation.z) * t; if (save.veh === 'scoot') s.rotation.z = 0; if (pl) s.position.z += (V.str0.z - inp.pitch * .07 - s.position.z) * t; }
+  FPV.snap = false; camera.getWorldDirection(tmp); FPV.back = tmp.z < .1; }
+function fpSet(on, quiet) { if (OPT.fp === on) return; OPT.fp = on; saveOpt(); fpBtn(); if (!quiet) { sfx('tick'); toast(on ? '👀 Skats ar tēla acīm' : '🎥 Skats no aizmugures'); } }
+function fpBtn() { const b = $('eye'); b.classList.toggle('fp', !!OPT.fp); b.title = OPT.fp ? 'Skats no aizmugures' : 'Skats ar tēla acīm'; b.setAttribute('aria-label', b.title); b.firstChild.textContent = OPT.fp ? '🎥' : '👀'; }
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = clamp((now - lastT) / 1000, 0, .25); lastT = now; if (document.hidden) return;
@@ -868,8 +895,9 @@ function frame(now) {
   const vp = state === 'shop' || state === 'run' ? VEHM.g.position : PIL ? PIL.o.position : VEHM.g.position, sh = state === 'run' && sim && sim.mode !== 'ramp' ? surfAt(WORLD, vp.x, vp.z).h : -9;
   shadow.visible = sh > -1 && vp.y - sh < 60; if (shadow.visible) { const k = clamp(1 - (vp.y - sh) / 60, .2, 1); shadow.position.set(vp.x, sh + .08, vp.z); shadow.scale.setScalar(VEHM.len * .45 * (1.4 - k * .4)); shadow.material.opacity = .3 * k; }
   // kamera
-  const port = W < H;
-  if (state === 'shop') { const p = VEHM.g.position, a = Math.sin(shopT * .25) * .6 + .75, r = VEHM.len * 1.3 + 4;
+  const port = W < H, fp = fpNow(); fpMode(!!fp); if (!fp) { VEHM.pilot.visible = true; }
+  if (fp) fpCam(dt);
+  else if (state === 'shop') { const p = VEHM.g.position, a = Math.sin(shopT * .25) * .6 + .75, r = VEHM.len * 1.3 + 4;
     camT.set(p.x + Math.sin(a) * r, p.y + 2.2 + r * .15, p.z + Math.cos(a) * r); camL.set(p.x, p.y + .9, p.z); if (camSnap) { camera.position.copy(camT); camSnap = false; } else camera.position.lerp(camT, 1 - Math.exp(-dt * 3)); }
   else if (state === 'run' || state === 'ready') { const p = ejected && PIL ? PIL.o.position : VEHM.g.position, sp = state === 'ready' ? 0 : ejected && PIL ? Math.min(25, PIL.v.length()) : sim.speed, back = (port ? 6.5 : 5.2) + VEHM.len * .95 + sp * .045, up = 1.7 + VEHM.len * .32 + sp * .018;
     const onR = !ejected && (state === 'ready' || sim.mode === 'ramp' || p.z < 0); camPsi += wrap(sim.psi - camPsi) * Math.min(1, dt * 2.5); const hx = Math.sin(camPsi), hz = Math.cos(camPsi);
@@ -885,12 +913,12 @@ function frame(now) {
   else if (!(ejected && state === 'end')) { const tgt = FOCUS ? FOCUS.p : DEB[0] ? DEB[0].o.position : VEHM.g.position;
     if (FOCUS) camT.set(tgt.x + FOCUS.nx * 10 + FOCUS.nz * 4, tgt.y + 2.5 + Math.min(2, crashT), tgt.z + FOCUS.nz * 10 - FOCUS.nx * 4); // skats uz sienā iesprūdušo cilvēciņu
     else camT.set(tgt.x + 8 + Math.min(6, crashT), tgt.y + 5 + Math.min(4, crashT), tgt.z - 14);
-    camL.copy(tgt); camL.y += 1.5; camera.position.lerp(camT, 1 - Math.exp(-dt * 2)); }
-  camera.lookAt(camL);
+    camL.copy(tgt); camL.y += 1.5; camera.position.lerp(camT, FPV.out ? 1 : 1 - Math.exp(-dt * 2)); FPV.out = false; }
+  if (!fp) camera.lookAt(camL);
   cullChunks(); updateDecoBirds(dt);
   // ātrumā skats paplašinās (līdz +12°) un no vidus skrien līnijas
   speedFx(dt, state === 'run' && sim && !ejected ? sim.speed : 0);
-  if (state === 'run' && sim && (MM.t += dt) > .1) { MM.t = 0; const mp = ejected && PIL ? PIL.o.position : VEHM.g.position; if (sim.mode !== 'ramp') { MM.trail.push([mp.x, mp.z]); if (MM.trail.length > 400) MM.trail.shift(); } mmDraw(mp.x, mp.z); } const fv = BASEFOV + 12 * fovK; if (Math.abs(camera.fov - fv) > .05) { camera.fov = fv; camera.updateProjectionMatrix(); }
+  if (state === 'run' && sim && (MM.t += dt) > .1) { MM.t = 0; const mp = ejected && PIL ? PIL.o.position : VEHM.g.position; if (sim.mode !== 'ramp') { MM.trail.push([mp.x, mp.z]); if (MM.trail.length > 400) MM.trail.shift(); } mmDraw(mp.x, mp.z); } const fv = BASEFOV + (fp ? 7 : 0) + 12 * fovK; if (Math.abs(camera.fov - fv) > .05) { camera.fov = fv; camera.updateProjectionMatrix(); }
   if (camShake > 0) { camShake = Math.max(0, camShake - dt * 1.6); camera.position.x += rnd(-.3, .3) * camShake; camera.position.y += rnd(-.3, .3) * camShake; }
   gfxRender();
 }
@@ -909,10 +937,12 @@ function joyReset() { TOUCH.clear(); recalcInput(); }
 const tb = $('turbo');
 tb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); inp.turbo = true; tb.classList.add('on'); try { tb.setPointerCapture(e.pointerId); } catch (x) {} if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(15); });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => tb.addEventListener(ev, () => { inp.turbo = false; }));
-addEventListener('keydown', e => { if (e.repeat) return; if (e.key === 'ArrowUp' || e.key === 'w') kUp = 1; else if (e.key === 'ArrowDown' || e.key === 's') kDn = 1; else if (e.key === 'ArrowLeft' || e.key === 'a') kL = 1; else if (e.key === 'ArrowRight' || e.key === 'd') kR = 1; else if (e.key === ' ') { inp.turbo = true; e.preventDefault(); if (state === 'ready') release(); } else if (e.key === 'Enter' && (state === 'shop' || state === 'end')) go(); else if (e.key === 'Enter' && state === 'ready') release(); recalcInput(); });
+addEventListener('keydown', e => { if (e.repeat) return; if (e.key === 'ArrowUp' || e.key === 'w') kUp = 1; else if (e.key === 'ArrowDown' || e.key === 's') kDn = 1; else if (e.key === 'ArrowLeft' || e.key === 'a') kL = 1; else if (e.key === 'ArrowRight' || e.key === 'd') kR = 1; else if (e.key === 'v' || e.key === 'V') { if (state === 'run' || state === 'ready') fpSet(!OPT.fp); } else if (e.key === ' ') { inp.turbo = true; e.preventDefault(); if (state === 'ready') release(); } else if (e.key === 'Enter' && (state === 'shop' || state === 'end')) go(); else if (e.key === 'Enter' && state === 'ready') release(); recalcInput(); });
 addEventListener('keyup', e => { if (e.key === 'ArrowUp' || e.key === 'w') kUp = 0; else if (e.key === 'ArrowDown' || e.key === 's') kDn = 0; else if (e.key === 'ArrowLeft' || e.key === 'a') kL = 0; else if (e.key === 'ArrowRight' || e.key === 'd') kR = 0; else if (e.key === ' ') inp.turbo = false; recalcInput(); });
 addEventListener('contextmenu', e => e.preventDefault());
 $('quit').addEventListener('click', e => { e.stopPropagation(); if (state === 'ready' || state === 'run' || state === 'crash') { inp.turbo = false; joyReset(); openShop(); } });
+$('eye').addEventListener('click', e => { e.stopPropagation(); audioInit(); fpSet(!OPT.fp); }); fpBtn();
+$('cv').addEventListener('wheel', e => { if (state === 'run' || state === 'ready') { if (e.deltaY < -4) fpSet(true); else if (e.deltaY > 4) fpSet(false); } }, { passive: true });
 $('eject').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); eject(); });
 
 // ================= UI palīgi =================
@@ -930,6 +960,7 @@ $('gear').onclick = e => { e.stopPropagation(); audioInit(); if ($('ov').classLi
   sheet(`<h2>⚙ Iestatījumi</h2><div class="setBox"><div class="step">📻 Radio un dziesmas</div><div id="radioC">${window.TWRadio ? TWRadio.controlsHTML() : ''}</div></div>
     <div class="setBox"><label class="setRow">🔔 Efekti (vējš, avārijas) <input id="fxV" type="range" min="0" max="100" value="${Math.round(FXV * 100)}"></label></div>
     <div class="setBox"><div class="step">🛫 Lidojums</div><div class="setRow" style="margin:6px 0">🧭 Palīgs izlīdzina</div><div class="seg" id="sHelp"><button data-x="1" class="${OPT.help ? 'on' : ''}">Ieslēgts</button><button data-x="0" class="${OPT.help ? '' : 'on'}">Izslēgts</button></div>
+      <div class="setRow" style="margin:10px 0 6px">👀 Skats lidojumā</div><div class="seg" id="sFp"><button data-x="0" class="${OPT.fp ? '' : 'on'}">No aizmugures</button><button data-x="1" class="${OPT.fp ? 'on' : ''}">Ar tēla acīm</button></div>
       <div class="setRow" style="margin:10px 0 6px">🌬 Gaisa strīpas</div><div class="seg" id="sStr"><button data-x="1" class="${OPT.streaks ? 'on' : ''}">Rādīt</button><button data-x="0" class="${OPT.streaks ? '' : 'on'}">Nerādīt</button></div>
       <div class="setRow" style="margin:10px 0 6px">✨ Grafika (ēnas, izpludināts tālums)</div><div class="seg" id="sGfx"><button data-x="1" class="${GFX.hi ? 'on' : ''}">Augsta</button><button data-x="0" class="${GFX.hi ? '' : 'on'}">Vienkārša</button></div></div>
     <button class="main ghostB" id="howTo" style="margin-bottom:8px">❓ Kā spēlēt</button>
@@ -940,6 +971,7 @@ $('gear').onclick = e => { e.stopPropagation(); audioInit(); if ($('ov').classLi
   $('fxV').oninput = () => { FXV = $('fxV').value / 100; try { localStorage.setItem('rpFx', FXV); } catch (x) {} sfx('tick'); };
   $('sGfx').querySelectorAll('button').forEach(b => b.onclick = () => { OPT.gfx = b.dataset.x === '1'; saveOpt(); gfxSet(OPT.gfx); GFX.slow = 0; $('sGfx').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
   [['sHelp', 'help'], ['sStr', 'streaks']].forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => b.onclick = () => { OPT[k] = b.dataset.x === '1'; saveOpt(); $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+  $('sFp').querySelectorAll('button').forEach(b => b.onclick = () => { fpSet(b.dataset.x === '1', true); $('sFp').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
   $('setOk').onclick = () => { closeSheet(); if (state === 'end') finishSheetAgain(); }; };
 function finishSheetAgain() { openShop(); }
 
