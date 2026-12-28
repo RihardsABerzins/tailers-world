@@ -7,24 +7,27 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../firebase-config.js?v=4"></script>
-<script src="../tw-common.js?v=17"></script>
+<script src="../tw-common.js?v=18"></script>
 <script src="../tw-ach.js?v=14"></script>
 <script src="../tw-radio.js?v=3"></script>
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<meta name="application-name" content="Tailers World">
+<meta name="apple-mobile-web-app-title" content="Tailers World">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f1220">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <canvas id="cv"></canvas>
 
 <!-- augšā: statuss un uzdevums -->
 <div id="top">
-  <div id="stat" class="glass"><a id="home" href="../index.html" title="Uz sākumlapu">🏠</a><button id="gear" title="Iestatījumi">⚙</button><b id="sLv">Līm. 1</b><div class="xp"><i id="sXp"></i></div><span id="sMoney">💰 €0</span></div>
+  <div id="stat" class="glass"><a id="home" href="../index.html" title="Uz sākumlapu">🏠</a><button id="gear" title="Iestatījumi" aria-label="Iestatījumi"><svg class="ic" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.200 2h3.600l.5 2.700 1.900.8 2.300-1.600 2.500 2.500-1.600 2.300.8 1.900 2.700.5v3.600l-2.700.5-.8 1.900 1.600 2.300-2.500 2.500-2.300-1.600-1.900.8-.5 2.700h-3.600l-.5-2.700-1.900-.8-2.300 1.600L3 19.400l1.600-2.300-.8-1.900L1.100 14.700v-3.600l2.700-.5.8-1.900L3 6.400l2.500-2.500 2.300 1.600 1.900-.8zM12 8.700a3.600 3.600 0 1 0 0 7.200 3.600 3.600 0 0 0 0-7.200z"/></svg></button><div class="r"><span id="sLv">1. līm.</span><span id="sClk"></span></div><div class="xp"><i id="sXp"></i></div><div class="r"><span id="sMoney">€0</span><span id="sFuel">⛽ 100%</span></div></div>
   <div id="task" class="glass"></div>
   <canvas id="mini" width="848" height="848" title="Karte – uzspied, lai palielinātu"></canvas>
   <div id="pBar" class="glass"><span id="pTxt">🫀 Pacients</span><div class="bar"><i id="pFill"></i></div></div>
@@ -34,7 +37,7 @@
 <div id="stick"><div id="knob"></div></div>
 <div id="rbtn">
   <button id="bHeli" class="round" title="Helikopters (H)">🚁<small>€10k</small></button>
-  <button id="bView" class="round" title="Stūres skats (V)">🛞<small>Stūre</small></button>
+  <button id="bView" class="round" title="Stūres skats (V)"><svg class="ic" viewBox="0 0 24 24" style="width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round"><circle cx="12" cy="12" r="9.200"/><circle cx="12" cy="12" r="2.400"/><path d="M3.200 11h6.400M14.400 11h6.400M12 14.500v6.300"/></svg><small>Stūre</small></button>
   <button id="bSiren" class="round" title="Sirēna (S)">🚨<small>Sirēna</small></button>
   <button id="bAct" class="round big off" title="Darbība (E)"><span id="bActI">🩺</span><small id="bActT">Palīdzēt</small></button>
 </div>
@@ -45,9 +48,9 @@
 
 <script src="cases.js?v=14"></script>
 <script src="treat.js?v=31"></script>
-<script src="fp.js?v=28"></script>
-<script src="minimap.js?v=1"></script>
+<script src="fp.js?v=30"></script>
+<script src="minimap.js?v=2"></script>
 <script src="peds.js?v=5"></script>
-<script src="game.js?v=51"></script>
+<script src="game.js?v=53"></script>
 </body>
 </html>

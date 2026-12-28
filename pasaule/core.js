@@ -94,7 +94,7 @@ function sfx(k) { if (AC && SFX[k]) try { SFX[k](); } catch (e) {} }
 // ================= Renderētājs =================
 let W = innerWidth, H = viewH();
 const renderer = new T3.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
-const PRMAX = Math.min(2, devicePixelRatio || 1), DYN = { pr: PRMAX, acc: 0, n: 0, slow: 0, fast: 0 }; renderer.setPixelRatio(PRMAX);
+
 renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 const scene = new T3.Scene(); scene.background = new T3.Color(0x8fd0ff); scene.fog = new T3.Fog(0xbfe3ff, 90, 250);
 const camera = new T3.PerspectiveCamera(60, 1, .2, 420);
@@ -105,10 +105,8 @@ renderer.shadowMap.type = T3.PCFSoftShadowMap;
 function setGfx(hi) { OPT.gfx = hi; renderer.shadowMap.enabled = hi; sun.castShadow = hi; scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); }
 function resize() { W = innerWidth; H = viewH(); renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 68 : 56; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); setInterval(() => { if (innerWidth !== W || viewH() !== H) resize(); }, 1000);
-// izšķirtspēja pati samazinās, ja kadri krītas (un atgriežas)
-function dyn(dt) { DYN.acc += dt; DYN.n++; if (DYN.acc < 1.5) return; const fps = DYN.n / DYN.acc; DYN.fps = fps; DYN.acc = DYN.n = 0; if (document.hidden) return;
-  if (fps < 40 && DYN.pr > .9) { DYN.pr = Math.max(.9, DYN.pr - .25); renderer.setPixelRatio(DYN.pr); resize(); DYN.fast = 0; } else if (fps < 26 && OPT.gfx && ++DYN.slow > 3) { setGfx(false); DYN.slow = 0; }
-  else if (fps > 56 && DYN.pr < PRMAX && ++DYN.fast > 6) { DYN.pr = Math.min(PRMAX, DYN.pr + .25); renderer.setPixelRatio(DYN.pr); resize(); DYN.fast = 0; } }
+// izšķirtspēja: kopīgais asuma sargs (tw-common.js)
+const DYN = twSharp({ set: pr => { renderer.setPixelRatio(pr); resize(); }, low: () => OPT.gfx && (setGfx(false), () => setGfx(true)) }); renderer.setPixelRatio(DYN.pr);
 
 // ================= Ģeometriju cepšana: daudzas detaļas → viens zīmējums =================
 const lin = h => new T3.Color(h).convertSRGBToLinear();

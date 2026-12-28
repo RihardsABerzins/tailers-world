@@ -191,18 +191,18 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   const up = e => { if (e.pointerId !== id) return; id = null; stick = { x: 0, y: 0, on: false }; home(); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up); }
 // ⚙ iestatījumi: radio (kopīgs visām spēlēm), mūzikas un efektu skaļums
-$('gear').onclick = e => { e.stopPropagation(); audioInit(); if ($('ov').classList.contains('on')) { toast('⚙ Iestatījumi – kad aizver šo logu'); return; }
-  sheet(`<h2 data-pause>⚙ Iestatījumi</h2><div class="setBox"><div class="step">📻 Radio un dziesmas</div><div id="radioC">${window.TWRadio ? TWRadio.controlsHTML() : ''}</div></div>
+$('gear').onclick = e => { e.stopPropagation(); audioInit(); if ($('ov').classList.contains('on')) { toast('Vispirms aizver šo logu'); return; }
+  sheet(`<h2 data-pause>Iestatījumi</h2><div class="setBox"><div class="step">📻 Radio un dziesmas</div><div id="radioC">${window.TWRadio ? TWRadio.controlsHTML() : ''}</div></div>
     <div class="setBox"><label class="setRow">🔔 Efekti (sirēna, dzinējs) <input id="fxV" type="range" min="0" max="100" value="${Math.round(FXV * 100)}"></label></div>
     <div class="setBox"><button class="main ghostB" id="howTo">❓ Kā spēlēt</button></div>
-    <p style="color:#9fb0ff;font-size:13.5px">Radio un Papīra Lidmašīnu dziesmas skan visās Tailers World spēlēs.</p><button class="main" id="setOk">✔ Gatavs</button>`);
+    <p class="dim">Radio un Papīra Lidmašīnu dziesmas skan visās Tailers World spēlēs.</p><button class="main" id="setOk">✔ Gatavs</button>`);
   $('howTo').onclick = () => { closeSheet(); showIntro(true); };
   if (window.TWRadio) TWRadio.wire($('radioC'));
   $('fxV').oninput = () => { FXV = $('fxV').value / 100; try { localStorage.setItem('apFx', FXV); } catch (e) {} sfx('tick'); };
   $('setOk').onclick = closeSheet; };
 $('bSiren').addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); toggleSiren(); });
 // karte: uzspied – lielā karte pa vidu ekrāna, vēlreiz (vai blakus) – atpakaļ
-{ const sh = document.createElement('div'); sh.id = 'mapShade'; document.body.appendChild(sh); const tg = () => { const b = !mini.classList.contains('big'); mini.classList.toggle('big', b); sh.classList.toggle('on', b); };
+{ const sh = document.createElement('div'); sh.id = 'mapShade'; sh.innerHTML = '<div><span><i style="background:#ffab00"></i>Tavs ceļš</span><span><i style="background:#ff5a5f"></i>Sastrēgums</span><span><i style="background:#ff4d5e"></i>Slimnīca</span><span><i style="background:#22b66c"></i>Degviela</span></div>'; document.body.appendChild(sh); const tg = () => { const b = !mini.classList.contains('big'); mini.classList.toggle('big', b); sh.classList.toggle('on', b); document.body.classList.toggle('mapBig', b); };
   mini.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); tg(); }); sh.addEventListener('pointerdown', e => { e.preventDefault(); tg(); }); }
 $('bView').addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); if (amb.heli) { toast('🛞 Stūres skats ir tikai mašīnai'); return; } FP.toggle(); setTimeout(() => $('bView').classList.toggle('on', FP.on), 50); });
 $('bAct').addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); act(); });
@@ -233,7 +233,7 @@ function updateAmb(dt) {
   if (ta !== null) { const d = wrapA(ta - amb.a);
     if (Math.abs(d) > 1.9 && amb.v < 160) { target = 130 * thr; amb.a += clamp(d, -3.2 * dt, 3.2 * dt); } // pretējā virzienā – apgriežas uz vietas (U-pagrieziens), nevis brauc atpakaļgaitā
     else { target = MAX * thr * (Math.abs(d) > 1.1 ? .45 : 1); amb.a += clamp(d, -2.9 * dt * turnK, 2.9 * dt * turnK); if (Math.abs(d) > .55 && amb.v > 250) skid(); } }
-  else { if (window.FP) FP.steer = steer; target = thr > 0 ? MAX * thr : thr < 0 ? (amb.v > 10 ? 0 : -170) : 0; amb.a += steer * 2.7 * dt * turnK * (thr < 0 && amb.v < -15 ? -1 : 1); if (Math.abs(steer) && amb.v > 300) skid(); }
+  else { if (window.FP && FP.on) { const s0 = Math.sign(steer) * Math.pow(Math.abs(steer), 1.5); FP.steer = lerp(FP.steer || 0, s0, 1 - Math.exp(-9 * dt)); if (Math.abs(FP.steer) < .01) FP.steer = 0; steer = FP.steer * (amb.v > 300 ? .8 : .95); /* stūre atlaista – mašīna pati iztaisnojas pa ielu */ if (!s0 && Math.abs(amb.v) > 50) { const q = wrapA(Math.round(amb.a / (Math.PI / 2)) * (Math.PI / 2) - amb.a); if (Math.abs(q) < .55) amb.a += q * Math.min(1, dt * 2.4); } } target = thr > 0 ? MAX * thr : thr < 0 ? (amb.v > 10 ? 0 : -170) : 0; amb.a += steer * 2.7 * dt * turnK * (thr < 0 && amb.v < -15 ? -1 : 1); if (Math.abs(steer) > (window.FP && FP.on ? .7 : 0) && amb.v > 300) skid(); }
   // palīgi bērniem: 1) mašīna tieši priekšā – piebremzē pats; 2) ielas vidū turas joslā, neberž apmali
   { const fx = Math.cos(amb.a), fy = Math.sin(amb.a);
     for (const c of cars) { if (c.off) continue; const dx = c.x - amb.x, dy = c.y - amb.y; if (Math.abs(dx) > 180 || Math.abs(dy) > 180) continue; const fw = dx * fx + dy * fy, lat = Math.abs(-dx * fy + dy * fx);
@@ -310,8 +310,8 @@ function newCall() {
   M.route = routeTo(rx, ry); M.expect = M.route.len / 300 + 6;
   sfx('call'); buzz([60, 80, 60]);
   sheet(`<div class="step">📞 Izsaukums${night ? ' · 🌙 Nakts – grūtāks, bet ×1,5' : ''}</div><h2>${c.who} ${c.call}</h2><p>📍 <b>${streetOf(rx, ry)}</b> · ${Math.round(M.route.len / 10)} m</p>
-    <p style="color:#9fb0ff">Ieslēdz sirēnu 🚨 – mašīnas palaidīs garām. Sarkanie ceļi kartē ir sastrēgumi.</p>
-    <button class="main red" id="go">🚑 Braucam!</button><button class="main ghostB" id="skip">🚗 Ignorēt – vienkārši braukāt</button>`);
+    <p class="dim">Ieslēdz sirēnu 🚨 – mašīnas palaidīs garām. Sarkanie ceļi kartē ir sastrēgumi.</p>
+    <button class="main" id="go">🚑 Braucam!</button><button class="main ghostB" id="skip">🚗 Ignorēt – vienkārši braukāt</button>`);
   $('go').onclick = () => { closeSheet(); M.state = 'toPatient'; if (!amb.siren) toggleSiren(); };
   $('skip').onclick = () => { closeSheet(); freeDrive(); };
 }
@@ -347,7 +347,7 @@ function startScene() {
   const render = () => {
     if (M.tc) M.tc.destroy();
     sheet(`<div id="stg"></div><div class="step">1. solis · Noskaidro situāciju</div><h2>${c.who} ${c.name}</h2><p>${c.see}</p>
-      <div class="opts">${qs.map(q => `<button class="opt${M.asked.has(q.k) ? ' asked' : ''}" data-q="${q.k}">❓ ${q.t}${M.asked.has(q.k) ? `<span class="ans">💬 ${q.a}</span>` : ''}</button>`).join('')}</div>
+      <div class="opts">${qs.map(q => `<button class="opt${M.asked.has(q.k) ? ' asked' : ''}" data-q="${q.k}"><i class="qi">${M.asked.has(q.k) ? '✓' : '?'}</i><span class="ot">${q.t}${M.asked.has(q.k) ? `<span class="ans">${q.a}</span>` : ''}</span></button>`).join('')}</div>
       <button class="main" id="next" ${M.asked.size ? '' : 'disabled'}>Es saprotu, kas noticis →</button>`);
     M.tc = Treat.mount($('stg'), c, {});
     document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const k = b.dataset.q === 'f' ? 'f' : +b.dataset.q; if (M.asked.has(k)) return; M.asked.add(k); sfx('tick'); render(); });
@@ -358,8 +358,8 @@ function stepDx() {
   const c = M.c, good = c.q.filter(q => q.good).length, gotGood = c.q.filter((q, k) => q.good && M.asked.has(k)).length, bad = c.q.filter((q, k) => !q.good && M.asked.has(k)).length;
   M.sc.ask = clamp(Math.round(gotGood / good * 100 - bad * 15), 0, 100);
   const opts = [...c.dx].sort(() => Math.random() - .5);
-  sheet(`<div class="step">2. solis · Kas noticis?</div><h2>Kā tu domā – kas noticis?</h2><p style="color:#9fb0ff">${c.who} ${c.name} · ${c.see}</p>
-    <div class="opts">${opts.map((d, k) => `<button class="opt" data-d="${k}">🩺 ${d.t}</button>`).join('')}</div>`);
+  sheet(`<div class="step">2. solis · Kas noticis?</div><h2>Kā tu domā – kas noticis?</h2><p class="dim">${c.who} ${c.name} · ${c.see}</p>
+    <div class="opts">${opts.map((d, k) => `<button class="opt" data-d="${k}"><span class="ot">${d.t}</span></button>`).join('')}</div>`);
   document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = opts[+b.dataset.d]; M.sc.dx = d.ok ? 100 : 0;
     document.querySelectorAll('[data-d]').forEach(x => { const o = opts[+x.dataset.d]; x.disabled = true; if (o.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
     sfx(d.ok ? 'good' : 'bad');
@@ -373,7 +373,7 @@ function stepDx() {
 // 3. solis: palīdzība – rīkus velk no somas uz pacienta ķermeņa daļu
 function stepTools() {
   const c = M.c; if (M.tc) M.tc.destroy();
-  sheet(`<div class="step">3. solis · Palīdzība</div><h2>🧰 Velc no somas uz pacientu <small style="font-size:13.5px;color:#9fb0ff">– tur, kur vajag</small></h2>
+  sheet(`<div class="step">3. solis · Palīdzība</div><h2>Velc uz pacientu <small>Liec tur, kur vajag</small></h2>
     <div id="stg"></div><button class="main green" id="next" disabled>✔ Palīdzība sniegta</button>`);
   const tc = M.tc = Treat.mount($('stg'), c, { interactive: true, sfx,
     onChange: st => { $('next').disabled = !st.applied.size; },
@@ -399,7 +399,7 @@ function cprGame(done) {
 function stepDecide() {
   if (M.tc) { M.tc.destroy(); M.tc = null; }
   sheet(`<div class="step">4. solis · Ko tālāk?</div><h2>Vai ${M.c.name.split(',')[0]} jāved uz slimnīcu?</h2>
-    <div class="row2"><button class="main red" id="dH">🏥 Vest uz slimnīcu</button><button class="main green" id="dS">🏠 Palīdzēts uz vietas</button></div>`);
+    <div class="row2"><button class="main blue" id="dH">🏥 Vest uz slimnīcu</button><button class="main green" id="dS">🏠 Palīdzēts uz vietas</button></div>`);
   const pick = go => { M.decision = go; M.sc.decide = go === M.c.go ? 100 : 0;
     if (go) { M.state = 'toHospital'; M.t2 = 0; M.bumps2 = M.bumps; M.cond = clamp(55 + (M.sc.help || 0) * .45, 40, 100); M.route = routeTo(HOSP_BAY.x, HOSP_BAY.y); M.expect2 = M.route.len / 300 + 6;
       closeSheet(); toast(M.c.go ? '🚑 Pacients mašīnā – brauc uz slimnīcu! Mediķis viņu stabilizē.' : '🚑 Labi, vedam pārbaudīt uz slimnīcu.'); if (!amb.siren && M.c.go) toggleSiren(); sfx('door'); }
@@ -423,19 +423,19 @@ function finish(caught) {
   const col = v => v >= 80 ? '#2ecc71' : v >= 50 ? '#ffb020' : '#ff3b4e';
   if (caught) { // īss paziņojums, pēc brīža aizveras pats un spēle turpinās
     sheet(`<div class="stars" style="font-size:54px">😄</div><h2 style="text-align:center">Malacis, noķēri!</h2>
-      <p style="text-align:center;font-weight:800">${c.name.split(',')[0]} tikai izlikās – palīdzība nav vajadzīga.</p>
+      <p class="mid">${c.name.split(',')[0]} tikai izlikās – palīdzība nav vajadzīga.</p>
       <div class="fact"><b>💡 Vai zināji?</b><br>${c.fact}</div>
-      <p style="text-align:center;font-weight:800">+${xp} XP · <span style="color:#ffd34d">+€${money}</span>${lv1 > lv0 ? ` · 🎉 ${lv1}. līmenis!` : ''}</p>
-      <button class="main red" id="nx">📞 Nākamais izsaukums</button>`);
+      <p class="mid">+${xp} XP · <span class="gold">+€${money}</span>${lv1 > lv0 ? ` · 🎉 ${lv1}. līmenis!` : ''}</p>
+      <button class="main" id="nx">📞 Nākamais izsaukums</button>`);
     const done = next => { clearTimeout(M.caughtT); if (M.state !== 'result') return; closeSheet(); M.state = 'idle'; M.route = null; M.freeT = next ? .35 : 5; };
     $('nx').onclick = () => done(true); M.caughtT = setTimeout(() => done(false), 20000); return; }
   sheet(`<div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><div class="score" style="color:${col(pct)}">${pct}%</div>
-    <p style="text-align:center;font-weight:800">${pct >= 85 ? 'Izcils darbs, glābēj! 🦸' : pct >= 60 ? 'Labs darbs! 👍' : pct >= 30 ? 'Pacientam palīdzēts! Nākamreiz vēl labāk 💪' : 'Labs mēģinājums! Izlasi padomu un mēģini vēlreiz 💪'}</p>
-    <div class="parts">${parts.map(([n, v]) => `<div class="part"><span style="width:150px">${n}</span><div class="pb"><i style="width:${v}%;background:${col(v)}"></i></div><em>${v}%</em></div>`).join('')}</div>
+    <p class="mid">${pct >= 85 ? 'Izcils darbs, glābēj! 🦸' : pct >= 60 ? 'Labs darbs! 👍' : pct >= 30 ? 'Pacientam palīdzēts! Nākamreiz vēl labāk 💪' : 'Labs mēģinājums! Izlasi padomu un mēģini vēlreiz 💪'}</p>
+    <div class="parts">${parts.map(([n, v]) => `<div class="part"><span>${n}</span><div class="pb"><i style="width:${v}%;background:${col(v)}"></i></div><em>${v}%</em></div>`).join('')}</div>
     ${M.c.go !== M.decision ? `<div class="fact">${M.c.go ? '🏥 Šim pacientam vajadzēja uz slimnīcu.' : '🏠 Šim pacientam pietika ar palīdzību uz vietas.'}</div>` : ''}
-    <div class="fact"><b>💡 Vai zināji?</b><br>${c.fact}<br><small style="color:#9fb0ff">Īstā dzīvē nelaimes gadījumā zvani <b>112</b>.</small></div>
-    <p style="text-align:center;font-weight:800">+${xp} XP · <span style="color:#ffd34d">+€${money}</span>${lv1 > lv0 ? ` · 🎉 ${lv1}. līmenis – jauni izsaukumi!` : ''}</p>
-    <button class="main red" id="nx">📞 Nākamais izsaukums</button>`);
+    <div class="fact"><b>💡 Vai zināji?</b><br>${c.fact}<br><small>Īstā dzīvē nelaimes gadījumā zvani <b>112</b>.</small></div>
+    <p class="mid">+${xp} XP · <span class="gold">+€${money}</span>${lv1 > lv0 ? ` · 🎉 ${lv1}. līmenis – jauni izsaukumi!` : ''}</p>
+    <button class="main" id="nx">📞 Nākamais izsaukums</button>`);
   $('nx').onclick = () => { closeSheet(); M.state = 'idle'; setTimeout(newCall, 350); };
 }
 
@@ -454,12 +454,12 @@ function drawMedic(g, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); con
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 0, 13, 4, 0, 0, 7); g.fill();
   rr(-7, -16, 6, 15, 3, '#1f3a5f'); rr(1, -16, 6, 15, 3, '#1f3a5f'); rr(-8, -3, 7, 4, 2, '#222'); rr(1, -3, 7, 4, 2, '#222');
   rr(-10, -36, 20, 22, 7, '#2e8b57'); rr(-10, -28, 20, 3, 0, '#f4d03f'); rr(-10, -20, 20, 3, 0, '#f4d03f');
-  g.fillStyle = '#fff'; g.font = 'bold 5px system-ui'; g.textAlign = 'center'; g.fillText('112', 0, -30);
+  g.fillStyle = '#fff'; g.font = 'bold 5px ui-rounded,system-ui'; g.textAlign = 'center'; g.fillText('112', 0, -30);
   g.fillStyle = L.skin || '#f2c9a0'; g.beginPath(); g.arc(0, -43, 9, 0, 7); g.fill();
   g.fillStyle = L.cap || '#1b1b1f'; if (L.hat === 'hair') { g.beginPath(); g.arc(0, -45, 9.5, Math.PI * .95, .05); g.fill(); } else if (L.hat === 'beanie') { g.beginPath(); g.arc(0, -45, 9.8, Math.PI, 0); g.fill(); g.beginPath(); g.arc(0, -55, 2.6, 0, 7); g.fill(); } else { g.beginPath(); g.arc(0, -45, 9.8, Math.PI, 0); g.fill(); g.fillRect(-9, -47, 18, 3); }
   g.fillStyle = '#111'; g.beginPath(); g.arc(-3.2, -43, 1.3, 0, 7); g.arc(3.2, -43, 1.3, 0, 7); g.fill();
   g.strokeStyle = '#5d3a2a'; g.lineWidth = 1; g.beginPath(); g.arc(0, -40, 3, .15 * Math.PI, .85 * Math.PI); g.stroke();
-  g.fillStyle = '#e74c3c'; g.font = '9px system-ui'; g.fillText('🩺', 12, -24); g.restore(); }
+  g.fillStyle = '#e74c3c'; g.font = '9px ui-rounded,system-ui'; g.fillText('🩺', 12, -24); g.restore(); }
 
 // ================= Diena un nakts =================
 // pilna diena = 6 minūtes; sāk 10:00. Naktī (21–6): tumšs, deg lampas un logi, mazāk mašīnu, luksofori mirgo dzelteni, izsaukumi grūtāki (×1.5).
@@ -514,14 +514,14 @@ function drawWorld(t) {
   // bremžu pēdas
   ctx.fillStyle = 'rgba(20,20,24,.28)'; for (const s of skids) { if (s.x < vx0 || s.x > vx1 || s.y < vy0 || s.y > vy1) continue; ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.fillRect(-4, -2.5, 8, 5); ctx.restore(); }
   // maršruts uz ielas
-  if (M.route && (M.state === 'toPatient' || M.state === 'toHospital')) { ctx.save(); ctx.strokeStyle = M.state === 'toHospital' ? 'rgba(255,90,110,.55)' : 'rgba(255,214,70,.6)'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.setLineDash([2, 22]); ctx.lineDashOffset = -t * 60;
-    ctx.beginPath(); M.route.pts.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.restore(); }
+  if (M.route && (M.state === 'toPatient' || M.state === 'toHospital')) { ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); M.route.pts.forEach((p, k) => k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.strokeStyle = 'rgba(255,190,30,.5)'; ctx.lineWidth = 24; ctx.stroke(); ctx.strokeStyle = 'rgba(255,248,220,.95)'; ctx.lineWidth = 9; ctx.setLineDash([1, 44]); ctx.lineDashOffset = -t * 70; ctx.stroke(); ctx.restore(); }
   // pacients
   if (M.state === 'toPatient' || M.state === 'call') { const pu = ((t * 1.4) % 1 + 1) % 1;
     ctx.strokeStyle = `rgba(255,59,78,${1 - pu})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(M.px, M.py, 20 + pu * 60, 0, 7); ctx.stroke();
     ctx.fillStyle = 'rgba(255,59,78,.25)'; ctx.beginPath(); ctx.arc(M.rx, M.ry, 60, 0, 7); ctx.fill();
-    ctx.font = '40px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(M.c.who, M.px, M.py);
-    ctx.fillStyle = '#ff3b4e'; ctx.beginPath(); ctx.arc(M.px + 22, M.py - 26, 12, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.fillText('!', M.px + 22, M.py - 25); }
+    ctx.font = '40px ui-rounded,system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(M.c.who, M.px, M.py);
+    ctx.fillStyle = '#ff3b4e'; ctx.beginPath(); ctx.arc(M.px + 22, M.py - 26, 12, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 16px ui-rounded,system-ui'; ctx.fillText('!', M.px + 22, M.py - 25); }
   if (M.state === 'toHospital') { const pu = (t * 1.2) % 1; ctx.strokeStyle = `rgba(255,255,255,${1 - pu})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(HOSP_BAY.x, HOSP_BAY.y, 30 + pu * 50, 0, 7); ctx.stroke(); }
   // mašīnas
   for (const c of cars) { if (c.off || c.x < vx0 || c.x > vx1 || c.y < vy0 || c.y > vy1) continue; drawCar(c.x, c.y, c.ang, c.len, 27, c.col, false, t, c); }
@@ -598,7 +598,7 @@ function drawHeli(t) { const x = amb.x, y = amb.y, a = amb.a, OLc = '#24222b';
 const HELI_PRICE = 10000;
 function heliShop() { const can = wallet >= HELI_PRICE;
   sheet(`<div class="step" data-pause>🚁 Helikopters 112</div><h2>Glābšanas helikopters</h2><p>Lido pāri mājām un sastrēgumiem taisni pie pacienta un nolaižas tur, kur vajag!</p>
-    <div class="fact" style="text-align:center"><div style="font-size:54px">🚁</div><b style="font-size:24px;color:#ffd34d">€${HELI_PRICE}</b><br>Tev ir €${wallet}${can ? ' ✅' : ` – vēl jānopelna €${HELI_PRICE - wallet}`}</div>
+    <div class="fact" style="text-align:center"><div style="font-size:54px">🚁</div><b class="gold" style="font-size:26px">€${HELI_PRICE}</b><br>Tev ir €${wallet}${can ? ' ✅' : ` – vēl jānopelna €${HELI_PRICE - wallet}`}</div>
     <button class="main" id="hBuy" ${can ? '' : 'disabled'}>🚁 Pirkt helikopteru</button><button class="main ghostB" id="hNo">Vēlāk</button>`);
   $('hNo').onclick = closeSheet;
   $('hBuy').onclick = () => { if (wallet < HELI_PRICE) return; walletAdd(-HELI_PRICE); save.heli = true; persist(); closeSheet(); sfx('win'); heliBtn(); toast('🚁 Helikopters ir tavs! Spied 🚁, lai paceltos.'); }; }
@@ -629,9 +629,9 @@ function drawBuilding(it, t, dk, lit, neon) {
   ctx.save(); ctx.translate(cx, cy); ctx.scale(1 + f, 1 + f); ctx.translate(-cx, -cy);
   const w = it.x1 - it.x0, h = it.y1 - it.y0; ctx.fillStyle = it.col; ctx.fillRect(it.x0, it.y0, w, h);
   ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(it.x0, it.y0, w, 4); ctx.fillRect(it.x0, it.y0, 4, h); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(it.x0, it.y1 - 4, w, 4); ctx.fillRect(it.x1 - 4, it.y0, 4, h);
-  if (it.hosp) { const hx = (it.x0 + it.x1) / 2, hy = (it.y0 + it.y1) / 2; ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(hx, hy, 46, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffd34d'; ctx.font = 'bold 52px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', hx, hy + 3);
+  if (it.hosp) { const hx = (it.x0 + it.x1) / 2, hy = (it.y0 + it.y1) / 2; ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(hx, hy, 46, 0, 7); ctx.stroke(); ctx.fillStyle = '#ffd34d'; ctx.font = 'bold 52px ui-rounded,system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('H', hx, hy + 3);
     ctx.fillStyle = '#e53950'; [[it.x0 + 30, it.y0 + 30], [it.x1 - 30, it.y0 + 30]].forEach(([x, y]) => { ctx.fillRect(x - 7, y - 20, 14, 40); ctx.fillRect(x - 20, y - 7, 40, 14); }); }
-  else if (it.fuel) { ctx.fillStyle = '#16a34a'; ctx.fillRect(it.x0, it.y0, w, 14); ctx.font = 'bold 22px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⛽ DEGVIELA', (it.x0 + it.x1) / 2, (it.y0 + it.y1) / 2 + 6); }
+  else if (it.fuel) { ctx.fillStyle = '#16a34a'; ctx.fillRect(it.x0, it.y0, w, 14); ctx.font = 'bold 22px ui-rounded,system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⛽ DEGVIELA', (it.x0 + it.x1) / 2, (it.y0 + it.y1) / 2 + 6); }
   else if (it.kk && ROOFS.complete && ROOFS.naturalWidth) { const k = it.kk, sw = k.face < 2 ? w : h, sh = k.face < 2 ? h : w; ctx.save(); ctx.translate(it.x0 + w / 2, it.y0 + h / 2); ctx.rotate(k.rr); ctx.drawImage(ROOFS, k.m * 256, 0, 256, 256, -sw / 2, -sh / 2, sw, sh); ctx.restore(); } // KayKit jumts (fasāde pret ielu)
   else { ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.lineWidth = 2; ctx.strokeRect(it.x0 + 9, it.y0 + 9, w - 18, h - 18);
     it.det.forEach(d => { const x = it.x0 + 16 + d.u * (w - 46), y = it.y0 + 16 + d.v * (h - 46);
@@ -693,7 +693,7 @@ function drawBlock(b, t) {
 function drawHospital(b, ix0, iy0, ix1, iy1, t) {
   ctx.fillStyle = '#9ccc82'; ctx.fillRect(ix0, iy0, ix1 - ix0, iy1 - iy0);
   ctx.fillStyle = '#6b7080'; ctx.fillRect(ix0 + 40, iy1 - 70, ix1 - ix0 - 80, 70); // uzbrauktuve
-  const cx = (ix0 + ix1) / 2; ctx.fillStyle = '#fff'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚑 SLIMNĪCA', cx, iy1 - 34);
+  const cx = (ix0 + ix1) / 2; ctx.fillStyle = '#fff'; ctx.font = 'bold 16px ui-rounded,system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚑 SLIMNĪCA', cx, iy1 - 34);
 }
 // mašīnas no augšas – KayKit City Builder (CC0), Blenderī uzrenderētas (models/kk/cars_top.webp: rindas pa 140 px, priekša pa labi);
 // tie paši modeļi kā 🛞 skatā (KK_CARMAP), pēdējā rinda – ātrā palīdzība (universālis ar baltu virsbūvi). Kamēr nav ielādēts – zīmētās mašīnas
@@ -756,8 +756,8 @@ function drawMini(t) {
 function drawPointer() { let tx, ty; if (M.state === 'toPatient') { tx = M.rx; ty = M.ry; } else if (M.state === 'toHospital') { tx = HOSP_BAY.x; ty = HOSP_BAY.y; } else return;
   const sx = (tx - cam.x) * cam.z + W / 2, sy = (ty - cam.y) * cam.z + H / 2; if (sx > 30 && sx < W - 30 && sy > 150 && sy < H - 150) return;
   const a = Math.atan2(sy - H / 2, sx - W / 2), r = Math.min(W, H) * .36, px = W / 2 + Math.cos(a) * r, py = H / 2 + Math.sin(a) * r;
-  ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.fillStyle = M.state === 'toHospital' ? '#ff5a6a' : '#ffd34d'; ctx.strokeStyle = '#0008'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-12, -15); ctx.lineTo(-5, 0); ctx.lineTo(-12, 15); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
+  ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.lineJoin = 'round'; ctx.shadowColor = '#0b153066'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+  ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-13, -16); ctx.lineTo(-6, 0); ctx.lineTo(-13, 16); ctx.closePath(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.stroke(); ctx.shadowColor = 'transparent'; ctx.fillStyle = '#ffab00'; ctx.strokeStyle = '#ffab00'; ctx.lineWidth = 3; ctx.stroke(); ctx.fill(); ctx.restore(); }
 
 // ================= Cikls =================
 let last = performance.now(), T = 0;
@@ -778,20 +778,20 @@ function frame(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000))
   if (window.FP && FP.on && FP.ready) FP.render(T);
   else { ctx.setTransform(DPR * cam.z, 0, 0, DPR * cam.z, DPR * (W / 2 - cam.x * cam.z + sh), DPR * (H / 2 - cam.y * cam.z + sh)); drawWorld(T);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawPointer(); }
-  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,16,40,.14)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   drawMini(T); hud(); updateAudio();
   requestAnimationFrame(frame); }
 
 let hudKey = '';
 function hud() {
-  const L = levelOf(save.xp); let task = '', dist = 0, actOn = false, actI = '🩺', actT = 'Palīdzēt', go = false;
-  if (M.state === 'toPatient') { dist = Math.round(M.route.len / 10); task = `${M.c.who} ${M.c.call}<small>📍 ${streetOf(M.rx, M.ry)} · ⏱ ${Math.floor(M.t)} s</small>`; actOn = near(M.rx, M.ry, amb.heli ? 210 : 130) && Math.abs(amb.v) < 70; }
-  else if (M.state === 'toHospital') { dist = Math.round(M.route.len / 10); task = `🏥 Ved pacientu uz slimnīcu<small>${M.c.who} ${M.c.name} · ⏱ ${Math.floor(M.t2)} s</small>`; actOn = near(HOSP_BAY.x, HOSP_BAY.y, amb.heli ? 210 : 140) && Math.abs(amb.v) < 70; actI = '🏥'; actT = 'Nodot'; go = true; }
-  else if (M.state === 'scene') task = '🩺 Palīdzi pacientam'; else { task = '🚗 Brīvs brauciens<small>Spied 📞, kad gribi izsaukumu</small>'; actOn = true; actI = '📞'; actT = 'Izsaukums'; go = true; }
+  const L = levelOf(save.xp); let ti = '🚗', task = '', dist = 0, actOn = false, actI = '🩺', actT = 'Palīdzēt', go = false;
+  if (M.state === 'toPatient') { dist = Math.round(M.route.len / 10); ti = M.c.who; task = `${M.c.call}<small>${streetOf(M.rx, M.ry)} · ${Math.floor(M.t)} s</small>`; actOn = near(M.rx, M.ry, amb.heli ? 210 : 130) && Math.abs(amb.v) < 70; }
+  else if (M.state === 'toHospital') { dist = Math.round(M.route.len / 10); ti = '🏥'; task = `Ved pacientu uz slimnīcu<small>${M.c.name} · ${Math.floor(M.t2)} s</small>`; actOn = near(HOSP_BAY.x, HOSP_BAY.y, amb.heli ? 210 : 140) && Math.abs(amb.v) < 70; actI = '🏥'; actT = 'Nodot'; go = true; }
+  else if (M.state === 'scene') { ti = '🩺'; task = 'Palīdzi pacientam'; } else { task = 'Brīvs brauciens<small>Spied zaļo pogu, kad gribi izsaukumu</small>'; actOn = true; actI = '📞'; actT = 'Izsaukums'; go = true; }
   if (nearFuel() && Math.abs(amb.v) < 70 && M.state !== 'scene' && amb.fuel < 99) { actOn = true; actI = '⛽'; actT = `€${fuelCost()}`; go = true; }
   const key = [L.l, L.cur, wallet, Math.floor(hourNow() * 6), task, dist, actOn, actI, actT, Math.round(M.cond), Math.round(amb.fuel)].join('|'); if (key === hudKey) return; hudKey = key;
-  const hh = hourNow(), clk = `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}`; $('sLv').textContent = `🚑 ${L.l}. līm. · ${isNight() ? '🌙' : '☀️'} ${clk}`; $('sXp').style.width = (L.cur / L.need * 100) + '%'; $('sMoney').innerHTML = `<b style="color:${wallet < 0 ? '#ff5a6a' : '#ffd34d'};font-size:14px;display:inline">💰 €${wallet}</b> <span style="color:${amb.fuel < 20 ? '#ff5a6a' : '#cfe'}">⛽ ${Math.round(amb.fuel)}%</span>`;
-  $('task').innerHTML = (dist ? `<span class="dist">${dist} m</span>` : '') + task;
+  const hh = hourNow(), clk = `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}`; $('sLv').textContent = `${L.l}. līm.`; $('sClk').textContent = `${isNight() ? '🌙' : '☀️'} ${clk}`; $('sXp').style.width = (L.cur / L.need * 100) + '%'; $('sMoney').textContent = `€${wallet}`; $('sMoney').classList.toggle('neg', wallet < 0); $('sFuel').textContent = `⛽ ${Math.round(amb.fuel)}%`; $('sFuel').classList.toggle('low', amb.fuel < 20);
+  $('task').innerHTML = `<i class="ti">${ti}</i><div class="tx">${task}</div>` + (dist ? `<span class="dist">${dist} m</span>` : '');
   const b = $('bAct'); b.classList.toggle('off', !actOn); b.classList.toggle('go', go); $('bActI').textContent = actI; $('bActT').textContent = actT;
   const pb = $('pBar'); pb.classList.toggle('on', M.state === 'toHospital'); if (M.state === 'toHospital') { const c = Math.round(M.cond); $('pFill').style.width = c + '%'; $('pFill').style.background = c > 60 ? '#2ecc71' : c > 30 ? '#ffb020' : '#ff3b4e'; $('pTxt').textContent = `🫀 Pacienta stāvoklis ${c}% – brauc uzmanīgi!`; }
 }
@@ -829,10 +829,11 @@ const INTRO = [{ img: 'intro/1.webp?v=2', t: 'Brauc pa dzelteno līniju 🚑' },
 const showIntro = force => window.TW && TW.intro ? TW.intro('ap', INTRO, force) : Promise.resolve();
 function start() { heliBtn(); if (save.fuel != null) amb.fuel = save.fuel; requestAnimationFrame(frame); showIntro().then(intro); }
 function intro() {
-  sheet(`<div class="step">Tailers World · pilsēta</div><h2>🚑 Ātrā palīdzība 112</h2>
-    <p>Tu esi ātrās palīdzības brigāde. Brauc pie pacientiem, noskaidro, kas noticis, palīdzi un, ja vajag, ved uz slimnīcu.</p>
-    <div class="fact">${isTouch ? '🕹️ Pieskaries <b>jebkur uz kartes</b> un velc pirkstu uz to pusi, kur jābrauc – tur parādās kursorsvira.' : '⌨️ Brauc ar <b>bultiņām</b> (vai W A D), <b>S</b> – sirēna, <b>E</b> – palīdzēt.'}<br>🚨 <b>Sirēna</b> – mašīnas palaiž tevi garām.<br>🟡 Dzeltenā līnija rāda ceļu. Kartē sarkanie ceļi – sastrēgumi.<br>⛽ Degviela maksā – uzpildi benzīntankā. 💥 Avārija = remonts −€1.</div>
-    <button class="main red" id="st">Sākt maiņu</button>`);
+  sheet(`<div class="step">Tailers World</div><h2>Ātrā palīdzība 112</h2>
+    <p>Tu esi ātrās palīdzības brigāde. Brauc pie pacienta, noskaidro, kas noticis, un palīdzi.</p>
+    <div class="how"><div><i>${isTouch ? '👆' : '⌨️'}</i><span>${isTouch ? '<b>Velc pirkstu</b> uz to pusi, kur jābrauc' : '<b>Bultiņas</b> – brauc, <b>S</b> – sirēna, <b>E</b> – palīdzēt'}</span></div>
+    <div><i>🟡</i><span><b>Dzeltenā līnija</b> rāda ceļu</span></div><div><i>🚨</i><span><b>Sirēna</b> – mašīnas palaiž tevi garām</span></div><div><i>⛽</i><span><b>Degviela</b> maksā naudu, avārija arī</span></div></div>
+    <button class="main" id="st">Sākt maiņu</button>`);
   $('st').onclick = () => { audioInit(); closeSheet(); setTimeout(newCall, 300); };
 }
 if (ONLINE && window.firebase && window.TW_FIREBASE) {

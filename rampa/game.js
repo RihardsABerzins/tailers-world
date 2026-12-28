@@ -46,9 +46,9 @@ function genCity() {
 const CITY = genCity(), WORLD = CITY.world;
 
 // ================= three.js aina =================
-// asāka bilde: malu nogludināšana vienmēr; izšķirtspēja līdz 2× (telefonā DPR 3 → 2), pati samazinās, ja kadri krītas (DYN)
+// asāka bilde: malu nogludināšana vienmēr; izšķirtspēju pieskata kopīgais asuma sargs (twSharp, tw-common.js)
 const renderer = new T3.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
-const PRMAX = Math.min(2, devicePixelRatio || 1), DYN = { pr: PRMAX, t: 0, acc: 0, n: 0 }; renderer.setPixelRatio(PRMAX); renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; // dabiskākas, ne tik izbalējušas krāsas
+const DYN = twSharp({ set: pr => { renderer.setPixelRatio(pr); renderer.setSize(W, H, false); gfxResize(); }, low: () => { if (!GFX.hi) return false; gfxSet(false); GFX.auto = true; return () => { GFX.auto = false; gfxSet(true); }; } }); renderer.setPixelRatio(DYN.pr); renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; // dabiskākas, ne tik izbalējušas krāsas
 const scene = new T3.Scene(); scene.background = new T3.Color(0x9fd3ff); scene.fog = new T3.Fog(0xbfe3ff, 450, 1250); // migla tālāk – tuvumā skaidrāk
 const camera = new T3.PerspectiveCamera(62, 1, .3, 1350);
 const hemi = new T3.HemisphereLight(0xeaf6ff, 0x6a7d5a, .95); scene.add(hemi); const sun = new T3.DirectionalLight(0xfff4e0, .75); sun.position.set(-.6, 1, -.4); scene.add(sun);
@@ -834,11 +834,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = clamp((now - lastT) / 1000, 0, .25); lastT = now; if (document.hidden) return;
   DAYT += dt; applyDay();
-  // dinamiska izšķirtspēja: ja vidēji < ~42 FPS – mazāk pikseļu (līdz 1×), ja > ~55 FPS – atpakaļ līdz 2×
-  if (state === 'run') { DYN.acc += dt; DYN.n++; if ((DYN.t += dt) > 2) { const avg = DYN.acc / DYN.n; let np = DYN.pr;
-    if (avg > 1 / 42 && np > 1) np = Math.max(1, np - .25); else if (avg < 1 / 55 && np < PRMAX) np = Math.min(PRMAX, np + .25);
-    if (np !== DYN.pr) { DYN.pr = np; renderer.setPixelRatio(np); renderer.setSize(W, H, false); gfxResize(); }
-    if (GFX.hi && np <= 1 && avg > 1 / 38 && ++GFX.slow >= 2) { gfxSet(false); GFX.auto = true; toast('⚙ Grafika: vienkārša (lai neraustās)'); } DYN.t = DYN.acc = DYN.n = 0; } } STARS.position.copy(camera.position); if ((DAYT * 2 | 0) !== hudSec) { hudSec = DAYT * 2 | 0; hudKey = ''; hud(); }
+  if (state === 'run') DYN.tick(now); else DYN.reset();
+  STARS.position.copy(camera.position); if ((DAYT * 2 | 0) !== hudSec) { hudSec = DAYT * 2 | 0; hudKey = ''; hud(); }
   const paused = (state === 'run' || state === 'crash') && ($('ov').classList.contains('on') || !!document.getElementById('twIntro'));
   if (paused) { wind(0); engine(false); }
   if (state === 'run' && !paused) {

@@ -10,6 +10,8 @@
 <meta property="og:image" content="https://tailersworld.lv/pasaule/hero-ziema.webp">
 <meta name="theme-color" content="#120f24">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="application-name" content="Tailers World">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,7 +23,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js?v=4"></script>
 <script>window.twIsAdmin=window.twIsAdmin||(()=>false);</script>
-<script src="tw-common.js?v=17"></script>
+<script src="tw-common.js?v=18"></script>
 <script src="tw-social.js?v=4"></script>
 <script src="tw-ach.js?v=14"></script>
 <style>
@@ -293,8 +295,8 @@
   <!-- Lietotne uz telefona -->
   <div class="row" id="appBox">
     <div class="ic">📲</div>
-    <p><b>Uzliec spēles uz telefona kā lietotni</b><small>Tad nebūs katru reizi jāielogojas.</small></p>
-    <div class="acts"><button class="btn play" id="appInstall" style="display:none">⬇️ Uzstādīt</button><a class="btn ghost" href="lietotne.html">Kā to izdarīt?</a></div>
+    <p><b id="appT">Uzliec Tailers World sākuma ekrānā</b><small id="appS">Atvērsies pa visu ekrānu, un nebūs katru reizi jāielogojas.</small></p>
+    <div class="acts"><button class="btn play" id="appInstall">Uzlikt</button></div>
   </div>
   <!-- Paziņojumi -->
   <div class="row" id="notify">
@@ -443,7 +445,7 @@ $('logout').onclick=async()=>{ if(ME) await db.ref('online/'+ME.uid).remove().ca
 auth.onAuthStateChanged(async u=>{
   $('loading').style.display='none';
   if(!u){ if(INV_BY){ const b=$('invBanner'); b.innerHTML=`🎁 Tevi uzaicināja <b>${INV_BY.replace(/[<>&]/g,'')}</b>! Izveido profilu – un jūs abi saņemsiet medaļu.`; b.style.display='block'; if(!$('regForm').classList.contains('open')) authTab('reg'); }
-    $('emailBox').style.display='none'; $('auth').style.display='grid'; $('games').style.display='none'; $('notify').style.display='none'; $('me').style.display='none'; $('hello').innerHTML='Labdien! <span class="wave">👋</span>'; return; }
+    $('emailBox').style.display='none'; $('auth').style.display='grid'; $('games').style.display='none'; setupNotify(null); $('me').style.display='none'; $('hello').innerHTML='Labdien! <span class="wave">👋</span>'; return; }
   let name=u.email.split('@')[0], prof={}; try{ const s=await db.ref('users/'+u.uid).get(); if(s.exists()){ prof=s.val()||{}; if(prof.name) name=prof.name; } }catch(e){}
   await TW.ready; ME={uid:u.uid,name,nick:prof.nick||''};
   $('invBanner').style.display='none'; $('auth').style.display='none'; $('games').style.display='block'; $('me').style.display='flex'; paintMe();
@@ -539,9 +541,9 @@ function setupEmail(uid,prof){ const box=$('emailBox');
   const inApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(mobile&&!inApp) $('appBox').style.display='flex';
   let deferred=null;
-  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; $('appInstall').style.display='inline-flex'; $('appBox').style.display='flex'; });
-  $('appInstall').onclick=async()=>{ if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred=null; $('appInstall').style.display='none'; };
-  addEventListener('appinstalled',()=>{ $('appBox').style.display='none'; }); }
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; $('appBox').style.display='flex'; });
+  $('appInstall').onclick=async()=>{ if(!deferred){ location.href='lietotne.html'; return; } const e=deferred; deferred=null; e.prompt(); try{ await e.userChoice; }catch(x){} }; // bez pārlūka loga (iPhone u.c.) – pamācība ar bildēm
+  addEventListener('appinstalled',()=>{ $('appT').textContent='✅ Gatavs!'; $('appS').textContent='Tagad atver spēli no TW ikonas sākuma ekrānā.'; $('appInstall').style.display='none'; }); }
 
 // ---- paziņojumi ----
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -550,14 +552,13 @@ async function setupNotify(uid){
   const box=$('notify'), hint=$('nHint'), btn=$('nBtn');
   let supported=false; try{ supported=await firebase.messaging.isSupported(); }catch(e){}
   if(!supported){
-    if(isIOS&&!standalone){ box.style.display='flex'; hint.textContent='iPhone/iPad: spied “Kopīgot” → “Pievienot sākuma ekrānam”, tad atver Tailers World no turienes un ieslēdz paziņojumus.'; btn.style.display='none'; }
+    if(isIOS&&!standalone){ box.style.display='flex'; hint.textContent='Vispirms uzliec Tailers World sākuma ekrānā. Tad atver to no ikonas un ieslēdz te.'; btn.style.display='none'; }
     return; }
-  if(Notification.permission==='granted'){ saveToken(uid).catch(()=>{}); return; }
-  if(Notification.permission==='denied'){ return; }
+  if(Notification.permission!=='default'){ box.style.display='none'; if(uid&&Notification.permission==='granted') saveToken(uid).catch(()=>{}); return; } // atļauts pirms ielogošanās – ierīci pieraksta te, kad zināms lietotājs
   box.style.display='flex'; hint.textContent='Paziņojumi tikai par jaunām spēlēm – nekādas reklāmas.';
   btn.onclick=async()=>{ btn.disabled=true;
     try{ const perm=await Notification.requestPermission();
-      if(perm==='granted'){ await saveToken(uid); hint.textContent='✅ Gatavs! Tu saņemsi ziņu, kad iznāks jauna spēle.'; btn.style.display='none'; }
+      if(perm==='granted'){ const id=uid||(ME&&ME.uid); if(id) await saveToken(id); hint.textContent=id?'✅ Gatavs! Tu saņemsi ziņu, kad iznāks jauna spēle.':'✅ Atļauts! Vēl ielogojies vai izveido profilu, lai ziņas atrastu ceļu pie tevis.'; btn.style.display='none'; }
       else hint.textContent='Paziņojumi nav atļauti – tos var ieslēgt vēlāk pārlūka iestatījumos.';
     }catch(e){ hint.textContent='Neizdevās ieslēgt paziņojumus šajā ierīcē.'; }
     btn.disabled=false; };

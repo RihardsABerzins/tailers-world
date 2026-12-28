@@ -5,7 +5,7 @@
 const cv = document.getElementById('cv'), g = cv.getContext('2d');
 const $ = id => document.getElementById(id);
 const viewH = () => window.TW && TW.viewH ? TW.viewH() : innerHeight; // iOS standalone – pilns augstums (tw-common.js)
-let W = innerWidth, H = viewH(), DPR = Math.min(2, devicePixelRatio || 1);
+let W = innerWidth, H = viewH(), DPR = Math.min(2.5, devicePixelRatio || 1);
 
 const QN = 8; // jautājumi stundā
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -163,7 +163,7 @@ function layout() {
   LY.mug = { x: W - clamp(W * .14, 50, 120), y: H - dh * .5, r: dh * .3 };
   LY.folder = { x: clamp(W * .08, 14, 70), y: H - dh * .82, w: dh * 1.1, h: dh * .66 };
 }
-function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = viewH(); cv.width = W * DPR; cv.height = H * DPR; layout(); }
+function resize() { DPR = Math.min(2.5, devicePixelRatio || 1); W = innerWidth; H = viewH(); cv.width = W * DPR; cv.height = H * DPR; layout(); }
 addEventListener('resize', resize); setInterval(() => { if (innerWidth !== W || viewH() !== H) resize(); }, 1000); // drošībai (iOS pagrieziens/standalone)
 
 // ================= Stunda =================

@@ -1,66 +1,39 @@
-// Karte no Kenney „Minimap Pack” flīzēm (CC0, kenney.nl): 8×8 px flīzes, stili A–F (minimap/A.png … F.png, 5×5 flīzes).
-// Pilsēta = 53×53 flīzes: iela katrā 4. rindā/kolonnā (iela – 1 flīze, kvartāls – 3×3). Mazā karte seko mašīnai, lielā rāda visu pilsētu.
+// Karte: gaišs pilsētas plāns (ielas, mājas, parki, dīķi) ar noapaļotām līnijām; naktī tumšs. Mazā seko mašīnai, lielā rāda visu pilsētu.
 // Ielādē pirms game.js; pilsētas dati (N, G, blocks, jams, M, amb …) tiek lasīti tikai zīmējot.
 'use strict';
 window.KMap = (() => {
-  const T = 8, q = new URLSearchParams(location.search).get('map');
-  let style = q === 'old' ? null : (/^[A-F]$/.test(q || '') ? q : 'A');
-  const imgs = {}, cache = {};
-  const load = s => { if (!imgs[s]) { imgs[s] = new Image(); imgs[s].src = `minimap/${s}.png`; } return imgs[s]; };
-  if (style) load(style);
-  // flīžu numuri (rinda × 5 + kolonna)
-  const ROOM = [[0, 1, 2], [5, 6, 7], [10, 11, 12]], EMPTY = 14, DOT = 13, PARK_P = 16, HOUSE = 19, X = 24, JAM_H = 21, JAM_V = 22;
-  const CROSS = { 15: 6, 7: 8, 11: 9, 13: 3, 14: 4, 5: 0, 6: 2, 9: 10, 10: 12, 3: 1, 12: 5 }; // biti: 8=augšā, 4=lejā, 2=pa kreisi, 1=pa labi
-  // flīze ar citām krāsām: fons → bg, viss pārējais → fg (null = atstāj)
-  function tile(s, n, bg, fg) {
-    const key = s + n + bg + fg; if (cache[key]) return cache[key];
-    const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d');
-    g.drawImage(imgs[s], (n % 5) * T, (n / 5 | 0) * T, T, T, 0, 0, T, T);
-    if (bg || fg) { const d = g.getImageData(0, 0, T, T), p = d.data, b0 = [p[0], p[1], p[2]], hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-      const B = bg && hex(bg), F = fg && hex(fg);
-      for (let i = 0; i < p.length; i += 4) { const isBg = p[i] === b0[0] && p[i + 1] === b0[1] && p[i + 2] === b0[2], C = isBg ? B : F; if (C) { p[i] = C[0]; p[i + 1] = C[1]; p[i + 2] = C[2]; } }
-      g.putImageData(d, 0, 0); }
-    return cache[key] = c;
+  const K = .3, PAD = 170, cache = {}; // pamatkartes mērogs (pikseļi uz pasaules vienību) un mala ap pilsētu
+  const C = { d: { land: '#dfe6f2', edge: '#c3cde0', road: '#ffffff', house: '#c2cce0', park: '#a9dd86', tree: '#86c765', water: '#8fcdf5', lot: '#cfd8e8', jam: '#ff5a5f' },
+    n: { land: '#1d2645', edge: '#141b34', road: '#4a588a', house: '#303c66', park: '#28563f', tree: '#347050', water: '#2b5c91', lot: '#27325a', jam: '#ff5a5f' } };
+  const X = v => (v + PAD) * K;
+  function base(k) {
+    if (cache[k]) return cache[k]; const P = C[k], c = document.createElement('canvas'); c.width = c.height = Math.ceil((S + PAD * 2) * K); const g = c.getContext('2d');
+    g.fillStyle = P.land; g.fillRect(0, 0, c.width, c.height); g.setTransform(K, 0, 0, K, PAD * K, PAD * K); g.lineCap = 'round';
+    [[158, P.edge], [138, P.road]].forEach(([w, col]) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = 0; i < N; i++) { g.moveTo(0, i * G); g.lineTo(S, i * G); g.moveTo(i * G, 0); g.lineTo(i * G, S); } g.stroke(); });
+    const rr = (x0, y0, x1, y1, r) => { g.beginPath(); g.roundRect(x0, y0, x1 - x0, y1 - y0, r); g.fill(); };
+    blocks.forEach(b => {
+      if (b.kind === 'park') { g.fillStyle = P.park; rr(b.x0 - 6, b.y0 - 6, b.x1 + 6, b.y1 + 6, 46); b.items.forEach(i => { if (i.t === 'pond') { g.fillStyle = P.water; g.beginPath(); g.arc(i.x, i.y, i.r * 1.3, 0, 7); g.fill(); } }); g.fillStyle = P.tree; b.trees.forEach((t, n) => { if (n % 2) return; g.beginPath(); g.arc(t.x, t.y, 17, 0, 7); g.fill(); }); return; }
+      if (b.kind === 'parking' || b.kind === 'plaza') { g.fillStyle = P.lot; rr(b.x0 + 20, b.y0 + 20, b.x1 - 20, b.y1 - 20, 36); return; }
+      b.greens.forEach(([x0, y0, x1, y1]) => { g.fillStyle = P.park; rr(x0, y0, x1, y1, 22); });
+      b.items.forEach(i => { if (i.t !== 'bld') return; g.fillStyle = P.house; rr(i.x0, i.y0, i.x1, i.y1, 20); }); });
+    g.strokeStyle = P.jam; g.lineWidth = 46; g.beginPath(); jams.forEach(k_ => { const h = k_[0] === 'h', i = +k_.slice(1, k_.indexOf('_')) * G, s = +k_.slice(k_.indexOf('_') + 1) * G, a = s + 120, e = s + G - 120; if (h) { g.moveTo(a, i); g.lineTo(e, i); } else { g.moveTo(i, a); g.lineTo(i, e); } }); g.stroke();
+    return cache[k] = c;
   }
-  // pamatkarte (ielas, kvartāli, sastrēgumi) – uzzīmē vienreiz katram stilam
-  function base(s) {
-    const key = 'base' + s; if (cache[key]) return cache[key];
-    const NT = 4 * (N - 1) + 1, c = document.createElement('canvas'); c.width = c.height = NT * T; const g = c.getContext('2d');
-    const put = (n, tx, ty, bg, fg) => g.drawImage(tile(s, n, bg, fg), tx * T, ty * T);
-    for (let ty = 0; ty < NT; ty++) for (let tx = 0; tx < NT; tx++) {
-      const h = ty % 4 === 0, v = tx % 4 === 0, i = tx / 4, j = ty / 4;
-      put(h && v ? CROSS[(j > 0) * 8 + (j < N - 1) * 4 + (i > 0) * 2 + (i < N - 1)] : h ? 1 : v ? 5 : EMPTY, tx, ty);
-    }
-    jams.forEach(k => { const ax = k[0], idx = +k.slice(1, k.indexOf('_')), seg = +k.slice(k.indexOf('_') + 1);
-      for (let d = 1; d <= 3; d++) ax === 'h' ? put(JAM_H, seg * 4 + d, idx * 4, null, '#ff4d4d') : put(JAM_V, idx * 4, seg * 4 + d, null, '#ff4d4d'); });
-    blocks.forEach(b => { const X0 = b.i * 4 + 1, Y0 = b.j * 4 + 1;
-      for (let u = 0; u < 3; u++) for (let w = 0; w < 3; w++) { const tx = X0 + u, ty = Y0 + w, r = (b.i * 7 + b.j * 13 + u * 5 + w * 3) % 9;
-        if (b.kind === 'hospital') put(ROOM[w][u], tx, ty, '#ffffff', '#ff4d5e');
-        else if (b.kind === 'park') put(r < 4 ? DOT : EMPTY, tx, ty, '#3f7a3a', '#7ccf5c');
-        else if (b.kind === 'parking') { if (u === 1 && w === 1) put(PARK_P, tx, ty); }
-        else if (b.kind === 'city' && r < 3) put(DOT, tx, ty);
-      } });
-    return cache[key] = c;
-  }
-  const W2M = x => (x / (G / 4) + .5) * T; // pasaules koordināte → kartes pikseļi
   function draw(t) {
-    const s = style, im = load(s); if (!im.complete || !im.naturalWidth) return false;
-    const g = mctx, MW = mini.width, big = mini.classList.contains('big'), B = base(s), z = big ? MW / B.width : 4;
-    const bg = tile(s, EMPTY).getContext('2d').getImageData(0, 0, 1, 1).data;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.fillStyle = `rgb(${bg[0]},${bg[1]},${bg[2]})`; g.fillRect(0, 0, MW, MW);
-    const ox = big ? 0 : Math.round(MW / 2 - W2M(amb.x) * z), oy = big ? 0 : Math.round(MW / 2 - W2M(amb.y) * z);
-    g.setTransform(z, 0, 0, z, ox, oy); g.drawImage(B, 0, 0);
-    const icon = (n, x, y, sc, bgc, fgc) => { const k = T * sc; g.drawImage(tile(s, n, bgc, fgc), Math.round(W2M(x) - k / 2), Math.round(W2M(y) - k / 2), k, k); };
-    if (M.route && (M.state === 'toPatient' || M.state === 'toHospital')) { g.strokeStyle = '#ffc600'; g.lineWidth = 3; g.lineJoin = 'miter'; g.lineCap = 'square';
-      g.beginPath(); M.route.pts.forEach((p, n) => n ? g.lineTo(W2M(p.x), W2M(p.y)) : g.moveTo(W2M(p.x), W2M(p.y))); g.stroke(); }
-    FUEL.forEach(f => icon(HOUSE, (f.b.x0 + f.b.x1) / 2, (f.b.y0 + f.b.y1) / 2, big ? 2 : 1.5, null, amb.fuel < 25 && Math.sin(t * 6) > 0 ? '#ffffff' : '#22c55e'));
-    if (M.state === 'toPatient' || M.state === 'call') icon(X, M.px, M.py, big ? 2 : 1.5, Math.sin(t * 8) > 0 ? '#ff3b4e' : '#ffffff', Math.sin(t * 8) > 0 ? '#ffffff' : '#ff3b4e');
-    // ātrā palīdzība – bultiņa ar melnu apmali
-    g.save(); g.translate(W2M(amb.x), W2M(amb.y)); g.rotate(amb.a); const a = big ? 1.6 : 1;
-    g.fillStyle = amb.heli ? '#7fd6ff' : '#ffd34d'; g.strokeStyle = '#000'; g.lineWidth = 1.5 * a; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(9 * a, 0); g.lineTo(-6 * a, -6 * a); g.lineTo(-3 * a, 0); g.lineTo(-6 * a, 6 * a); g.closePath(); g.stroke(); g.fill(); g.restore();
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    const g = mctx, MW = mini.width, big = mini.classList.contains('big'), B = base(isNight() ? 'n' : 'd'), u = big ? MW / 380 : MW / 116; // u – viens ekrāna pikselis
+    const z = big ? MW / B.width : u * .245, cx = big ? 0 : MW / 2 - X(amb.x) * z, cy = big ? 0 : MW / 2 - X(amb.y) * z, px = v => X(v) * z + cx, py = v => X(v) * z + cy;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = C[isNight() ? 'n' : 'd'].land; g.fillRect(0, 0, MW, MW); g.drawImage(B, cx, cy, B.width * z, B.height * z);
+    if (M.route && (M.state === 'toPatient' || M.state === 'toHospital')) { g.lineJoin = g.lineCap = 'round'; [[8, '#ffffff'], [5.5, '#ffab00']].forEach(([w, c]) => { g.strokeStyle = c; g.lineWidth = w * u * (big ? .8 : 1); g.beginPath(); M.route.pts.forEach((p, n) => n ? g.lineTo(px(p.x), py(p.y)) : g.moveTo(px(p.x), py(p.y))); g.stroke(); }); }
+    // apaļa zīme; ja vieta ārpus mazās kartes – paliek pie malas
+    const pin = (x, y, r, col, ico, keep) => { let a = px(x), b = py(y); const m = (r + 5) * u; if (!big) { if (!keep && (a < -m || b < -m || a > MW + m || b > MW + m)) return; if (keep) { a = clamp(a, m, MW - m); b = clamp(b, m, MW - m); const q = 24 * u, k = MW - q, ex = a < q ? q : a > k ? k : a, ey = b < q ? q : b > k ? k : b, d = Math.hypot(a - ex, b - ey); if (d > q - m) { a = ex + (a - ex) * (q - m) / d; b = ey + (b - ey) * (q - m) / d; } } }
+      g.save(); g.translate(a, b); g.scale(u, u); g.fillStyle = '#0b153040'; g.beginPath(); g.arc(0, 1.5, r + 2.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r + 2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = '#fff'; ico(r); g.restore(); };
+    const cross = r => { g.fillRect(-r * .18, -r * .58, r * .36, r * 1.16); g.fillRect(-r * .58, -r * .18, r * 1.16, r * .36); }, fuel = r => { g.beginPath(); g.moveTo(0, -r * .62); g.bezierCurveTo(r * .2, -r * .25, r * .45, 0, r * .45, r * .2); g.arc(0, r * .2, r * .45, 0, Math.PI); g.bezierCurveTo(-r * .45, 0, -r * .2, -r * .25, 0, -r * .62); g.fill(); }, bang = r => { g.beginPath(); g.roundRect(-r * .15, -r * .6, r * .3, r * .72, r * .15); g.fill(); g.beginPath(); g.arc(0, r * .43, r * .18, 0, 7); g.fill(); };
+    const low = amb.fuel < 25; FUEL.forEach(f => pin((f.b.x0 + f.b.x1) / 2, (f.b.y0 + f.b.y1) / 2, (big ? 7.5 : 8) + (low ? Math.sin(t * 6) * 1.5 : 0), low ? '#ff9f1a' : '#22b66c', fuel));
+    pin((hospBlock.x0 + hospBlock.x1) / 2, (hospBlock.y0 + hospBlock.y1) / 2, big ? 9 : 9.5, '#ff4d5e', cross, M.state === 'toHospital');
+    if (M.state === 'toPatient' || M.state === 'call') pin(M.px, M.py, 9 + Math.sin(t * 5), '#ff2d44', bang, true);
+    // spēlētājs – zila bulta ar baltu malu
+    g.save(); g.translate(px(amb.x), py(amb.y)); g.scale(u * (big ? .9 : 1.05), u * (big ? .9 : 1.05)); g.rotate(amb.a); g.lineJoin = 'round'; g.beginPath(); g.moveTo(11, 0); g.lineTo(-8, -8.5); g.lineTo(-4, 0); g.lineTo(-8, 8.5); g.closePath(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#1f8bff'; g.fill(); g.restore();
     return true;
   }
-  return { on: () => !!style, draw, set: s => { style = s; } };
+  return { on: () => true, draw };
 })();

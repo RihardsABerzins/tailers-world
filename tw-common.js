@@ -184,3 +184,30 @@
     if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
   }
 })();
+
+// ================= Asuma sargs 3D spēlēm =================
+// Agrāk katra spēle lēnā brīdī nometa izšķirtspēju līdz ~1× – telefonā ar 3× ekrānu 3D bilde kļuva miglaina, bet logi palika asi.
+// Tagad: sāk ar 2×. Ja lēni – izmēģina 1,5×, tad bez ēnām; kas ātrumu neuzlabo (telefons ierobežots uz 30 kadriem vai bremzē kas cits),
+// to atliek atpakaļ. Zem 1,5× tikai ļoti lēnam telefonam (1,25×). Ja ātri – kāpj līdz 2,5×.
+// set(pr) – uzliek izšķirtspēju; low() – izslēdz ēnas un atgriež funkciju, kas tās ieslēdz atpakaļ (vai false, ja nav ko izslēgt).
+window.twSharp = ({ set, low }) => {
+  const D = Math.max(1, window.devicePixelRatio || 1), S = { pr: Math.min(2, D), fps: 0 }, MIN = Math.min(1.5, D), FLOOR = Math.min(1.25, D);
+  let top = Math.min(2.5, D), last = 0, warm = 0, age = 0, buf = [], sum = 0, slow = 0, fast = 0, tried = null, hold = 0, wait = 45, noRes = false, lowDone = !low;
+  const put = pr => { S.pr = pr; set(pr); }, settle = ms => { warm = ms; buf = []; sum = 0; };
+  S.reset = () => { last = 0; buf = []; sum = 0; };
+  S.tick = now => {
+    const d = now - last; last = now; if (d <= 0 || d > 250 || document.hidden) return; // pauze vai ielāde – neskaita
+    if (age < 5000) { age += d; return; }                                                // pirmās sekundes vienmēr raustās
+    if (warm > 0) { warm -= d; return; }
+    buf.push(d); sum += d; if (sum < 2000) return;
+    const m = buf.sort((a, b) => a - b)[buf.length >> 1]; S.fps = Math.round(1000 / m); buf = []; sum = 0; if (hold > 0) hold--;
+    if (tried) { const t = tried; tried = null;                                           // vai pēdējā maiņa palīdzēja?
+      if (t.up ? m > 21 : m > t.m * .93) { t.undo(); settle(1000); if (t.up) top = S.pr; else if (t.res) noRes = true; slow = t.up ? 0 : 1; return; } }
+    if (m > 24) { fast = 0; if (hold || ++slow < 2) return; slow = 0; const was = S.pr;
+      if (!noRes && was > MIN) { tried = { m, res: 1, undo: () => put(was) }; put(MIN); settle(800); }
+      else if (!lowDone) { lowDone = true; const undo = low(); if (undo) { tried = { m, undo }; settle(1500); } }
+      else if (!noRes && m > 45 && was > FLOOR) { tried = { m, res: 1, undo: () => put(was) }; put(FLOOR); settle(800); }
+      else if (noRes) { noRes = false; hold = wait; wait = Math.min(600, wait * 2); } }    // nekas nepalīdz – paliek asa bilde, vēlāk mēģina vēlreiz
+    else { slow = 0; if (m < 18 && S.pr < top) { if (++fast >= 4) { fast = 0; const was = S.pr; tried = { up: 1, m, undo: () => put(was) }; put(Math.min(top, was + .25)); settle(800); } } else fast = 0; }
+  };
+  return S; };

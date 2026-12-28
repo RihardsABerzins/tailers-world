@@ -7,17 +7,20 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../firebase-config.js?v=4"></script>
-<script src="../tw-common.js?v=17"></script>
+<script src="../tw-common.js?v=18"></script>
 <script src="../tw-ach.js?v=14"></script>
 <script src="../tw-radio.js?v=3"></script>
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<meta name="application-name" content="Tailers World">
+<meta name="apple-mobile-web-app-title" content="Tailers World">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f1220">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -35,7 +38,7 @@
 <div id="joyHint"><span>👆</span></div>
 <div id="joy"><div id="knob"></div></div>
 <button id="bAct"></button>
-<button id="bJump">⤴</button>
+<button id="bJump" aria-label="Lēkt"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 <button id="bRide" class="rb">🛹</button>
 <button id="bSay" class="rb">💬</button>
 <button id="bBag" class="rb">🎒</button>
@@ -50,35 +53,38 @@
 <div id="loading"><b>🌍</b>Tailerija<div class="ldb"><i id="ldBar"></i></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="core.js?v=45"></script>
+<script src="core.js?v=46"></script>
 <script src="world.js?v=45"></script>
-<script src="player.js?v=44"></script>
+<script src="player.js?v=45"></script>
 <script src="ferma.js?v=35"></script>
 <script src="dzivnieki.js?v=45"></script>
 <script src="olas.js?v=44"></script>
 <script src="soma.js?v=44"></script>
 <script src="milu.js?v=41"></script>
-<script src="darbi.js?v=45"></script>
-<script src="tuneli.js?v=45"></script>
+<script src="darbi.js?v=46"></script>
+<script src="tuneli.js?v=46"></script>
 <script src="salas.js?v=41"></script>
 <script src="maja.js?v=44"></script>
 <script src="buve.js?v=36"></script>
-<script src="notikumi.js?v=42"></script>
+<script src="notikumi.js?v=43"></script>
 <script src="svetki.js?v=42"></script>
 <script src="limeni.js?v=44"></script>
 <script src="pedas.js?v=44"></script>
 <script src="jautri.js?v=45"></script>
 <script src="speles.js?v=36"></script>
 <script src="golfs.js?v=40"></script>
-<script src="palaidnibas.js?v=41"></script>
+<script src="palaidnibas.js?v=42"></script>
 <script src="afk.js?v=41"></script>
 <script src="kopspele.js?v=41"></script>
 <script src="izvelne.js?v=41"></script>
 <script src="komanda.js?v=41"></script>
 <script src="zinas.js?v=41"></script>
 <script src="karte.js?v=44"></script>
-<script src="autoskola.js?v=35"></script>
-<script src="aiznem.js?v=39"></script>
+<script src="autoskola.js?v=36"></script>
+<script src="eksamens.js?v=1"></script>
+<script src="aiznem.js?v=40"></script>
+<script src="braucamie.js?v=1"></script>
+<script src="policija.js?v=1"></script>
 <script src="torni.js?v=34"></script>
 <script src="izjoko.js?v=34"></script>
 <script src="kopa.js?v=41"></script>
@@ -97,11 +103,11 @@
 <script src="skrejiens.js?v=30"></script>
 <script src="krums.js?v=30"></script>
 <script src="ragavas.js?v=42"></script>
-<script src="celi.js?v=44"></script>
+<script src="celi.js?v=45"></script>
 <script src="stasts.js?v=44"></script>
 <script src="iedz.js?v=45"></script>
 <script src="atverts.js?v=44"></script>
 <script src="misijas.js?v=45"></script>
-<script src="main.js?v=45"></script>
+<script src="main.js?v=46"></script>
 </body>
 </html>
