@@ -112,7 +112,7 @@
     ['E – eat','E – paēst'],['E – paint','E – zīmēt'],['Paint still drying…','Krāsa vēl žūst…'],['Paint drying…','Krāsa žūst…'],['up to €','līdz €'],['you have','tev ir'],['needs level','vajag līmeni'],
     // metro un ceļošana
     ['Train – choose a city','Vilciens – izvēlies pilsētu'],['Go straight to level','Brauc uzreiz uz līmeni'],['To the street','Uz ielu'],['CENTRAL STATION','CENTRĀLĀ STACIJA'],['STATION · ','STACIJA · '],
-    ['▼ METRO ENTRANCE ▼','▼ IEEJA METRO ▼'],['▼ TRAIN · E – choose a district ▼','▼ VILCIENS · E – izvēlies pilsētu ▼'],['↑ TO STREET','↑ UZ IELU'],['CITY LIMIT','PILSĒTAS ROBEŽA'],['🚇 take the metro','🚇 brauc ar metro'],
+    ['▼ METRO ENTRANCE ▼','▼ IEEJA METRO ▼'],['▼ TRAIN – choose a city ▼','▼ VILCIENS – izvēlies pilsētu ▼'],['▼ TRAIN · E – choose a district ▼','▼ VILCIENS · E – izvēlies pilsētu ▼'],['↑ TO STREET','↑ UZ IELU'],['CITY LIMIT','PILSĒTAS ROBEŽA'],['🚇 take the metro','🚇 brauc ar metro'],
     ['BONUS · shape','BONUSS · forma'],['Bonus task (metro)','Bonusa uzdevums (metro)'],['drying','žūst'],
     // zīmēšana, rezultāts, līmeņi
     ['Masterpiece!','Šedevrs!'],['Scribble','Škrebelis'],['Accuracy','Precizitāte'],['coverage','aptvērums'],['cleanliness','tīrība'],['Earned:','Nopelnīts:'],['color bonus','krāsas bonuss'],

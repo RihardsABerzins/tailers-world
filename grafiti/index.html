@@ -2,8 +2,8 @@
 <html lang="lv">
 <head>
 <meta charset="utf-8">
-<script src="lang.js?v=8"></script>
-<title>Grafiti RPG</title>
+<script src="lang.js?v=9"></script>
+<title>Graffiti</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -19,7 +19,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <canvas id="game" class="full"></canvas>
@@ -27,12 +27,12 @@
 <div id="help">A D – run · W – jump<br>E – action · ↓ – hide<br>Z X C V – items<br>Esc – pause / settings</div>
 <div id="clock"></div>
 <div id="policeSign"></div>
-<div id="player"><button id="pToggle" title="Music">🎵</button><button id="pPrev" title="Previous">⏮</button><button id="pPlay" title="Play / pause">▶</button><button id="pNext" title="Next">⏭</button><button id="pSet" title="Settings (Esc)">⚙</button><button id="pStaff" title="Admina rīki" style="display:none">🛠</button><button id="pChat" title="Čats" style="position:relative">💬<span id="pChatN" style="display:none;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#ff3d5a;color:#fff;font:900 11px system-ui;align-items:center;justify-content:center;padding:0 4px"></span></button><div id="pInfo"><div id="pTitle">♪ Papīra Lidmašīnas</div><div style="display:flex;align-items:center;gap:4px"><button id="pVolDn" title="Quieter (-)">−</button><input id="pVol" type="range" min="0" max="100" value="60" title="Music volume (M – mute)"><button id="pVolUp" title="Louder (+)">+</button><span id="pVolTxt">60%</span></div></div><button id="pFx" title="Sound effects (on / off)">🔊</button></div>
+<div id="player"><button id="pToggle" title="Music" data-i="note"></button><button id="pPrev" title="Previous" data-i="prev"></button><button id="pPlay" title="Play / pause" data-i="play"></button><button id="pNext" title="Next" data-i="next"></button><button id="pSet" title="Settings (Esc)" data-i="gear"></button><button id="pStaff" title="Admina rīki" style="display:none">🛠</button><button id="pChat" title="Čats" style="position:relative">💬<span id="pChatN" style="display:none;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#ff3d5a;color:#fff;font:900 11px system-ui;align-items:center;justify-content:center;padding:0 4px"></span></button><div id="pInfo"><div id="pTitle">♪ Papīra Lidmašīnas</div><div style="display:flex;align-items:center;gap:4px"><button id="pVolDn" title="Quieter (-)">−</button><input id="pVol" type="range" min="0" max="100" value="60" title="Music volume (M – mute)"><button id="pVolUp" title="Louder (+)">+</button><span id="pVolTxt">60%</span></div></div><button id="pFx" title="Sound effects (on / off)">🔊</button></div>
 <div id="prompt"></div>
 <div id="toast"></div>
 <div id="result"></div>
 <div id="guide"></div>
-<button id="fsBtn" class="sec">⛶ Fullscreen</button><button id="setBtn" class="sec">⚙ Settings<span class="kh"> (Esc)</span></button>
+<button id="fsBtn" class="sec"><span data-i="full"></span>Fullscreen</button><button id="setBtn" class="sec"><span data-i="gear"></span>Settings<span class="kh"> (Esc)</span></button>
 
 <div class="overlay" id="drawOv">
   <div id="drawTitle"></div>
@@ -42,34 +42,34 @@
   <div id="palette"></div>
   <div id="drawBtns">
     <button id="bDone">✔ Done<span class="kh"> (Enter)</span></button>
-    <button class="sec" id="bUndo">↶ Undo<span class="kh"> (Z)</span></button>
+    <button class="sec" id="bUndo">↩️ Undo<span class="kh"> (Z)</span></button>
     <button class="sec" id="bClear">🧽 Clear<span class="kh"> (C)</span></button>
     <button class="sec" id="bCancel">✖ Leave<span class="kh"> (Esc)</span></button>
   </div>
   <div id="drawHint">Drag along the faint outline. The more accurate and clean, the more money. Pricier colors give a bonus.</div>
 </div>
 <div class="overlay" id="shopOv"><div id="shop"></div></div>
-<div class="overlay" id="tpOv" style="background:#000c;backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center"><div id="tp"></div></div>
-<div class="overlay" id="pauseOv" style="display:flex;align-items:center;justify-content:center;background:#000b;backdrop-filter:blur(6px);z-index:40"><div id="pauseBox">
+<div class="overlay" id="tpOv"><div id="tp"></div></div>
+<div class="overlay" id="pauseOv"><div id="pauseBox">
   <h2>⏸ Pause · Settings</h2>
   <div class="row"><div class="n">🔊 Game volume (master)</div><input id="sMaster" type="range" min="0" max="100"></div>
   <div class="row"><div class="n">🎵 Music volume</div><input id="pVol2" type="range" min="0" max="100"></div>
   <div class="row"><div class="n">🔔 Effects volume</div><input id="pFxVol" type="range" min="0" max="100"></div>
   <div class="row"><div class="n">☀ Brightness</div><input id="sBright" type="range" min="60" max="160"></div>
   <div class="row"><div class="n">🌐 Valoda / Language</div><button id="lgLv" class="sec">🇱🇻 LV</button><button id="lgEn" class="sec">🇬🇧 EN</button></div>
-  <div class="row"><div class="n">Music</div><button id="pzPrev">⏮</button><button id="pzPlay">⏯</button><button id="pzNext">⏭</button><button id="pzMute" class="sec">🔇 Mute</button></div>
-  <div class="kbOnly" style="margin:12px 0;font-size:13px;color:#aab;line-height:1.7">A D – run · W – jump · E – paint / metro / shop · ↓ S – hide · Z X C V – items · M – music · F – fullscreen</div>
-  <button id="pzResume">▶ Resume<span class="kh"> (Esc)</span></button> <button class="sec" id="pzHelp">❓ How to play</button> <button class="sec" id="pzFs">⛶ Fullscreen</button> <a href="../index.html" class="sec" style="display:inline-block;background:#444;color:#eee;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14px;text-decoration:none">🏠 Tailers World</a>
+  <div class="row"><div class="n">Music</div><button id="pzPrev" class="sec" data-i="prev"></button><button id="pzPlay" class="sec" data-i="play"></button><button id="pzNext" class="sec" data-i="next"></button><button id="pzMute" class="sec">🔇 Mute</button></div>
+  <div class="kbOnly" style="margin:10px 4px;font-size:13px;color:#b4bedf;line-height:1.6">A D – run · W – jump · E – paint / metro / shop · ↓ S – hide · Z X C V – items · M – music · F – fullscreen</div>
+  <div class="btns"><button id="pzResume" class="big">▶ Resume<span class="kh"> (Esc)</span></button><button class="sec" id="pzHelp">❓ How to play</button><button class="sec" id="pzFs">⛶ Fullscreen</button><a href="../index.html" class="sec">🏠 Tailers World</a></div>
 </div></div>
-<div class="overlay" id="lootOv" style="display:flex;align-items:center;justify-content:center;background:#000d;z-index:36"><div id="loot"></div></div>
-<div class="overlay" id="rideOv" style="display:flex;align-items:center;justify-content:center;background:#000;z-index:38;font-size:28px;font-weight:800;text-align:center"><div id="rideText"></div></div>
+<div class="overlay" id="lootOv" style="display:flex;align-items:center;justify-content:center;background:#0a1024b8;z-index:36"><div id="loot"></div></div>
+<div class="overlay" id="rideOv" style="display:flex;align-items:center;justify-content:center;background:#161d35;z-index:38;font-size:28px;font-weight:900;text-align:center"><div id="rideText"></div></div>
 <div id="inv"></div>
 <canvas id="fx" class="full"></canvas>
 <div id="touch">
-  <div><button data-k="a">◀</button><button data-k="d">▶</button></div>
-  <div class="rgt"><button id="tS" class="tsmall">🙈<small>Hide</small></button><button data-k="w">⤒</button><button id="tAct" class="ctx"><span id="tActI">✋</span><small id="tActL"></small></button></div>
+  <div><button data-k="a" data-i="left"></button><button data-k="d" data-i="right"></button></div>
+  <div class="rgt"><button id="tS" class="tsmall">🙈<small>Hide</small></button><button data-k="w" data-i="up"></button><button id="tAct" class="ctx"><span id="tActI">✋</span><small id="tActL"></small></button></div>
 </div>
 
-<script src="game.js?v=23"></script>
+<script src="game.js?v=24"></script>
 </body>
 </html>

@@ -275,9 +275,14 @@ function updateAudio(){ if(!AC||!sirenG||!engG) return; const T=AC.currentTime, 
 // ---- mūzika: kopīgais radio (../tw-radio.js, TWRadio; iestatījumi localStorage twMusic) ----
 const R_=window.TWRadio;
 try{ const m=JSON.parse(localStorage.getItem('grafitiMusic')); if(m){ fxOn=m.fx??true; fxVol=m.fv??1; masterVol=m.mv??1; brightness=m.br??1; } }catch(e){}
+const svgI=d=>`<svg class="ic" viewBox="0 0 24 24">${d}</svg>`, ICO={ prev:svgI('<path d="M5 5h3v14H5zM20 5v14L9 12z"/>'), next:svgI('<path d="M16 5h3v14h-3zM4 5l11 7L4 19z"/>'), play:svgI('<path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.500z"/>'), pause:svgI('<rect x="6" y="4" width="4.500" height="16" rx="1.500"/><rect x="13.500" y="4" width="4.500" height="16" rx="1.500"/>'),
+  left:svgI('<path d="M15.500 4.500L8 12l7.500 7.500" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>'), right:svgI('<path d="M8.500 4.500L16 12l-7.500 7.500" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>'), up:svgI('<path d="M12 20V5M5.500 11L12 4.500 18.500 11" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>'),
+  note:svgI('<path d="M9 17.500a3 3 0 1 1-2-2.830V5.500L19 3v11.500a3 3 0 1 1-2-2.830V7.200L9 8.900z"/>'), full:svgI('<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'),
+  gear:svgI('<path fill-rule="evenodd" d="M10.200 2h3.600l.5 2.700 1.900.8 2.300-1.600 2.500 2.500-1.600 2.300.8 1.900 2.700.5v3.600l-2.700.5-.8 1.900 1.600 2.300-2.500 2.500-2.300-1.600-1.900.8-.5 2.700h-3.600l-.5-2.700-1.900-.8-2.300 1.600L3 19.400l1.600-2.300-.8-1.900L1.100 14.700v-3.600l2.700-.5.8-1.900L3 6.400l2.500-2.500 2.300 1.600 1.900-.8zM12 8.700a3.600 3.600 0 1 0 0 7.200 3.600 3.600 0 0 0 0-7.200z"/>') };
+document.querySelectorAll('[data-i]').forEach(e=>{ e.innerHTML=ICO[e.dataset.i]; });
 const pTitle=document.getElementById('pTitle'), pPlay=document.getElementById('pPlay'), pVol=document.getElementById('pVol'), pFx=document.getElementById('pFx');
 const saveAudioPrefs=()=>{ try{ localStorage.setItem('grafitiMusic',JSON.stringify({fx:fxOn,fv:fxVol,mv:masterVol,br:brightness})); }catch(e){} };
-function syncPlayer(){ pTitle.textContent=R_.title(); pPlay.textContent=R_.playing()?'⏸':'▶'; pFx.textContent=fxOn?'🔊':'🔇'; }
+function syncPlayer(){ pTitle.textContent=R_.title(); pPlay.innerHTML=R_.playing()?ICO.pause:ICO.play; pFx.textContent=fxOn?'🔊':'🔇'; }
 function audioInit(){ if(!AC){ audioInit0(); buildContinuous(); } if(AC&&AC.state==='suspended') AC.resume(); R_.start(); }
 const pVol2=document.getElementById('pVol2'), pFxVol=document.getElementById('pFxVol'), sMaster=document.getElementById('sMaster'), sBright=document.getElementById('sBright'), pVolTxt=document.getElementById('pVolTxt'), pauseOv=document.getElementById('pauseOv');
 function applyBrightness(){ const f=`brightness(${brightness})`; cv.style.filter=f; fx.style.filter=f; const d_=document.getElementById('draw'); if(d_) d_.style.filter=f; }
@@ -407,7 +412,7 @@ function kkFacade(g,w,seed,y0,y1,towers){ const R=mulberry(seed+5), set='BCDEFGH
 function kkGround(g,segs,w,y0,y1){ segs.forEach(sg=>{ const r=KK.R[sg.n]; g.drawImage(KK.img,r[0],r[1]+40,r[2],35,sg.x,y0,sg.w,y1-y0); });
   const sh=g.createLinearGradient(0,y0,0,y1); sh.addColorStop(0,'rgba(0,0,0,.12)'); sh.addColorStop(.12,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(10,10,40,.18)'); g.fillStyle=sh; g.fillRect(0,y0,w,y1-y0);
   const pl=g.createLinearGradient(0,y1-16,0,y1); pl.addColorStop(0,'#b9bdc6'); pl.addColorStop(1,'#8e939e'); g.fillStyle=pl; g.fillRect(0,y1-16,w,16); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(0,y1-16,w,2);
-  g.save(); g.globalCompositeOperation='saturation'; g.fillStyle='rgba(128,128,128,.62)'; g.fillRect(0,0,w,y1); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(22,18,48,.36)'; g.fillRect(0,0,w,y1); g.restore(); } // tumšāka tēma (fasāde + pirmais stāvs)
+  g.save(); g.globalCompositeOperation='saturation'; g.fillStyle='rgba(128,128,128,.16)'; g.fillRect(0,0,w,y1); g.globalCompositeOperation='source-atop'; g.fillStyle='rgba(30,34,80,.1)'; g.fillRect(0,0,w,y1); g.restore(); } // mazliet mierīgākas krāsas, lai tēls izceļas
 // 9 daļu mērogošana (rāmis paliek tikpat biezs): KayKit skatloga rāmis jebkurā izmērā
 function kk9(g,n,x,y,w,h,L,T,Rb,Bb){ const r=KK.R[n], sx=[0,L,r[2]-Rb,r[2]], sy=[0,T,r[3]-Bb,r[3]], dx=[x,x+L/2,x+w-Rb/2,x+w], dy=[y,y+T/2,y+h-Bb/2,y+h];
   for(let i=0;i<3;i++) for(let j=0;j<3;j++){ if(i===1&&j===1) continue; g.drawImage(KK.img,r[0]+sx[i],r[1]+sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],dx[i],dy[j],dx[i+1]-dx[i],dy[j+1]-dy[j]); } }
@@ -478,17 +483,11 @@ function kkSkyline(seed,minH,maxH,fill,neon){ const {c,g}=mkCanvas(SKY_W,BASE), 
   while(x<SKY_W){ const n='bld_'+set[(R()*set.length)|0], r=KK.R[n], h=minH+110+R()*(maxH-minH)*1.25, w=r[2]*h/r[3]; /* augstākas – redzamas virs ielas jumtiem */ kkDraw(g,n,x,BASE-h,w,h); x+=w+(R()<.25?10+R()*20:-4); }
   g.globalCompositeOperation='saturation'; g.fillStyle='rgba(128,128,128,.7)'; g.fillRect(0,0,SKY_W,BASE);
   g.globalCompositeOperation='source-atop'; g.fillStyle=fill; g.globalAlpha=neon?.62:.74; g.fillRect(0,0,SKY_W,BASE); g.globalAlpha=1; g.globalCompositeOperation='source-over';
-  if(neon){ for(let i=0;i<18;i++){ const col=['#ff4fd8','#4dd0e1','#ffb347','#b2ff59'][(R()*4)|0]; g.save(); g.shadowColor=col; g.shadowBlur=14; g.fillStyle=col; g.globalAlpha=.8; g.fillRect(R()*SKY_W,BASE-80-R()*200,4,40+R()*60); g.restore(); } }
   return c; }
-let FAR=null, MID=null, STARS=[], FGimg=null, camRoll=0;
-function makeForeground(){ const {c,g}=mkCanvas(SKY_W,720), R=mulberry(77); g.filter='blur(3px)'; g.fillStyle='rgba(6,8,18,.9)';
-  for(let x=0;x<SKY_W;x+=140+R()*170){ const h=36+R()*70; g.beginPath(); g.ellipse(x,730,50+R()*50,h,0,Math.PI,0); g.fill(); }
-  g.strokeStyle='rgba(6,8,18,.8)'; g.lineWidth=4; for(let i=0;i<4;i++){ const y0=8+R()*30; g.beginPath(); g.moveTo(0,y0); for(let x=0;x<=SKY_W;x+=60) g.lineTo(x,y0+16*Math.sin(x*.02+i)+i*11); g.stroke(); }
-  return c; }
+let FAR=null, MID=null, STARS=[], camRoll=0;
 function buildBackdrops(){
-  FGimg=makeForeground();
-  FAR=makeSkyline(11,120,330,'#3a2a5e',['#ffd98a','#ff9fb2','#a6e3ff'],false);
-  MID=makeSkyline(29,170,430,'#1d1535',['#ffd98a','#ffb347','#ff7ab8','#8ee3ff'],true);
+  FAR=makeSkyline(11,120,330,'#7f9ad6',['#ffd98a','#ff9fb2','#a6e3ff'],false);
+  MID=makeSkyline(29,170,430,'#5b74b8',['#ffd98a','#ffb347','#ff7ab8','#8ee3ff'],true);
   const R=mulberry(5); STARS=Array.from({length:110},()=>({x:R(),y:R()*.6,s:R()*1.6+.4,p:R()*6}));
   CLOUD_IMG=[0,1,2,3].map(i=>[makeCloud(40+i,['#ffffff','#dfe5ef']),makeCloud(40+i,['#4a4470','#26223f'])]);
   const Q=mulberry(17); CLOUDS=Array.from({length:7},(_,i)=>{ const far=i<4; return {img:i%4,x:Q(),y:far?.08+Q()*.3:.25+Q()*.35,k:far?.45+Q()*.25:.8+Q()*.4,sp:far?4+Q()*4:9+Q()*6,f:far?.02:.06,a:far?.7:.95}; });
@@ -529,7 +528,7 @@ function renderWallLotKK(l){ const w=l.w, {c,g}=mkCanvas(w,LH), B=LH-10, T=62;
   g.drawImage(bgBrick,0,0,720,440,px,py,PANEL.w,PANEL.h);
   g.strokeStyle='#f4f4f6'; g.lineWidth=9; g.strokeRect(px-4.5,py-4.5,PANEL.w+9,PANEL.h+9); g.strokeStyle='rgba(0,0,30,.25)'; g.lineWidth=2; g.strokeRect(px-9.5,py-9.5,PANEL.w+19,PANEL.h+19);
   [px+60,px+PANEL.w-60].forEach(x=>{ g.fillStyle='#3a3f4a'; g.fillRect(x-2,py-30,4,18); rr(g,x-10,py-38,20,10,3,'#4a505c'); g.fillStyle='#fff7d6'; g.fillRect(x-8,py-30,16,3); });
-  rr(g,w/2-52,py-64,104,22,6,'#2a2f3a'); g.fillStyle=l.free?'#ff4fd8':l.rep?'#5ad1ff':TIER_COL[l.tier]; g.font='bold 13px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(l.free?'FREESTYLE':l.rep?'REPEAT ME':'LEVEL '+(l.tier+1),w/2,py-53);
+  rr(g,w/2-58,py-69,116,28,14,l.free?'#ff7ddf':l.rep?'#7fdcff':TIER_COL[l.tier]); g.fillStyle='#1b2140'; g.font='900 14px ui-rounded, system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(l.free?'FREESTYLE':l.rep?'REPEAT ME':'LEVEL '+(l.tier+1),w/2,py-54.5);
   if(l.hide) kkDraw(g,'dumpster',12,B-58,104,58);
   l.img=c; }
 function renderShopLotKK(l){ const w=l.w, {c,g}=mkCanvas(w,LH), R=mulberry(l.seed), info=l.info, B=LH-10, T=62;
@@ -537,7 +536,7 @@ function renderShopLotKK(l){ const w=l.w, {c,g}=mkCanvas(w,LH), R=mulberry(l.see
   // izkārtne: gaišs KayKit dēlis ar veikala krāsas malu
   const sx=40, sy=212, sw_=w-240; g.save(); g.shadowColor='rgba(0,0,0,.35)'; g.shadowBlur=6; g.shadowOffsetY=3; rr(g,sx,sy,sw_,52,12,'#fbf7ee'); g.restore();
   g.strokeStyle=info.neon; g.lineWidth=5; g.beginPath(); g.roundRect(sx+3,sy+3,sw_-6,46,10); g.stroke();
-  g.font='900 32px system-ui, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#2b2836'; g.fillText(info.name,sx+sw_/2,sy+27);
+  g.font='900 32px ui-rounded, system-ui, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#2b2836'; g.fillText(info.name,sx+sw_/2,sy+27);
   l.sign={x:sx,y:sy+LY0,w:sw_,h:52};
   const ax=30, aw=w-200, ay=276, ah=36; kkAwning(g,l.kind,ax-4,ay,aw+8,ah+10);
   const wx=ax+14, wy=326, ww=aw-28, wh=108;
@@ -572,7 +571,7 @@ function renderShopLot(l){
   if(KK.ok){ g.clearRect(0,0,w,210); kkFacade(g,w,l.seed,T-14,210); } // KayKit augšējie stāvi
   // izkārtne
   rr(g,40,212,w-240,52,8,'#0d0c14'); g.strokeStyle=info.neon; g.lineWidth=2; g.shadowColor=info.neon; g.shadowBlur=5; g.beginPath(); g.roundRect(44,216,w-248,44,6); g.stroke();
-  g.font='900 34px system-ui, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#f4f1ea'; g.shadowBlur=7; g.fillText(info.name,40+(w-240)/2,240); g.shadowBlur=0; g.fillStyle=info.neon; g.globalAlpha=.4; g.fillText(info.name,40+(w-240)/2,240); g.globalAlpha=1;
+  g.font='900 34px ui-rounded, system-ui, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#f4f1ea'; g.shadowBlur=7; g.fillText(info.name,40+(w-240)/2,240); g.shadowBlur=0; g.fillStyle=info.neon; g.globalAlpha=.4; g.fillText(info.name,40+(w-240)/2,240); g.globalAlpha=1;
   l.sign={x:40,y:212+LY0,w:w-240,h:52};
   // markīze
   const ax=30, aw=w-200, ay=276, ah=36, stripes=10;
@@ -588,7 +587,7 @@ function renderShopLot(l){
   // durvis
   const dx=w-160, dy=326; if(KK.ok) kkDraw(g,'door',dx-6,dy-6,80,B-dy+6); else { rr(g,dx-6,dy-6,80,B-dy+6,4,'#15131c'); const dg=g.createLinearGradient(0,dy,0,B); dg.addColorStop(0,'#ffd9a0'); dg.addColorStop(1,'#ff9a52'); g.fillStyle=dg; g.fillRect(dx,dy,68,B-dy);
   g.fillStyle='#15131c'; g.fillRect(dx+32,dy,4,B-dy); g.fillStyle='#d8d8d8'; g.fillRect(dx+26,dy+60,3,26); g.fillRect(dx+39,dy+60,3,26);
-  rr(g,dx+10,dy+16,48,16,3,'#0d0c14'); g.fillStyle='#7cff8a'; g.font='bold 11px system-ui'; g.fillText('OPEN',dx+34,dy+25); }
+  rr(g,dx+10,dy+16,48,16,3,'#0d0c14'); g.fillStyle='#7cff8a'; g.font='bold 11px ui-rounded, system-ui'; g.fillText('OPEN',dx+34,dy+25); }
   // cokols
   rr(g,0,B-8,w,8,0,'#1b1a22');
   // rekvizīti
@@ -622,7 +621,7 @@ function renderWallLot(l){
   // prožektori
   [px+60,px+PANEL.w-60].forEach(x=>{ g.fillStyle='#222'; g.fillRect(x-2,py-30,4,18); rr(g,x-10,py-38,20,10,3,'#2e2e36'); g.fillStyle='#fff7d6'; g.fillRect(x-8,py-30,16,3); });
   // līmeņa plāksnīte
-  rr(g,w/2-52,py-64,104,22,6,'#0d0c14'); g.fillStyle=l.free?'#ff4fd8':l.rep?'#5ad1ff':TIER_COL[l.tier]; g.font='bold 13px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(l.free?'FREESTYLE':l.rep?'REPEAT ME':'LEVEL '+(l.tier+1),w/2,py-53);
+  rr(g,w/2-52,py-64,104,22,6,'#0d0c14'); g.fillStyle=l.free?'#ff4fd8':l.rep?'#5ad1ff':TIER_COL[l.tier]; g.font='bold 13px ui-rounded, system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(l.free?'FREESTYLE':l.rep?'REPEAT ME':'LEVEL '+(l.tier+1),w/2,py-53);
   // notekcaurule, mēsli
   g.fillStyle='#6a7078'; g.fillRect(w-30,T,8,B-T); g.fillStyle='#0003'; g.fillRect(w-24,T,2,B-T);
   if(l.hide){ if(KK.ok) kkDraw(g,'dumpster',12,B-58,104,58); else { rr(g,16,B-52,96,52,4,'#2f5a3f'); rr(g,12,B-58,104,10,3,'#3b6e4d'); g.fillStyle='#0003'; g.fillRect(16,B-26,96,2); } }
@@ -694,7 +693,7 @@ const snackIds=kind=>kind==='pizza'?['croissant','pizza']:['croissant','hotdog',
 function openFoodShop(kind){ mode='shop'; promptEl.style.display='none'; renderFoodShop(kind); shopOv.classList.add('on'); }
 function renderFoodShop(kind){ save.snacks=save.snacks||{};
   const rows=snackIds(kind).map(id=>{ const x=SNACKS[id], pr=snackPrice(id); return `<div class="row bagRow"><div class="bi">${x.i}</div><div class="n"><b>${x.n}</b> <small>+${x.f}% food</small><br><small>In bag: ${save.snacks[id]||0}</small></div><button data-buy="${id}" ${save.money<pr?'disabled':''}>€ ${pr}</button></div>`; }).join('');
-  shopEl.innerHTML=`<h2>${kind==='pizza'?'🍕 Pizzeria':'🍔 Café'} <span style="float:right;color:#ffd34d">€ ${save.money}</span></h2><p style="color:#aab;margin:0 0 8px">Takeaway – the food goes into your backpack 🎒. Eat it whenever you are hungry!</p>${rows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
+  shopEl.innerHTML=`<h2 class="hd">${kind==='pizza'?'🍕 Pizzeria':'🍔 Café'} <span class="mon">€ ${save.money}</span></h2><p class="sub">Takeaway – the food goes into your backpack 🎒. Eat it whenever you are hungry!</p>${rows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
   shopEl.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{ const id=b.dataset.buy, pr=snackPrice(id); if(save.money<pr) return; save.money-=pr; save.snacks[id]=(save.snacks[id]||0)+1; stat('eat'); sfx('buy'); persist(); dispMoney=save.money; shownMoney=-1; renderFoodShop(kind); renderInv(); });
   document.getElementById('shopClose').onclick=closeShop; }
 function eatSnack(id){ save.snacks=save.snacks||{}; if(!(save.snacks[id]>0)) return; if(save.food>=100){ toast('🍔 You are full!'); return; }
@@ -800,7 +799,7 @@ function drawOfficer(o){ if(!o) return;
   drawPerson(ctx,o.x,o.y,PS,{face:o.face,flip:o.flip,step:o.step,hood:o.hood,skin:o.skin,cap:o.cap,pants:o.pants,mask:o.mask,still:o.state==='search'||o.face==='down',bg:SPR_COP});
   if(o.state==='search'||o.state==='goHide'){ ctx.save(); ctx.globalCompositeOperation='lighter'; const dir=o.flip||1, g=ctx.createLinearGradient(o.x,0,o.x+dir*170,0); g.addColorStop(0,'rgba(255,255,200,.35)'); g.addColorStop(1,'rgba(255,255,200,0)'); ctx.fillStyle=g;
     ctx.beginPath(); ctx.moveTo(o.x+dir*14,o.y-60); ctx.lineTo(o.x+dir*190,o.y-20); ctx.lineTo(o.x+dir*190,o.y+10); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  if(o.bt>0){ ctx.save(); ctx.font='30px system-ui'; ctx.textAlign='center'; ctx.globalAlpha=Math.min(1,o.bt); ctx.fillText(o.bubble,o.x,o.y-104); ctx.restore(); } }
+  if(o.bt>0){ ctx.save(); ctx.font='30px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.globalAlpha=Math.min(1,o.bt); ctx.fillText(o.bubble,o.x,o.y-104); ctx.restore(); } }
 function drawHeli(){ const h=police.heli; if(!h) return; const x=h.x, y=h.y+Math.sin(time*3)*4;
   ctx.save(); ctx.globalCompositeOperation='lighter'; const g=ctx.createLinearGradient(0,y,0,GROUND+14); g.addColorStop(0,'rgba(220,235,255,.38)'); g.addColorStop(1,'rgba(220,235,255,.1)'); ctx.fillStyle=g;
   ctx.beginPath(); ctx.moveTo(x-10,y+14); ctx.lineTo(x+10,y+14); ctx.lineTo(x+h.spot,GROUND+16); ctx.lineTo(x-h.spot,GROUND+16); ctx.closePath(); ctx.fill();
@@ -818,7 +817,7 @@ const hud=document.getElementById('hudMain'), promptEl=document.getElementById('
 let toastT=0, shownMoney=-1, dispMoney=save.money;
 function toast(msg){ toastEl.innerHTML=msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('on'),3800); }
 function updateHud(){ const c=colorById(save.color), car=carById(save.car);
-  hud.innerHTML=`<b>€ ${Math.round(dispMoney)}</b><span class="more">▾</span><span class="hx"><br>Color: <span style="color:${c.hex==='#111111'?'#999':c.hex}">●</span> ${c.name} (x${c.mult})<br>Vehicle: ${car.name}<br>Walls painted: ${save.painted}</span><span class="hcity"><br>📍 City ${curCity+1} · ${CITY_NAMES[curCity]}</span><br>Level <b style="font-size:15px;color:#7cff8a;text-shadow:none">${level()}</b> · XP ${xpTxt()}<div class="xpbar"><div style="width:${xpPct()}%"></div></div>`; }
+  hud.innerHTML=`<b>€ ${Math.round(dispMoney)}</b><span class="lv">Level ${level()}</span><br><span class="xp">${xpTxt()} XP</span><span class="more">▾</span><div class="xpbar"><div style="width:${xpPct()}%"></div></div><span class="hx">Color: <span style="color:${c.hex==='#111111'?'#999':c.hex}">●</span> ${c.name} (x${c.mult})<br>Vehicle: ${car.name}<br>Walls painted: ${save.painted}<br></span><span class="hcity">📍 City ${curCity+1} · ${CITY_NAMES[curCity]}</span>`; }
 
 let last=performance.now(), nearLot=null, tr=null;
 function frame(t){ const dt=Math.min(.05,(t-last)/1000); last=t; if(mode!=='pause'){ time+=dt; update(dt); } render(); requestAnimationFrame(frame); }
@@ -913,7 +912,7 @@ function render(){
   const Zs=cam.zoom, sh=cam.shake, cx=cam.x+rnd(-1,1)*sh/Zs, cy=cam.y+rnd(-1,1)*sh/Zs;
   const SX=x=>(x-cx)*Zs+W/2, SY=y=>(y-cy)*Zs+H/2;
   // ---- debesis (ekrāna telpā) ----
-  const dk=inMetro?0:dayK(), nt=1-dk, warm=clamp(1-Math.abs(dk-.4)/.4,0,1);
+  const dk=inMetro?.72:dayK(), nt=1-dk, warm=clamp(1-Math.abs(dk-.4)/.4,0,1);
   const hy=Math.max(40,SY(BASE));
   const mixc=(p,q,t)=>p.map((v,i)=>Math.round(v+(q[i]-v)*t));
   const NIGHT=[[7,6,32],[37,26,74],[110,52,98],[190,105,88]], DAYC=[[66,142,215],[118,186,236],[180,216,243],[250,230,200]];
@@ -940,7 +939,7 @@ function render(){
   const layer=(img,f)=>{ const off=cx*(1-f); const k0=Math.floor((vx0-off)/SKY_W)-0, k1=Math.ceil((vx1-off)/SKY_W); for(let k=k0;k<=k1;k++) ctx.drawImage(img,off+k*SKY_W,0,SKY_W,BASE); };
   layer(FAR,.25);
   ctx.fillStyle=`rgba(170,205,235,${dk*.5})`; ctx.fillRect(vx0-10,0,vx1-vx0+20,BASE);
-  const haze=ctx.createLinearGradient(0,BASE-180,0,BASE); haze.addColorStop(0,'rgba(240,138,93,0)'); haze.addColorStop(1,'rgba(240,138,93,.35)'); ctx.fillStyle=haze; ctx.fillRect(vx0-10,BASE-180,vx1-vx0+20,180);
+  const haze=ctx.createLinearGradient(0,BASE-180,0,BASE); haze.addColorStop(0,'rgba(240,138,93,0)'); haze.addColorStop(1,`rgba(240,138,93,${.4*warm})`); ctx.fillStyle=haze; ctx.fillRect(vx0-10,BASE-180,vx1-vx0+20,180);
   layer(MID,.55);
   ctx.fillStyle=`rgba(150,185,215,${dk*.3})`; ctx.fillRect(vx0-10,0,vx1-vx0+20,BASE);
   if(!inMetro){ ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -953,23 +952,23 @@ function render(){
     T(); }
   // ēkas
   lots.forEach(l=>{ if(l.x>vx1+50||l.x+l.w<vx0-50) return; if(!l.img) (l.kind==='wall'?renderWallLot:l.kind==='metro'?renderMetroLot:renderShopLot)(l); ctx.drawImage(l.img,l.x,LY0,l.w,LH);
-    const sgL=ctx.createLinearGradient(l.x,0,l.x+40,0); sgL.addColorStop(0,'rgba(0,0,0,.3)'); sgL.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=sgL; ctx.fillRect(l.x,LY0+50,40,LH-60);
-    const sgR=ctx.createLinearGradient(l.x+l.w,0,l.x+l.w-40,0); sgR.addColorStop(0,'rgba(0,0,0,.3)'); sgR.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=sgR; ctx.fillRect(l.x+l.w-40,LY0+50,40,LH-60);
-    if(l.kind==='metro'){ const x=l.cx; rr(ctx,x-100,LY0+266,200,28,6,'#05080f'); ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold 14px system-ui'; ctx.fillStyle='#7ec8ff'; ctx.fillText('▼ METRO ENTRANCE ▼',x,LY0+280); ctx.restore(); } });
+    const sgL=ctx.createLinearGradient(l.x,0,l.x+40,0); sgL.addColorStop(0,'rgba(20,20,60,.14)'); sgL.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=sgL; ctx.fillRect(l.x,LY0+50,40,LH-60);
+    const sgR=ctx.createLinearGradient(l.x+l.w,0,l.x+l.w-40,0); sgR.addColorStop(0,'rgba(20,20,60,.14)'); sgR.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=sgR; ctx.fillRect(l.x+l.w-40,LY0+50,40,LH-60);
+    if(l.kind==='metro'){ const x=l.cx; rr(ctx,x-100,LY0+264,200,30,15,'#2f7fe0'); ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='800 14px ui-rounded, system-ui'; ctx.fillStyle='#fff'; ctx.fillText('▼ METRO ENTRANCE ▼',x,LY0+280); ctx.restore(); } });
   // sienu saturs
   walls.forEach(w=>{ if(w.x>vx1||w.x+w.w<vx0) return;
     if(w.art) ctx.drawImage(w.art,w.px,w.py,PANEL.w,PANEL.h);
-    else if((w.free||w.rep)&&mode!=='draw'){ ctx.save(); ctx.globalAlpha=.75; ctx.font='bold 22px system-ui'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(w.rep?'🔁 Repeat a drawing!':'🎨 Draw anything!',w.px+PANEL.w/2,w.py+PANEL.h/2+8); ctx.restore(); }
+    else if((w.free||w.rep)&&mode!=='draw'){ ctx.save(); ctx.globalAlpha=.75; ctx.font='bold 22px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(w.rep?'🔁 Repeat a drawing!':'🎨 Draw anything!',w.px+PANEL.w/2,w.py+PANEL.h/2+8); ctx.restore(); }
     else if(mode!=='draw'){ ctx.save(); ctx.strokeStyle='#fff'; ctx.globalAlpha=.3; ctx.lineWidth=2; ctx.setLineDash([6,5]); const R=70, sx=w.px+PANEL.w/2, sy=w.py+PANEL.h/2; SHAPES[w.shape]().forEach(p=>{ ctx.beginPath(); p.forEach(([x,y],i)=>i?ctx.lineTo(sx+x*R,sy+y*R):ctx.moveTo(sx+x*R,sy+y*R)); ctx.stroke(); }); ctx.restore(); }
-    if(locked(w)&&mode!=='draw'){ ctx.save(); ctx.fillStyle='rgba(8,8,24,.62)'; ctx.fillRect(w.px,w.py,PANEL.w,PANEL.h); ctx.textAlign='center'; ctx.font='64px system-ui'; ctx.fillText('🔒',w.px+PANEL.w/2,w.py+PANEL.h/2+10);
-      ctx.font='bold 20px system-ui'; ctx.fillStyle='#fff'; ctx.fillText(`Needs level ${w.tier+1}`,w.px+PANEL.w/2,w.py+PANEL.h/2+50); ctx.restore(); }
-    if(w.need&&!locked(w)&&mode!=='draw'){ const c=colorById(w.need), own=save.colors.includes(w.need), x=w.px+PANEL.w/2, y=w.py+PANEL.h+16; ctx.save(); rr(ctx,x-96,y-14,192,28,14,own?'#0d0c14e0':'#5a1010e8');
+    if(locked(w)&&mode!=='draw'){ ctx.save(); ctx.fillStyle='rgba(8,8,24,.62)'; ctx.fillRect(w.px,w.py,PANEL.w,PANEL.h); ctx.textAlign='center'; ctx.font='64px ui-rounded, system-ui'; ctx.fillText('🔒',w.px+PANEL.w/2,w.py+PANEL.h/2+10);
+      ctx.font='bold 20px ui-rounded, system-ui'; ctx.fillStyle='#fff'; ctx.fillText(`Needs level ${w.tier+1}`,w.px+PANEL.w/2,w.py+PANEL.h/2+50); ctx.restore(); }
+    if(w.need&&!locked(w)&&mode!=='draw'){ const c=colorById(w.need), own=save.colors.includes(w.need), x=w.px+PANEL.w/2, y=w.py+PANEL.h+16; ctx.save(); rr(ctx,x-96,y-14,192,28,14,own?'#161d35e6':'#c23246f0');
       ctx.fillStyle=c.hex; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x-74,y,8,0,7); ctx.fill(); ctx.stroke();
-      ctx.font='bold 14px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(own?`Paint: ${c.name}`:`🛒 Buy: ${c.name}`,x+10,y+1); ctx.restore(); } });
+      ctx.font='bold 14px ui-rounded, system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(own?`Paint: ${c.name}`:`🛒 Buy: ${c.name}`,x+10,y+1); ctx.restore(); } });
   // ietve
-  const KP=KK.ok?{s0:'#6c707d',s1:'#5a5e6b',seam:'rgba(20,20,40,.25)',c0:'#9095a2',c1:'#4f5360',r0:'#33363f',r1:'#24262e',f0:'#5d616e',f1:'#4b4f5b',f2:'#16171e'}:{s0:'#3d3f4c',s1:'#2b2d38',seam:'rgba(255,255,255,.07)',c0:'#7b7e8d',c1:'#4a4c58',r0:'#24252e',r1:'#12131a',f0:'#33353f',f1:'#2a2c35',f2:'#0b0c12'}; // KayKit ietve/ceļš
+  const KP=KK.ok?{s0:'#c3c9d8',s1:'#aeb5c8',seam:'rgba(40,46,90,.16)',c0:'#dde2ee',c1:'#8d94aa',r0:'#5a607a',r1:'#4b5069',f0:'#b7bdce',f1:'#a3aac0',f2:'#7d85a0'}:{s0:'#3d3f4c',s1:'#2b2d38',seam:'rgba(255,255,255,.07)',c0:'#7b7e8d',c1:'#4a4c58',r0:'#24252e',r1:'#12131a',f0:'#33353f',f1:'#2a2c35',f2:'#0b0c12'}; // KayKit ietve/ceļš
   const sw=ctx.createLinearGradient(0,BASE,0,612); sw.addColorStop(0,KP.s0); sw.addColorStop(1,KP.s1); ctx.fillStyle=sw; ctx.fillRect(vx0-60,BASE,vx1-vx0+120,52);
-  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(vx0-60,BASE,vx1-vx0+120,6);
+  ctx.fillStyle='rgba(30,34,80,.18)'; ctx.fillRect(vx0-60,BASE,vx1-vx0+120,6);
   ctx.strokeStyle=KP.seam; ctx.lineWidth=2; for(let x=Math.floor(vx0/110)*110;x<vx1+110;x+=110){ ctx.beginPath(); ctx.moveTo(x,BASE+6); ctx.lineTo(x-8,612); ctx.stroke(); }
   ctx.beginPath(); ctx.moveTo(vx0-60,586); ctx.lineTo(vx1+60,586); ctx.stroke();
   ctx.fillStyle=KP.c0; ctx.fillRect(vx0-60,612,vx1-vx0+120,5); ctx.fillStyle=KP.c1; ctx.fillRect(vx0-60,617,vx1-vx0+120,8);
@@ -977,13 +976,13 @@ function render(){
   if(KK.ok){ ctx.fillStyle='#f2b134'; ctx.fillRect(vx0-60,632,vx1-vx0+120,3); ctx.fillRect(vx0-60,756,vx1-vx0+120,3); } // KayKit dzeltenās malu līnijas
   { ctx.fillStyle=KP.c1; ctx.fillRect(vx0-60,765,vx1-vx0+120,7); ctx.fillStyle=KP.c0; ctx.fillRect(vx0-60,772,vx1-vx0+120,4); const fs=ctx.createLinearGradient(0,776,0,1400); fs.addColorStop(0,KP.f0); fs.addColorStop(.12,KP.f1); fs.addColorStop(1,KP.f2); ctx.fillStyle=fs; ctx.fillRect(vx0-60,776,vx1-vx0+120,700);
     ctx.strokeStyle='rgba(255,255,255,.06)'; ctx.lineWidth=2; for(let x=Math.floor(vx0/110)*110;x<vx1+110;x+=110){ ctx.beginPath(); ctx.moveTo(x,776); ctx.lineTo(x+10,840); ctx.stroke(); } }
-  ctx.strokeStyle='rgba(255,255,255,.3)'; ctx.lineWidth=4; ctx.setLineDash([70,56]); ctx.beginPath(); ctx.moveTo(Math.floor((vx0-60)/126)*126,681); // svītras piesaistītas pasaulei, nevis kamerai
+  ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=5; ctx.setLineDash([70,56]); ctx.beginPath(); ctx.moveTo(Math.floor((vx0-60)/126)*126,681); // svītras piesaistītas pasaulei, nevis kamerai
   ctx.lineTo(vx1+60,681); ctx.stroke(); ctx.setLineDash([]);
   // slapjā ceļa atspīdumi
   ctx.save(); ctx.globalCompositeOperation='lighter';
   const streak=(x,col,a,w)=>{ const g=ctx.createLinearGradient(0,626,0,730); g.addColorStop(0,col.replace('A',a)); g.addColorStop(1,col.replace('A',0)); ctx.fillStyle=g; ctx.fillRect(x-w/2,626,w,104); };
-  lampXs.forEach(x=>{ if(x>vx0-80&&x<vx1+80) streak(x+28+LAMPO(),'rgba(255,210,140,A)',.28,34); });
-  lots.forEach(l=>{ if(l.kind!=='wall'&&l.x<vx1&&l.x+l.w>vx0){ const col=l.info.neon, n=parseInt(col.slice(1),16); streak(l.x+40+(l.w-240)/2,`rgba(${n>>16},${(n>>8)&255},${n&255},A)`,.2,150); } });
+  lampXs.forEach(x=>{ if(x>vx0-80&&x<vx1+80) streak(x+28+LAMPO(),'rgba(255,210,140,A)',(.28*nt).toFixed(3),34); });
+  lots.forEach(l=>{ if(l.kind!=='wall'&&l.x<vx1&&l.x+l.w>vx0){ const col=l.info.neon, n=parseInt(col.slice(1),16); streak(l.x+40+(l.w-240)/2,`rgba(${n>>16},${(n>>8)&255},${n&255},A)`,(.2*nt).toFixed(3),150); } });
   ctx.restore();
   if(inMetro) drawMetroInterior(vx0,vx1);
   // KayKit koki uz ietves starp divām sienām (ne pie miskastes slēptuves)
@@ -998,20 +997,19 @@ function render(){
     ctx.fillStyle=cg; ctx.beginPath(); ctx.moveTo(x+27+LAMPO(),BASE-164); ctx.lineTo(x+40+LAMPO(),BASE-164); ctx.lineTo(x+130+LAMPO(),BASE+44); ctx.lineTo(x-60+LAMPO(),BASE+44); ctx.closePath(); ctx.fill(); ctx.restore(); });
   // rajonu izkārtnes
   signLots.forEach(l=>{ const d=l.dist, x=l.x-34; if(x<vx0-130||x>vx1+130) return; const lk=level()<d+1; ctx.save();
-    ctx.fillStyle='#14131a'; ctx.fillRect(x-3,BASE-150,6,170); rr(ctx,x-110,BASE-190,220,52,8,'#0d0c14');
-    ctx.strokeStyle=TIER_COL[d]; ctx.lineWidth=3; ctx.shadowColor=DCOL[d]; ctx.shadowBlur=14; ctx.beginPath(); ctx.roundRect(x-107,BASE-187,214,46,6); ctx.stroke(); ctx.shadowBlur=0;
-    ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.font='bold 13px system-ui'; ctx.fillText(`DISTRICT ${d+1}${lk?' 🔒 needs level '+(d+1):''}`,x,BASE-168); ctx.font='bold 15px system-ui'; ctx.fillStyle=DCOL[d]; ctx.fillText(DIST_NAMES[d].toUpperCase(),x,BASE-148); ctx.restore(); });
+    ctx.fillStyle='#7b84a0'; ctx.fillRect(x-3,BASE-150,6,170); rr(ctx,x-112,BASE-194,224,56,14,'#fff'); rr(ctx,x-108,BASE-190,216,48,11,'#2459c4'); // ielas zīme: zila ar baltu malu
+    ctx.textAlign='center'; ctx.fillStyle='#cfe0ff'; ctx.font='800 12px ui-rounded, system-ui'; ctx.fillText(`DISTRICT ${d+1}${lk?' 🔒 needs level '+(d+1):''}`,x,BASE-173); ctx.font='900 17px ui-rounded, system-ui'; ctx.fillStyle='#fff'; ctx.fillText(DIST_NAMES[d].toUpperCase(),x,BASE-153); ctx.restore(); });
   // ikonas virs objektiem, ar ko var darboties
-  { const badge=(x,y,ic,near)=>{ const pulse=near?1+.12*Math.sin(time*6):1, r=17*pulse; ctx.save(); ctx.globalAlpha=near?1:.8;
-      ctx.fillStyle='#0d0c14dd'; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.lineWidth=near?3:2; ctx.strokeStyle=near?'#ffd34d':'#ffffff88'; ctx.stroke();
-      ctx.font=`${Math.round(18*pulse)}px system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ic,x,y+1); ctx.restore(); };
+  { const badge=(x,y,ic,near)=>{ const pulse=near?1+.12*Math.sin(time*6):1, r=17*pulse; ctx.save(); ctx.globalAlpha=near?1:.94;
+      ctx.fillStyle='#161d3540'; ctx.beginPath(); ctx.arc(x,y+3,r+1,0,7); ctx.fill(); ctx.fillStyle=near?'#ffc933':'#fff'; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+      ctx.font=`${Math.round(18*pulse)}px ui-rounded, system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ic,x,y+1); ctx.restore(); };
     const objs=inMetro?metroObjs:lots.filter(l=>l.city===curCity);
     objs.forEach(l=>{ const x=lotX(l); if(x<vx0-80||x>vx1+80) return; const near=nearLot===l&&mode==='world'&&!hidden;
       if(l.kind==='wall') badge(l.px+PANEL.w-6,l.py+6,locked(l)?'🔒':l.cool>0?'⏳':'🎨',near);
       else if(l.kind==='mwall') badge(l.px+PANEL.w-6,l.py+6,l.cool>0?'⏳':'🎁',near);
-      else if(l.kind==='mtrain') badge(l.cx,372,'🚆',near);
+      else if(l.kind==='mtrain') badge(l.cx,330,'🚆',near);
       else if(l.kind==='mexit') badge(l.cx,310,'⬆️',near);
-      else if(l.kind==='metro') badge(l.cx,LY0+246,'🚇',near);
+      else if(l.kind==='metro') badge(l.cx+118,LY0+279,'🚇',near);
       else if(l.kind==='paint') badge(x,LY0+300,'🛒',near);
       else if(l.kind==='cafe'||l.kind==='pizza') badge(x,LY0+300,l.kind==='cafe'?'🍔':'🍕',near);
       else if(l.kind==='shoes') badge(x,LY0+300,'👟',near);
@@ -1021,21 +1019,21 @@ function render(){
   // pilsētas robežas
   if(!inMetro){ const cr=cityRange[curCity]; [[cr[0]+40,curCity>0],[cr[1]-40,curCity<9]].forEach(([x,show])=>{ if(!show||x<vx0-120||x>vx1+120) return; ctx.save();
     for(let i=0;i<5;i++){ ctx.fillStyle=i%2?'#f4f1ea':'#e53935'; ctx.fillRect(x-60+i*24,BASE+2,24,14); } ctx.fillStyle='#333'; ctx.fillRect(x-56,BASE+16,6,30); ctx.fillRect(x+50,BASE+16,6,30);
-    rr(ctx,x-90,BASE-46,180,40,8,'#0d0c14'); ctx.fillStyle='#ffd34d'; ctx.font='bold 13px system-ui'; ctx.textAlign='center'; ctx.fillText('CITY LIMIT',x,BASE-30); ctx.fillStyle='#7ec8ff'; ctx.fillText('🚇 take the metro',x,BASE-13); ctx.restore(); }); }
+    rr(ctx,x-94,BASE-50,188,46,14,'#161d35'); ctx.fillStyle='#ffd34d'; ctx.font='bold 13px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.fillText('CITY LIMIT',x,BASE-30); ctx.fillStyle='#7ec8ff'; ctx.fillText('🚇 take the metro',x,BASE-13); ctx.restore(); }); }
   // slēpņi
   hideSpots.forEach(s=>{ if(s.x<vx0-90||s.x>vx1+90) return;
     if(s.kind==='crates'){ ctx.save(); const bx=s.x, by=BASE+12; const crate=(x,y,w,h)=>{ ctx.fillStyle='#8a6a3b'; ctx.fillRect(x,y,w,h); ctx.strokeStyle='#5e4526'; ctx.lineWidth=3; ctx.strokeRect(x+1.5,y+1.5,w-3,h-3); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w,y+h); ctx.moveTo(x+w,y); ctx.lineTo(x,y+h); ctx.stroke(); };
       if(KK.ok){ kkDraw(ctx,'crate',bx-56,by-43,108,43); kkDraw(ctx,'crate_buns',bx-44,by-79,90,36); } else { crate(bx-52,by-44,56,44); crate(bx+4,by-38,52,38); crate(bx-44,by-80,44,36); } ctx.restore(); }
     const wantHide=heat>=30||police.active;
-    if(hidden&&hideAt===s){ ctx.save(); ctx.font='24px system-ui'; ctx.textAlign='center'; ctx.fillText('👀',s.x,BASE-(s.kind==='dumpster'?56:70)); ctx.restore(); }
+    if(hidden&&hideAt===s){ ctx.save(); ctx.font='24px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.fillText('👀',s.x,BASE-(s.kind==='dumpster'?56:70)); ctx.restore(); }
     else if(!hidden&&(wantHide||Math.abs(s.x-player.x)<420)){ const bob=Math.sin(time*5)*5, ay=BASE-(s.kind==='dumpster'?96:112)+bob; ctx.save(); ctx.fillStyle='#69f0ae'; ctx.shadowColor='#69f0ae'; ctx.shadowBlur=12;
       ctx.beginPath(); ctx.moveTo(s.x-12,ay-16); ctx.lineTo(s.x+12,ay-16); ctx.lineTo(s.x,ay); ctx.closePath(); ctx.fill();
-      if(wantHide){ ctx.font='bold 16px system-ui'; ctx.textAlign='center'; ctx.shadowBlur=6; ctx.fillText('hiding spot',s.x,ay-24); } ctx.restore(); } });
+      if(wantHide){ ctx.font='bold 16px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.shadowBlur=6; ctx.fillText('hiding spot',s.x,ay-24); } ctx.restore(); } });
   drawParts(ctx,parts.filter(p=>p.type==='dust'||p.type==='smoke'));
   // cilvēki, spēlētājs
   const list=npcs.filter(n=>n.x>vx0-60&&n.x<vx1+60).map(n=>({y:n.y,fn:()=>{ const s=PS*(.92+.16*(n.y-574)/30); drawPerson(ctx,n.x,n.y,s,n);
-    if(n.bt>0){ ctx.save(); ctx.font='28px system-ui'; ctx.textAlign='center'; ctx.globalAlpha=Math.min(1,n.bt); ctx.fillText(n.bubble,n.x,n.y-100-(2.5-n.bt)*5); ctx.restore(); }
-    else if(n.snitch&&!n.called){ ctx.save(); ctx.font='18px system-ui'; ctx.textAlign='center'; ctx.globalAlpha=.9; ctx.fillText('📱',n.x+(n.flip>0?16:-16),n.y-(SPR.ok?50:76)); ctx.restore(); } }}));
+    if(n.bt>0){ ctx.save(); ctx.font='28px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.globalAlpha=Math.min(1,n.bt); ctx.fillText(n.bubble,n.x,n.y-100-(2.5-n.bt)*5); ctx.restore(); }
+    else if(n.snitch&&!n.called){ ctx.save(); ctx.font='18px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.globalAlpha=.9; ctx.fillText('📱',n.x+(n.flip>0?16:-16),n.y-(SPR.ok?50:76)); ctx.restore(); } }}));
   if(mode!=='draw'&&!hidden) list.push({y:GROUND,fn:drawPlayer});
   police.offs.forEach(o=>list.push({y:o.y,fn:()=>drawOfficer(o)}));
   if(NET.on&&!inMetro) Object.values(NET.others).forEach(o=>{ if(o.hid) return; o.dx+=(o.x-o.dx)*.08; const mv=Math.abs(o.x-o.dx)>3; if(mv) o.step+=.25; if(o.dx<vx0-80||o.dx>vx1+80) return; list.push({y:GROUND-2,fn:()=>drawOther(o,mv)}); });
@@ -1053,10 +1051,8 @@ function render(){
   [police.car,...police.extra].forEach(c=>{ if(!c) return; const L=175; carSide(ctx,c.x,c.y,c.dir,L,'#f4f6fa',{spin:c.state==='parked'?0:time*14*c.dir,model:'kk:car_police',siren:c.siren}); if(!SPR.ok) copLivery(c,L,c.siren); });
   drawHeli();
   drawParts(ctx,parts.filter(p=>p.type!=='dust'&&p.type!=='smoke'));
-  floats.forEach(f=>{ ctx.save(); const a=1-f.t/1.8; ctx.globalAlpha=Math.min(1,a*2); ctx.font='bold 38px system-ui'; ctx.textAlign='center'; ctx.lineWidth=5; ctx.strokeStyle='#000'; ctx.strokeText(f.txt,f.x,f.y-f.t*70); ctx.fillStyle=f.col; ctx.shadowColor=f.col; ctx.shadowBlur=14; ctx.fillText(f.txt,f.x,f.y-f.t*70); ctx.restore(); });
+  floats.forEach(f=>{ ctx.save(); const a=1-f.t/1.8; ctx.globalAlpha=Math.min(1,a*2); ctx.font='bold 38px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.lineWidth=5; ctx.strokeStyle='#000'; ctx.strokeText(f.txt,f.x,f.y-f.t*70); ctx.fillStyle=f.col; ctx.shadowColor=f.col; ctx.shadowBlur=14; ctx.fillText(f.txt,f.x,f.y-f.t*70); ctx.restore(); });
 
-  // priekšplāna slānis (3D dziļums)
-  if(FGimg&&!inMetro&&Zs<baseZoom()*1.3){ ctx.save(); ctx.globalAlpha=.6; const off=cx*(1-1.5), k0=Math.floor((vx0-off)/SKY_W), k1=Math.ceil((vx1-off)/SKY_W); for(let k=k0;k<=k1;k++) ctx.drawImage(FGimg,off+k*SKY_W,0,SKY_W,720); ctx.restore(); }
   // ---- apgaismojums ----
   ctx.setTransform(dpr,0,0,dpr,0,0);
   lg.setTransform(dpr,0,0,dpr,0,0); lg.globalCompositeOperation='source-over'; lg.clearRect(0,0,W,H);
@@ -1088,9 +1084,9 @@ function render(){
   // ātruma līnijas
   const car=carById(save.car);
   if(mode==='world'&&player.moving&&car.speed>=560){ ctx.save(); ctx.strokeStyle='rgba(255,255,255,.16)'; ctx.lineWidth=2; for(let i=0;i<12;i++){ const x=rnd(0,W),y=rnd(0,H),l=rnd(60,200); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-Math.sign(player.vx)*l,y); ctx.stroke(); } ctx.restore(); }
-  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.8); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.55)'); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.8); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,`rgba(10,12,40,${.12+.3*nt})`); ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
   if(cam.flash>0){ ctx.fillStyle=`rgba(255,255,255,${cam.flash*.55})`; ctx.fillRect(0,0,W,H); }
-  if(mode==='entering'||mode==='exiting'||mode==='draw'){ const k=mode==='entering'?easeIO(tr.t):mode==='exiting'?1-easeIO(tr.t):1; ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H*.08*k); ctx.fillRect(0,H-H*.08*k,W,H*.08*k); }
+  if(mode==='entering'||mode==='exiting'||mode==='draw'){ const k=mode==='entering'?easeIO(tr.t):mode==='exiting'?1-easeIO(tr.t):1; ctx.fillStyle='#161d35'; ctx.fillRect(0,0,W,H*.08*k); ctx.fillRect(0,H-H*.08*k,W,H*.08*k); }
   // sirēnas zibsnis
   if(police.car){ const on=Math.sin(police.car.siren)>0, g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,on?'rgba(255,23,68,.33)':'rgba(41,121,255,.33)'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
   // norādes uz veikaliem, slēpņiem un policiju
@@ -1105,57 +1101,48 @@ function render(){
     if(!wanted){ let b=null,bd=1e9; stations.filter(st=>st.city===curCity).forEach(st=>{ const d=Math.abs(st.cx-player.x); if(d>350&&d<bd){ bd=d; b=st; } }); if(b) tg.push({x:b.cx,t:'Metro',c:'#5aa8e8'}); }
     if(!wanted){ let b=null,bd=1e9; walls.forEach(w=>{ if(w.city===curCity&&w.cool<=0&&!locked(w)){ const d=Math.abs(w.cx-player.x); if(d>350&&d<bd){bd=d;b=w;} } }); if(b) tg.push({x:b.cx,t:'Wall (lvl '+(b.tier+1)+')',c:TIER_COL[b.tier]}); }
     if(inMetro){ tg.length=0; const tr_=metroObjs.find(o=>o.kind==='mtrain'); tg.push({x:tr_.cx,t:'Train',c:'#5aa8e8'}); tg.push({x:metroObjs[0].cx,t:'Exit',c:'#7cff8a'}); tg.push({x:metroObjs[6].cx,t:'Exit',c:'#7cff8a'}); }
-    tg.forEach((t,i)=>{ const sx=SX(t.x); if(sx>70&&sx<W-70) return; const left=sx<=70, ey=H*.3+i*44, m=Math.round(Math.abs(t.x-player.x)/10);
-      ctx.save(); ctx.font='bold 14px system-ui'; const pw=Math.min(196,ctx.measureText(window.tr(`${t.t} · ${m} m`)).width+54); 
-      ctx.fillStyle=t.c; ctx.beginPath(); if(left){ ctx.moveTo(18,ey); ctx.lineTo(32,ey-9); ctx.lineTo(32,ey+9); } else { ctx.moveTo(W-18,ey); ctx.lineTo(W-32,ey-9); ctx.lineTo(W-32,ey+9); } ctx.closePath(); ctx.fill();
-      ctx.font='bold 14px system-ui'; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle='#000c'; ctx.strokeText(window.tr(`${t.t} · ${m} m`),left?42:W-pw+4,ey); ctx.fillStyle='#fff'; ctx.fillText(`${t.t} · ${m} m`,left?42:W-pw+4,ey); ctx.restore(); }); }
+    const nv=[Math.max(H*.3,(NAVT[0]||0)+22),Math.max(H*.3,(NAVT[1]||0)+22)]; // zem naudas kartītes un somas / zem mūzikas joslas
+    if(W<=760&&nearLot&&!wanted&&!inMetro) tg.length=0; // telefonā pie sienas vai veikala norādes neaizsedz skatu
+    tg.forEach(t=>{ const sx=SX(t.x); if(sx>70&&sx<W-70) return; const left=sx<=70, sd=left?0:1, ey=nv[sd]; nv[sd]+=38; const m=Math.round(Math.abs(t.x-player.x)/10);
+      const tx=`${t.t} · ${m} m`; ctx.save(); ctx.font='800 13px ui-rounded, system-ui'; ctx.textBaseline='middle'; ctx.textAlign='left'; const pw=ctx.measureText(window.tr(tx)).width+42, x0=left?8:W-8-pw, bx=left?x0+15:x0+pw-15;
+      rr(ctx,x0,ey-15,pw,30,15,'rgba(17,24,46,.74)'); ctx.fillStyle=t.c; ctx.beginPath(); ctx.arc(bx,ey,10,0,7); ctx.fill();
+      ctx.strokeStyle='#161d35'; ctx.lineWidth=2.6; ctx.lineCap=ctx.lineJoin='round'; ctx.beginPath(); const q=left?-1:1; ctx.moveTo(bx-2*q,ey-4.5); ctx.lineTo(bx+2.5*q,ey); ctx.lineTo(bx-2*q,ey+4.5); ctx.stroke();
+      ctx.fillStyle='#fff'; ctx.fillText(tx,left?x0+30:x0+12,ey+.5); ctx.restore(); }); }
   // ielas josla
-  if((mode==='world'||mode==='shop')&&!inMetro&&MM.ok) drawMinimap();
-  else if((mode==='world'||mode==='shop')&&!inMetro){ const bw=Math.min(520,W*.55,W-40), bx=(W-bw)/2, by=H-(H>W&&isTouch?96:26);
-    ctx.fillStyle='#000a'; ctx.beginPath(); ctx.roundRect(bx-8,by-9,bw+16,18,9); ctx.fill();
-    const cr=cityRange[curCity], mx_=x=>bx+clamp((x-cr[0])/(cr[1]-cr[0]),0,1)*bw;
-    lots.forEach(l=>{ if(l.city!==curCity) return; const x=mx_(l.x+l.w/2); ctx.fillStyle=l.kind==='wall'?(locked(l)?'#555':l.art&&l.cool>0?'#66bb6a':TIER_COL[l.tier]):(l.kind==='paint'?'#ff4fd8':l.kind==='metro'?'#5aa8e8':l.kind==='cafe'||l.kind==='pizza'?'#ffb347':'#8892a6'); ctx.beginPath(); ctx.arc(x,by,l.kind==='wall'?4:3,0,7); ctx.fill(); });
-    ctx.fillStyle='#69f0ae'; hideSpots.forEach(s=>{ if(s.lot.city===curCity) ctx.fillRect(mx_(s.x)-1.5,by-10,3,3); });
-    if(police.car){ ctx.fillStyle=Math.sin(police.car.siren)>0?'#ff1744':'#2979ff'; ctx.beginPath(); ctx.arc(mx_(police.off?police.off.x:police.car.x),by,4.5,0,7); ctx.fill(); }
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(mx_(player.x),by,5,0,7); ctx.fill();
-    ctx.fillStyle='#ccd'; ctx.font='bold 11px system-ui'; ctx.textAlign='center'; ctx.fillText(`City ${curCity+1} · ${CITY_NAMES[curCity]}`,bx+bw/2,by-14); }
+  if((mode==='world'||mode==='shop')&&!inMetro) drawMinimap(); else MM.box=null;
   for(let i=ripples.length-1;i>=0;i--){ const r=ripples[i]; r.t+=1/60; if(r.t>.5){ ripples.splice(i,1); continue; } ctx.save(); ctx.globalAlpha=1-r.t/.5; ctx.strokeStyle=r.c; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(r.x,r.y,10+r.t*70,0,7); ctx.stroke(); ctx.restore(); }
   renderFx();
 }
-// ---- minikarte no Kenney Minimap Pack (CC0) flīzēm: viena kolonna = viens ielas gabals ----
-const MM={ok:false,tint:{}};
-{ const im=new Image(); im.onload=()=>{ MM.img=im; MM.ok=true; }; im.src='minimap/tiles.png'; } // Style E (silts)
-// flīzes gaišos pikseļus pārkrāso vajadzīgajā krāsā (fons paliek)
-function mmTile(i,col){ const k=i+col; if(!col) return null; if(MM.tint[k]) return MM.tint[k];
-  const c=document.createElement('canvas'); c.width=c.height=8; const g=c.getContext('2d'); g.drawImage(MM.img,(i%5)*8,(i/5|0)*8,8,8,0,0,8,8);
-  const d=g.getImageData(0,0,8,8), p=d.data, [r,gr,b]=hexN(col); for(let j=0;j<p.length;j+=4){ if(p[j]+p[j+1]+p[j+2]>420){ p[j]=r; p[j+1]=gr; p[j+2]=b; } }
-  g.putImageData(d,0,0); return MM.tint[k]=c; }
-// visa pilsēta tiek uzzīmēta 8px flīzēs atsevišķā audeklā (pārzīmē 4× sekundē), uz ekrāna redzams logs ap spēlētāju
-function mmStrip(cl){ const n=cl.length+2, c=MM.cv||(MM.cv=document.createElement('canvas')); if(c.width!==n*8){ c.width=n*8; c.height=24; } const g=c.getContext('2d');
-  const t=(i,cx,cy,col)=>{ const tc=mmTile(i,col); if(tc) g.drawImage(tc,cx*8,cy*8); else g.drawImage(MM.img,(i%5)*8,(i/5|0)*8,8,8,cx*8,cy*8,8,8); };
-  for(let x=0;x<n;x++){ const e=x===0?0:x===n-1?2:1; t(e,x,0); t(x===0?5:x===n-1?7:14,x,1); t(e+10,x,2); }
-  cl.forEach((l,i)=>{ const x=i+1; if(l.kind==='wall'){ if(locked(l)) t(13,x,1,'#5c6178'); else if(l.cool>0) t(13,x,1,'#66bb6a'); else t(24,x,1); }
-    else if(l.kind==='metro') t(19,x,1,'#5aa8e8'); else if(l.kind==='paint') t(23,x,1,'#ff4fd8'); else if(l.kind==='cafe'||l.kind==='pizza') t(23,x,1,'#ffb347'); else t(23,x,1); });
-  hideSpots.forEach(s=>{ const i=cl.indexOf(s.lot); if(i>=0) t(13,i+1,2,'#69f0ae'); }); }
+// ---- ielas karte: katra māja = viens lauciņš; veikali ar ikonām. Pieskaries vietai – tēls aiziet turp ----
+const MM={};
+const MM_IC={paint:'🎨',cafe:'🍔',pizza:'🍕',shoes:'👟',barber:'💈',metro:'🚇'};
 // apakšējās pogas (skārienpogas, ⚙, pilnekrāns), kas ir zem kartes – karte paliek virs tām
 // horizontāli: brīvā vieta starp kreisajām un labajām pogām (🙈 poga vieta rezervēta, lai karte nelēkā)
 const mmGap=()=>{ if(time>(MM.gk||0)){ MM.gk=time+1; const rs=[...document.querySelectorAll('#touch button')].map(b=>b.getBoundingClientRect()).filter(r=>r.width>0&&r.top>H*.6); const L=rs.filter(r=>r.right<W/2).map(r=>r.right), Rr=rs.filter(r=>r.left>W/2).map(r=>r.left), tS=document.getElementById('tS');
     let rx=Rr.length?Math.min(...Rr):W, lx=L.length?Math.max(...L):0; if(tS&&!tS.getBoundingClientRect().width&&Rr.length) rx-=62; MM.gap=Math.min(W/2-lx,rx-W/2); } return MM.gap; };
 const mmBottom=(half)=>{ if(time>(MM.tk||0)||MM.half!==half){ MM.tk=time+1; MM.half=half; const r=[...document.querySelectorAll('#touch button,#setBtn,#fsBtn')].map(b=>b.getBoundingClientRect()).filter(r=>r.width>0&&r.top>H*.6&&r.right>W/2-half&&r.left<W/2+half).map(r=>r.top); MM.tt=r.length?Math.min(...r):H; } return MM.tt; };
-function drawMinimap(){ const cl=lots.filter(l=>l.city===curCity), n=cl.length+2, port=H>W;
-  if(time>(MM.at||0)||MM.city!==curCity){ MM.at=time+.25; MM.city=curCity; mmStrip(cl); }
-  const ts=Math.max(8,Math.round((W>=900&&H>=700?15:11)*dpr/8)*8/dpr), avail=port?Math.min(W*.8,W-24):isTouch?Math.min(W*.5,2*mmGap()-16):Math.min(W*.5,W-320), vis=Math.min(n,Math.floor(avail/ts)), mw=vis*ts, x0=Math.round((W-mw)/2), y0=Math.round(mmBottom(mw/2+4)-8-ts*3);
-  const colOf=x=>{ for(let i=0;i<cl.length;i++){ const l=cl[i]; if(x<l.x+l.w) return i+1+clamp((x-l.x)/l.w,0,1); } return n-1; };
-  const pc=colOf(player.x); MM.v=MM.v==null||MM.city2!==curCity?pc:MM.v+(pc-MM.v)*.15; MM.city2=curCity; const v0=clamp(MM.v-vis/2,0,n-vis), sx=c=>x0+(c-v0)*ts;
-  ctx.save(); ctx.imageSmoothingEnabled=false; ctx.shadowColor='#0009'; ctx.shadowBlur=10; ctx.fillStyle='#0007'; ctx.fillRect(x0,y0+3,mw,ts*3-6); ctx.shadowBlur=0;
-  ctx.beginPath(); ctx.rect(x0,y0,mw,ts*3); ctx.clip(); ctx.drawImage(MM.cv,v0*8,0,vis*8,24,x0,y0,mw,ts*3);
-  const ic=(i,c,col,s)=>{ const sz=ts*s; ctx.drawImage(mmTile(i,col)||MM.img,...(mmTile(i,col)?[0,0,8,8]:[(i%5)*8,(i/5|0)*8,8,8]),sx(c)-sz/2,y0+ts*1.5-sz/2,sz,sz); };
-  if(police.car) ic(18,colOf(police.off?police.off.x:police.car.x),Math.sin(police.car.siren)>0?'#ff1744':'#2979ff',1.1);
-  ctx.fillStyle='#000'; ctx.fillRect(sx(pc)-ts*.36,y0+ts*1.14,ts*.72,ts*.72); ic(15,pc,null,.56);
-  ctx.restore(); ctx.save(); // malās tumšāka pāreja, ja pilsēta turpinās
-  [[v0>0,x0,1],[v0<n-vis,x0+mw,-1]].forEach(([on,x,d])=>{ if(!on) return; const g=ctx.createLinearGradient(x,0,x+d*ts*1.5,0); g.addColorStop(0,'#000c'); g.addColorStop(1,'#0000'); ctx.fillStyle=g; ctx.fillRect(d>0?x:x-ts*1.5,y0,ts*1.5,ts*3);
-    ctx.fillStyle='#fff'; ctx.font=`bold ${ts*.7}px system-ui`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(d>0?'‹':'›',x+d*ts*.35,y0+ts*1.5); });
-  ctx.fillStyle='#ccd'; ctx.font='bold 11px system-ui'; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.shadowColor='#000'; ctx.shadowBlur=4; ctx.fillText(`City ${curCity+1} · ${CITY_NAMES[curCity]}`,W/2,y0-3); ctx.restore(); }
+function drawMinimap(){ const cl=lots.filter(l=>l.city===curCity), n=cl.length, big=W>=900&&H>=700, cw=big?30:25, hh=big?58:52;
+  const avail=H>W?Math.min(W-24,520):isTouch?Math.min(W*.5,2*mmGap()-16):Math.min(W*.5,640), vis=Math.min(n,Math.max(5,Math.floor((avail-20)/cw))), mw=vis*cw, x0=Math.round((W-mw)/2), y0=Math.round(mmBottom(mw/2+14)-10-hh), cy=y0+hh-19;
+  const colOf=x=>{ for(let i=0;i<n;i++){ const l=cl[i]; if(x<l.x+l.w) return i+clamp((x-l.x)/l.w,0,1); } return n; };
+  const pc=colOf(player.x); MM.v=MM.v==null||MM.city!==curCity?pc:MM.v+(pc-MM.v)*.15; MM.city=curCity; const v0=clamp(MM.v-vis/2,0,n-vis), sx=c=>x0+(c-v0)*cw;
+  MM.box={x:x0-10,y:y0,w:mw+20,h:hh,at:x=>cl[Math.floor(v0+(x-x0)/cw)]};
+  ctx.save(); ctx.shadowColor='rgba(11,21,48,.3)'; ctx.shadowBlur=14; ctx.shadowOffsetY=4; rr(ctx,x0-10,y0,mw+20,hh,20,'rgba(17,24,46,.78)'); ctx.shadowColor='transparent';
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#b4bedf'; ctx.font='800 11px ui-rounded, system-ui'; ctx.fillText(`City ${curCity+1} · ${CITY_NAMES[curCity]}`,W/2,y0+10);
+  ctx.beginPath(); ctx.roundRect(x0-6,y0+17,mw+12,hh-17,[4,4,18,18]); ctx.clip();
+  rr(ctx,sx(0)+4,cy-2.5,n*cw-8,5,2.5,'rgba(255,255,255,.16)'); // iela
+  for(let i=Math.max(0,Math.floor(v0));i<Math.min(n,v0+vis+1);i++){ const l=cl[i], x=sx(i+.5), ic=MM_IC[l.kind];
+    if(ic){ ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x,cy,cw*.44,0,7); ctx.fill(); ctx.font=`${Math.round(cw*.52)}px ui-rounded, system-ui`; ctx.fillStyle='#000'; ctx.fillText(ic,x,cy+1); }
+    else if(l.kind==='wall'){ const lk=locked(l), done=!lk&&l.cool>0, z=lk?cw*.3:cw*.56; rr(ctx,x-z/2,cy-z/2,z,z,z*.3,lk?'#6d78a0':done?'#22b66c':l.free?'#ff7ddf':l.rep?'#7fdcff':'#ff8a5c');
+      if(done){ ctx.strokeStyle='#fff'; ctx.lineWidth=2.2; ctx.lineCap=ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(x-z*.22,cy); ctx.lineTo(x-z*.04,cy+z*.18); ctx.lineTo(x+z*.24,cy-z*.18); ctx.stroke(); } }
+    else rr(ctx,x-cw*.2,cy-cw*.2,cw*.4,cw*.4,4,'#8f9ac0'); }
+  hideSpots.forEach(s=>{ const i=cl.indexOf(s.lot); if(i<0) return; ctx.fillStyle='#5fe39c'; ctx.beginPath(); ctx.arc(sx(i+.5),y0+hh-5,2.4,0,7); ctx.fill(); });
+  if(NET.on) Object.values(NET.others).forEach(o=>{ if(o.hid) return; const x=sx(colOf(o.dx)); if(x<x0-6||x>x0+mw+6) return; ctx.fillStyle='#5ac8ff'; ctx.strokeStyle='#161d35'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x,cy,5,0,7); ctx.fill(); ctx.stroke(); });
+  if(police.car){ const x=clamp(sx(colOf(police.off?police.off.x:police.car.x)),x0+4,x0+mw-4); ctx.fillStyle=Math.sin(police.car.siren)>0?'#ff3350':'#2f7fff'; ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,cy,7,0,7); ctx.fill(); ctx.stroke(); }
+  { const x=sx(pc); ctx.fillStyle='#ffc933'; ctx.strokeStyle='#161d35'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,cy,cw*.3,0,7); ctx.stroke(); ctx.fill(); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x,cy,cw*.13,0,7); ctx.fill(); }
+  // malās pāreja, ja iela turpinās
+  [[v0>.02,x0-6,1],[v0<n-vis-.02,x0+mw+6,-1]].forEach(([on,x,d])=>{ if(!on) return; const g=ctx.createLinearGradient(x,0,x+d*cw,0); g.addColorStop(0,'rgba(17,24,46,.95)'); g.addColorStop(1,'rgba(17,24,46,0)'); ctx.fillStyle=g; ctx.fillRect(d>0?x:x-cw,y0+17,cw,hh-17);
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2.4; ctx.lineCap=ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(x+d*10,cy-5); ctx.lineTo(x+d*5,cy); ctx.lineTo(x+d*10,cy+5); ctx.stroke(); });
+  ctx.restore(); }
 const hexN=h=>{ if(h==='#111111') h='#8899aa'; const n=parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; };
 
 // izsalcis tēls: domu burbulis ar 🍔, kas pulsē (badā – sarkans un biežāk)
@@ -1163,8 +1150,8 @@ function drawHunger(x,y){ const starving=save.food<=0, ph=(time*(starving?2.2:1.
   ctx.save(); ctx.globalAlpha=a; const s=1+.08*Math.sin(time*(starving?9:5));
   ctx.fillStyle=starving?'#ff5252':'#fff'; ctx.beginPath(); ctx.arc(x+14,y+26,4,0,7); ctx.arc(x+20,y+16,6,0,7); ctx.fill();
   ctx.beginPath(); ctx.ellipse(x+30,y-6,26*s,21*s,0,0,7); ctx.fill();
-  ctx.font='26px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🍔',x+30,y-5);
-  if(starving){ ctx.font='900 14px system-ui'; ctx.fillStyle='#fff'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const t='grrr…'; ctx.strokeText(t,x-26,y-16+Math.sin(time*6)*2); ctx.fillText(t,x-26,y-16+Math.sin(time*6)*2); }
+  ctx.font='26px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🍔',x+30,y-5);
+  if(starving){ ctx.font='900 14px ui-rounded, system-ui'; ctx.fillStyle='#fff'; ctx.strokeStyle='#000'; ctx.lineWidth=3; const t='grrr…'; ctx.strokeText(t,x-26,y-16+Math.sin(time*6)*2); ctx.fillText(t,x-26,y-16+Math.sin(time*6)*2); }
   ctx.restore(); }
 function drawPlayer(){
   const car=carById(save.car), o=playerOutfit(), busy=mode==='entering'||mode==='exiting';
@@ -1234,7 +1221,7 @@ function showDraw(){
   if(document.getElementById('drawTitle').offsetHeight>26){ layoutDraw(); fitShape(); redraw(); } // virsraksts 2 rindās
 }
 // krāsas pogā redzams, cik krāsas palicis (kā bundžā)
-function swFill(d,id){ const c=colorById(id), p=Math.ceil(paintOf(id)); d.style.background=`linear-gradient(to top,${c.hex} ${p}%,#2a2a33 ${p}%)`; d._p=p; }
+function swFill(d,id){ const c=colorById(id), p=Math.ceil(paintOf(id)); d.style.background=`linear-gradient(to top,${c.hex} ${p}%,#39436e ${p}%)`; d._p=p; }
 function buildPalette(){
   const p=document.getElementById('palette'); p.innerHTML='';
   save.colors.forEach((id,i)=>{ const c=colorById(id), d=document.createElement('div');
@@ -1474,9 +1461,9 @@ function renderMetroLot(l){
   g.strokeStyle='rgba(255,255,255,.05)'; g.lineWidth=1; for(let x=0;x<w;x+=28){ g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke(); } for(let y=T;y<B;y+=28){ g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
   rr(g,-6,T-14,w+12,18,3,'#1a1f2b'); rr(g,-6,T-14,w+12,4,2,'rgba(255,255,255,.2)');
   if(KK.ok){ g.clearRect(0,0,w,B); const segs=kkFacade(g,w,l.seed,T-14,210,true); kkGround(g,segs,w,208,B); } // KayKit māja aiz metro zīmēm
-  g.save(); g.shadowColor='#5aa8e8'; g.shadowBlur=6; g.fillStyle='#0c1424'; g.beginPath(); g.arc(mx,150,52,0,7); g.fill(); g.strokeStyle='#5aa8e8'; g.lineWidth=7; g.beginPath(); g.arc(mx,150,46,0,7); g.stroke(); g.restore();
-  g.fillStyle='#f4f1ea'; g.font='900 64px system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('M',mx,153);
-  rr(g,mx-150,222,300,36,8,'#0c1424'); g.fillStyle='#cfe6ff'; g.font='bold 19px system-ui'; g.fillText(l.ds===0?'CENTRAL STATION':'STATION · '+DIST_NAMES[l.ds*10].toUpperCase(),mx,241);
+  g.save(); g.fillStyle='#2f7fe0'; g.beginPath(); g.arc(mx,150,52,0,7); g.fill(); g.strokeStyle='#fff'; g.lineWidth=6; g.beginPath(); g.arc(mx,150,46,0,7); g.stroke(); g.restore();
+  g.fillStyle='#f4f1ea'; g.font='900 64px ui-rounded, system-ui'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('M',mx,153);
+  rr(g,mx-150,220,300,38,19,'#fff'); g.fillStyle='#1b2140'; g.font='900 19px ui-rounded, system-ui'; g.fillText(l.ds===0?'CENTRAL STATION':'STATION · '+DIST_NAMES[l.ds*10].toUpperCase(),mx,241);
   l.sign={x:mx-150,y:222+LY0,w:300,h:36};
   const ex=mx-80, ey=300; rr(g,ex-8,ey-8,176,B-ey+8,6,'#0c1018'); const eg=g.createLinearGradient(0,ey,0,B); eg.addColorStop(0,'#1d2a40'); eg.addColorStop(1,'#08101c'); g.fillStyle=eg; g.fillRect(ex,ey,160,B-ey);
   g.strokeStyle='#ffd34d'; g.lineWidth=3; for(let i=0;i<7;i++){ const yy=ey+22+i*18; g.beginPath(); g.moveTo(ex+14,yy); g.lineTo(ex+80,yy+10); g.lineTo(ex+146,yy); g.stroke(); }
@@ -1502,18 +1489,19 @@ const ITEMS={ smoke:{n:'Smoke bomb',i:'💨',k:'Z',d:'police lose you, suspicion
   mask:{n:'Mask',i:'🎭',k:'V',d:'witnesses will not call for 3 min',L:'For 3 minutes people who see you will not call the police.'} };
 const BOXES=[{n:'Bronze box',c:'#cd7f32',i:'📦'},{n:'Silver box',c:'#c0c8d4',i:'🎁'},{n:'Gold box',c:'#ffd34d',i:'🎁'},{n:'Diamond box',c:'#7ee8ff',i:'💎'}];
 const buff={energy:0,xp2:0,mask:0};
-const invEl=document.getElementById('inv'); let invShown='';
+const invEl=document.getElementById('inv'); let invShown='', NAVT=[0,0];
 // Zem līmeņa lodziņa (ārpus tā): 🎒 soma un 🍔 ēdiens + aktīvie efekti. Spiežot – logs ar paskaidrojumu.
 function renderInv(){ const total=Object.keys(ITEMS).reduce((a,id)=>a+(save.items[id]||0),0)+Object.keys(SNACKS).reduce((a,id)=>a+((save.snacks||{})[id]||0),0), f=Math.round(save.food||0);
   const buffs=Object.keys(buff).filter(id=>buff[id]>0).map(id=>`<span class="buff">${ITEMS[id].i} ${Math.ceil(buff[id])}s</span>`).join('');
   const s_=`<button class="bag" data-bag="1">🎒 ${total}</button><button class="food${f<=0?' bad':f<25?' warn':''}" data-food="1">🍔 ${f}%</button>${buffs}`;
   const r=hudBox.getBoundingClientRect(); invEl.style.setProperty('--invTop',(r.bottom+6)+'px'); invEl.style.setProperty('--invLeft',r.left+'px');
+  NAVT=[invEl.getBoundingClientRect().bottom,Math.max(document.getElementById('player').getBoundingClientRect().bottom,H>W&&W<=760?clockEl.getBoundingClientRect().bottom:0)];
   if(s_!==invShown){ invShown=s_; invEl.innerHTML=s_; invEl.querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); if(b.dataset.bag) openBag(); else if(b.dataset.food) openFoodInfo(); }); } }
 function openBag(){ if(mode!=='world') return; mode='shop'; promptEl.style.display='none'; renderBag(); shopOv.classList.add('on'); }
 function renderBag(){ const rows=Object.keys(ITEMS).map(id=>{ const it=ITEMS[id], n=save.items[id]||0, b=buff[id]>0?` <span style="color:#7cff8a">(${Math.ceil(buff[id])} s)</span>`:'';
     return `<div class="row bagRow"><div class="bi">${it.i}</div><div class="n"><b>${it.n}</b> ×${n}${b}<br><small>${it.L}</small></div><button data-use="${id}" ${n?'':'disabled'}>Use</button></div>`; }).join('');
   const sn=save.snacks||{}, food=Object.keys(SNACKS).filter(id=>sn[id]>0).map(id=>{ const x=SNACKS[id]; return `<div class="row bagRow"><div class="bi">${x.i}</div><div class="n"><b>${x.n}</b> ×${sn[id]}<br><small>+${x.f}% food</small></div><button data-eat="${id}" ${save.food>=100?'disabled':''}>Eat</button></div>`; }).join('');
-  shopEl.innerHTML=`<h2>🎒 Backpack <small style="font-size:15px;color:#aab">🍔 ${Math.round(save.food)}%</small></h2>${food?`<b>Food</b>${food}<br><b>Items</b>`:''}${rows}<p style="color:#aab;font-size:14px">Food: buy takeaway at a café 🍔 or pizzeria 🍕. Items are found in loot boxes – in dumpsters 🗑️ and on bonus walls in the metro 🎁.</p><button id="shopClose">Close<span class="kh"> (Esc)</span></button>`;
+  shopEl.innerHTML=`<h2 class="hd">🎒 Backpack <span class="mon">🍔 ${Math.round(save.food)}%</span></h2>${food?`<b class="sec2">Food</b>${food}<b class="sec2">Items</b>`:''}${rows}<p class="sub">Food: buy takeaway at a café 🍔 or pizzeria 🍕. Items are found in loot boxes – in dumpsters 🗑️ and on bonus walls in the metro 🎁.</p><button id="shopClose">Close<span class="kh"> (Esc)</span></button>`;
   shopEl.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{ const id=b.dataset.use; closeShop(); useItem(id); renderInv(); });
   shopEl.querySelectorAll('[data-eat]').forEach(b=>b.onclick=()=>{ eatSnack(b.dataset.eat); renderBag(); });
   document.getElementById('shopClose').onclick=closeShop; }
@@ -1553,41 +1541,41 @@ function goCity(c){ travel(()=>{ inMetro=false; curCity=c; shownMoney=-1; player
 function openMetro(){ if(mode!=='world'||!inMetro) return; mode='shop'; promptEl.style.display='none'; tpOv.classList.add('on'); renderMetro(); }
 function renderMetro(){ if(!inMetro||!tpOv.classList.contains('on')) return; const lv=Math.min(NLEV,level()); let rows='';
   for(let c=Math.min(9,Math.floor((lv-1)/10));c>=0;c--) rows+=`<div class="row"><div class="dot" style="background:${TIER_COL[c*10]};color:${TIER_COL[c*10]}"></div><div class="n">City ${c+1}: ${CITY_NAMES[c]} <small>(levels ${c*10+1}–${Math.min(NLEV,c*10+10)})</small></div><button data-c="${c}">Go</button></div>`;
-  tpEl.innerHTML=`<h2>🚇 Train – choose a city</h2><div style="margin-bottom:8px;color:#aab;font-size:13px">Each city has 10 levels. New cities open as you level up. Travel instantly, no waiting.</div>${rows}
-    <div class="row"><div class="n">Go straight to level (1–${lv})</div><input id="tpNum" type="number" min="1" max="${lv}" value="${lv}" style="width:70px;padding:6px;border-radius:6px;border:0"><button id="tpGo">Go</button></div><br><button class="sec" id="tpClose">Close (E / Esc)</button>`;
+  tpEl.innerHTML=`<h2>🚇 Train – choose a city</h2><p class="sub">Each city has 10 levels. New cities open as you level up. Travel instantly, no waiting.</p>${rows}
+    <div class="row"><div class="n">Go straight to level (1–${lv})</div><input id="tpNum" type="number" min="1" max="${lv}" value="${lv}" style="width:64px;padding:10px 6px;border-radius:14px;border:0;font:800 16px ui-rounded,system-ui;text-align:center"><button id="tpGo">Go</button></div><button class="sec" id="tpClose" style="width:100%;min-height:50px;margin-top:8px">Close<span class="kh"> (E / Esc)</span></button>`;
   tpEl.querySelectorAll('button[data-c]').forEach(b=>b.onclick=()=>goCity(+b.dataset.c));
   document.getElementById('tpGo').onclick=()=>goDistrict(clamp((parseInt(document.getElementById('tpNum').value)||1)-1,0,lv-1));
   document.getElementById('tpClose').onclick=closeShop; }
 function drawMetroInterior(vx0,vx1){
   const x0=vx0-100, w_=vx1-vx0+200;
-  const bg=ctx.createLinearGradient(0,0,0,BASE); bg.addColorStop(0,'#131a27'); bg.addColorStop(1,'#27313f'); ctx.fillStyle=bg; ctx.fillRect(x0,-60,w_,BASE+60);
-  ctx.strokeStyle='rgba(255,255,255,.045)'; ctx.lineWidth=2; for(let x=Math.floor(x0/60)*60;x<x0+w_;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,BASE); ctx.stroke(); } for(let y=0;y<BASE;y+=60){ ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x0+w_,y); ctx.stroke(); }
-  ctx.fillStyle='#1b2433'; ctx.fillRect(x0,BASE-60,w_,60);
-  ctx.fillStyle='#0a0e17'; ctx.fillRect(x0,-60,w_,130);
+  const bg=ctx.createLinearGradient(0,0,0,BASE); bg.addColorStop(0,'#4a5c94'); bg.addColorStop(1,'#8496c9'); ctx.fillStyle=bg; ctx.fillRect(x0,-60,w_,BASE+60);
+  ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=2; for(let x=Math.floor(x0/60)*60;x<x0+w_;x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,BASE); ctx.stroke(); } for(let y=0;y<BASE;y+=60){ ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x0+w_,y); ctx.stroke(); }
+  ctx.fillStyle='#56679f'; ctx.fillRect(x0,BASE-60,w_,60);
+  ctx.fillStyle='#2c3866'; ctx.fillRect(x0,-1400,w_,1470);
   for(let x=M0;x<=M1;x+=300){ if(x<x0-80||x>x0+w_+80) continue; rr(ctx,x-50,62,100,9,4,'#eaf4ff'); ctx.save(); ctx.globalCompositeOperation='lighter'; const g=ctx.createLinearGradient(0,70,0,BASE); g.addColorStop(0,'rgba(210,235,255,.13)'); g.addColorStop(1,'rgba(210,235,255,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x-45,70); ctx.lineTo(x+45,70); ctx.lineTo(x+170,BASE); ctx.lineTo(x-170,BASE); ctx.closePath(); ctx.fill(); ctx.restore(); }
   // vilciens (3 vagoni)
   const tx=MC-440, tw=880, ty=388, th=172, g2=ctx.createLinearGradient(0,ty,0,ty+th); g2.addColorStop(0,'#d3dbe8'); g2.addColorStop(1,'#8a95a8'); ctx.fillStyle=g2; ctx.beginPath(); ctx.roundRect(tx,ty,tw,th,26); ctx.fill();
   ctx.fillStyle='#2f6fb8'; ctx.fillRect(tx,ty+116,tw,14);
   for(let i=0;i<3;i++){ const cx0=tx+i*(tw/3); if(cx0<x0-300||cx0>x0+w_+300) continue; ctx.fillStyle='rgba(0,0,0,.25)'; ctx.fillRect(cx0,ty+8,3,th-14);
     [14,62,190,238].forEach(o=>{ rr(ctx,cx0+o,ty+28,40,52,6,'#243a52'); }); const dg=ctx.createLinearGradient(0,ty+34,0,ty+150); dg.addColorStop(0,'#ffe9a8'); dg.addColorStop(1,'#f0c878'); ctx.fillStyle=dg; ctx.fillRect(cx0+120,ty+34,56,116); ctx.fillStyle='#8a6a3a'; ctx.fillRect(cx0+147,ty+34,3,116); }
-  ctx.fillStyle='#10202f'; ctx.font='bold 18px system-ui'; ctx.textAlign='center'; ctx.fillText('METRO',MC,ty+104);
+  ctx.fillStyle='#10202f'; ctx.font='bold 18px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.fillText('METRO',MC,ty+104);
   ctx.save(); ctx.globalCompositeOperation='lighter'; const dgl=ctx.createRadialGradient(MC,ty+120,10,MC,ty+120,260); dgl.addColorStop(0,'rgba(255,225,150,.2)'); dgl.addColorStop(1,'rgba(255,225,150,0)'); ctx.fillStyle=dgl; ctx.fillRect(MC-260,ty-140,520,520); ctx.restore();
-  ctx.fillStyle='#7ec8ff'; ctx.font='bold 17px system-ui'; ctx.fillText('▼ TRAIN · E – choose a district ▼',MC,ty-14+Math.sin(time*4)*3);
+  rr(ctx,MC-190,ty-36,380,30,15,'#2f7fe0'); ctx.fillStyle='#fff'; ctx.font='800 16px ui-rounded, system-ui'; ctx.fillText(isTouch?'▼ TRAIN – choose a city ▼':'▼ TRAIN · E – choose a district ▼',MC,ty-15);
   // platforma un sliedes
-  const fg=ctx.createLinearGradient(0,BASE,0,612); fg.addColorStop(0,'#3a4152'); fg.addColorStop(1,'#2a3040'); ctx.fillStyle=fg; ctx.fillRect(x0,BASE,w_,52);
-  ctx.fillStyle='#ffd34d'; ctx.fillRect(x0,606,w_,4); ctx.fillStyle='#0d1019'; ctx.fillRect(x0,612,w_,130);
-  ctx.fillStyle='#4a5160'; ctx.fillRect(x0,650,w_,4); ctx.fillRect(x0,690,w_,4); ctx.fillStyle='#2a2e38'; for(let x=Math.floor(x0/40)*40;x<x0+w_;x+=40) ctx.fillRect(x,640,16,64);
+  const fg=ctx.createLinearGradient(0,BASE,0,612); fg.addColorStop(0,'#c3c9d8'); fg.addColorStop(1,'#a6aec4'); ctx.fillStyle=fg; ctx.fillRect(x0,BASE,w_,52);
+  ctx.fillStyle='#ffd34d'; ctx.fillRect(x0,606,w_,4); ctx.fillStyle='#3b4263'; ctx.fillRect(x0,612,w_,130);
+  ctx.fillStyle='#aab2cc'; ctx.fillRect(x0,650,w_,4); ctx.fillRect(x0,690,w_,4); ctx.fillStyle='#565e84'; for(let x=Math.floor(x0/40)*40;x<x0+w_;x+=40) ctx.fillRect(x,640,16,64);
   // kāpnes uz ielu (abos galos)
   [[M0,1],[M1,-1]].forEach(([ex,dir])=>{ const sx=ex+(dir>0?24:-224); rr(ctx,sx,370,200,190,6,'#0a0e17'); const sg=ctx.createLinearGradient(0,370,0,560); sg.addColorStop(0,'rgba(255,245,200,.9)'); sg.addColorStop(1,'rgba(255,245,200,.05)'); ctx.fillStyle=sg; ctx.fillRect(sx+10,380,180,170);
     ctx.fillStyle='#2b3345'; for(let i=0;i<8;i++){ const yy=550-i*20; ctx.fillRect(dir>0?sx+10+i*8:sx+190-i*8-180+8,yy,180-i*8,10); }
-    rr(ctx,sx+30,330,140,30,6,'#0f3a24'); ctx.fillStyle='#7cff8a'; ctx.font='bold 15px system-ui'; ctx.textAlign='center'; ctx.fillText('↑ TO STREET',sx+100,350); });
+    rr(ctx,sx+30,330,140,30,15,'#22b66c'); ctx.fillStyle='#fff'; ctx.font='bold 15px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.fillText('↑ TO STREET',sx+100,350); });
   // bonusa sienas
   metroObjs.forEach(w=>{ if(w.kind!=='mwall') return; if(w.cx<x0-300||w.cx>x0+w_+300) return;
     ctx.fillStyle='#0006'; ctx.fillRect(w.px-12,w.py-12,PANEL.w+24,PANEL.h+24); ctx.drawImage(bgBrick,w.px,w.py,PANEL.w,PANEL.h);
     if(w.art) ctx.drawImage(w.art,w.px,w.py,PANEL.w,PANEL.h);
     else if(mode!=='draw'){ ctx.save(); ctx.strokeStyle='#fff'; ctx.globalAlpha=.3; ctx.lineWidth=2; ctx.setLineDash([6,5]); const R=70, sx=w.px+PANEL.w/2, sy=w.py+PANEL.h/2; SHAPES[w.shape]().forEach(p=>{ ctx.beginPath(); p.forEach(([x,y],i)=>i?ctx.lineTo(sx+x*R,sy+y*R):ctx.moveTo(sx+x*R,sy+y*R)); ctx.stroke(); }); ctx.restore(); }
     ctx.strokeStyle='#cfc8bd'; ctx.lineWidth=8; ctx.strokeRect(w.px-4,w.py-4,PANEL.w+8,PANEL.h+8);
-    rr(ctx,w.cx-100,w.py-52,200,26,6,'#0d0c14'); ctx.fillStyle='#ffd34d'; ctx.font='bold 14px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(w.cool>0?`⏳ drying ${Math.ceil(w.cool)} s`:`🎁 BONUS · shape ${w.tier+1}`,w.cx,w.py-39); ctx.textBaseline='alphabetic'; });
+    rr(ctx,w.cx-100,w.py-54,200,30,15,'#ffc933'); ctx.fillStyle='#1b2140'; ctx.font='bold 14px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(w.cool>0?`⏳ drying ${Math.ceil(w.cool)} s`:`🎁 BONUS · shape ${w.tier+1}`,w.cx,w.py-39); ctx.textBaseline='alphabetic'; });
 }
 function rollBoxTier(acc){ const w=[70,22+8*acc,7+4*acc,1+1.5*acc]; let r=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<4;i++){ if((r-=w[i])<0) return i; } return 0; }
 function finishBonus(){ const w=curWall, r=evaluate();
@@ -1601,7 +1589,7 @@ let lootOpen=false; const lootOv=document.getElementById('lootOv'), lootEl=docum
 function closeLoot(){ lootOpen=false; lootOv.classList.remove('on'); renderInv(); }
 const lootHead=acc=>acc==null?'<h2>🎉 Congratulations!</h2><p>You found a hidden lootbox!</p>':`<h2>Accuracy ${Math.round(acc*100)}%</h2>`;
 function showLoot(bt,acc,cash=0){ lootOpen=true; lootOv.classList.add('on');
-  if(bt<0){ lootEl.style.setProperty('--lc','#555'); lootEl.innerHTML=`${lootHead(acc)}<p>No lootbox this time${cash?` – but you earned <b style="color:#ffd34d">€ ${cash}</b>`:''}.</p><p style="color:#aab;font-size:13px">Tip: lootboxes are rare. Some are hidden in dumpsters and crates.</p><button id="lootOk">OK</button>`; document.getElementById('lootOk').onclick=closeLoot; sfx('bust'); return; }
+  if(bt<0){ lootEl.style.setProperty('--lc','#555'); lootEl.innerHTML=`${lootHead(acc)}<p>No lootbox this time${cash?` – but you earned <b style="color:#ffc933">€ ${cash}</b>`:''}.</p><p class="sub">Tip: lootboxes are rare. Some are hidden in dumpsters and crates.</p><button id="lootOk">OK</button>`; document.getElementById('lootOk').onclick=closeLoot; sfx('bust'); return; }
   const B=BOXES[bt]; lootEl.style.setProperty('--lc',B.c);
   lootEl.innerHTML=`${lootHead(acc)}<div class="lootbox" style="filter:drop-shadow(0 0 22px ${B.c})">${B.i}</div><p style="color:${B.c};font-weight:700;font-size:20px">${B.n}</p><button id="lootOpen">Open box</button>`;
   sfx('box'); document.getElementById('lootOpen').onclick=()=>openLoot(bt); }
@@ -1649,13 +1637,13 @@ function openBarber(){ mode='shop'; promptEl.style.display='none'; renderBarber(
 function renderBarber(){ const L=lookOf();
   const sw=(k,v)=>{ const sel=L[k]===v; let inner='', bg=v;
     if(v==='auto'){ bg=`conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)`; inner='🎨'; }
-    else if(v==='none'){ bg='#2a2a33'; inner='🙂'; }
-    else if(v==='orig'){ bg='#2a2a33'; inner='↺'; }
-    else if(k==='ch'){ bg='#2a2a33'; inner=`<canvas class="lkc" data-ch="${v}" width="96" height="96"></canvas>`; }
+    else if(v==='none'){ bg='#2a3358'; inner='🙂'; }
+    else if(v==='orig'){ bg='#2a3358'; inner='↺'; }
+    else if(k==='ch'){ bg='#2a3358'; inner=`<canvas class="lkc" data-ch="${v}" width="96" height="96"></canvas>`; }
     return `<button class="lk${sel?' sel':''}" data-k="${k}" data-v="${v}" style="background:${bg}">${inner}</button>`; };
   shopEl.innerHTML=`<h2>💈 Barber</h2><div class="bb"><canvas id="lookPrev" width="240" height="300"></canvas><div class="bbr">${LOOK_ROWS.map(([k,n])=>`<div class="lkRow"><small>${n}</small><div>${LOOK_OPTS[k].map(v=>sw(k,v)).join('')}</div></div>`).join('')}</div></div>
     <button id="lookRnd" class="sec">🎲 Random</button> <button id="shopClose">✔ Done<span class="kh"> (E / Esc)</span></button>`;
-  const c=document.getElementById('lookPrev'), g=c.getContext('2d'); g.fillStyle='#1d1b29'; g.fillRect(0,0,240,300); g.fillStyle='#2b2d38'; g.fillRect(0,250,240,50);
+  const c=document.getElementById('lookPrev'), g=c.getContext('2d'); g.fillStyle='#bfe0ff'; g.fillRect(0,0,240,300); g.fillStyle='#8fd18a'; g.fillRect(0,250,240,50);
   drawPerson(g,120,270,SPR.ok?3.6:4.6,Object.assign({},playerOutfit(),{face:'down',still:true}));
   if(SPR.ok) shopEl.querySelectorAll('.lkc').forEach(c=>{ const g_=c.getContext('2d'); g_.imageSmoothingQuality='high'; g_.drawImage(SPR.thumbs,sprCh(c.dataset.ch)*120,0,120,120,0,0,96,96); });
   const pushLook=()=>{ if(NET.on&&NET.db) NET.db.ref('users/'+NET.uid+'/look').set(save.look).catch(()=>{}); };
@@ -1665,9 +1653,9 @@ function renderBarber(){ const L=lookOf();
 function openShoes(){ mode='shop'; promptEl.style.display='none'; renderShoes(); shopOv.classList.add('on'); }
 function renderShoes(){ save.shoes=save.shoes||['old'];
   const rows=SHOES.map(x=>{ const own=save.shoes.includes(x.id), on=shoeOf().id===x.id;
-    return `<div class="row"><div class="dot" style="background:#333;font-size:22px;display:flex;align-items:center;justify-content:center">${x.i}</div><div class="n">${x.name} <small>– speed ×${x.k}${x.jump>1?`, jump ×${x.jump}`:''}</small></div>`+
-      (own?(on?'<span>✔ in use</span>':`<button data-act="wear" data-id="${x.id}" class="sec">Use</button>`):`<button data-act="buys" data-id="${x.id}" ${save.money<x.price?'disabled':''}>€ ${x.price}</button>`)+`</div>`; }).join('');
-  shopEl.innerHTML=`<h2>👟 Shoe shop <span style="float:right;color:#ffd34d">€ ${save.money}</span></h2><p style="color:#aab;margin:0 0 8px">Faster shoes = run faster on foot (escape the police!).</p>${rows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
+    return `<div class="row${on?' on':''}"><div class="dot em">${x.i}</div><div class="n">${x.name} <small>speed ×${x.k}${x.jump>1?`, jump ×${x.jump}`:''}</small></div>`+
+      (own?(on?'<span class="okT">✔ in use</span>':`<button data-act="wear" data-id="${x.id}" class="sec">Use</button>`):`<button data-act="buys" data-id="${x.id}" ${save.money<x.price?'disabled':''}>€ ${x.price}</button>`)+`</div>`; }).join('');
+  shopEl.innerHTML=`<h2 class="hd">👟 Shoe shop <span class="mon">€ ${save.money}</span></h2><p class="sub">Faster shoes = run faster on foot (escape the police!).</p>${rows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
   shopEl.querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>{ const x=SHOES.find(q=>q.id===b.dataset.id);
     if(b.dataset.act==='wear') save.shoe=x.id;
     if(b.dataset.act==='buys'&&save.money>=x.price){ save.money-=x.price; save.shoes.push(x.id); save.shoe=x.id; stat('shoes'); sfx('buy'); }
@@ -1675,12 +1663,12 @@ function renderShoes(){ save.shoes=save.shoes||['old'];
   document.getElementById('shopClose').onclick=closeShop; }
 function renderShop(){
   const colorRows=COLORS.map(c=>{ const own=save.colors.includes(c.id);
-    return `<div class="row"><div class="dot" style="background:${c.hex};color:${c.hex}"></div><div class="n">${c.name} <small>– bonus x${c.mult}</small></div>`+
-      (own?`<span class="paintCtl"><small class="can" style="color:${paintOf(c.id)<=0?'#ff5252':paintOf(c.id)<25?'#ffca28':'#9e9'}">🎨 ${Math.ceil(paintOf(c.id))}%</small>${paintOf(c.id)<100?`<button data-act="fill" data-id="${c.id}" ${save.money<refillCost(c.id)?'disabled':''}>Refill € ${refillCost(c.id)}</button>`:''}${save.color===c.id?' ✔':`<button data-act="col" data-id="${c.id}" class="sec">Select</button>`}</span>`:`<button data-act="buyc" data-id="${c.id}" ${save.money<c.price?'disabled':''}>€ ${c.price}</button>`)+`</div>`; }).join('');
+    return `<div class="row${save.color===c.id?' on':''}"><div class="canI" style="background:${c.hex}"></div><div class="n">${c.name} <small>bonus x${c.mult}</small></div>`+
+      (own?`<span class="paintCtl"><small class="can" style="color:${paintOf(c.id)<=0?'#ff8a97':paintOf(c.id)<25?'#ffc933':'#5fe39c'}">🎨 ${Math.ceil(paintOf(c.id))}%</small>${paintOf(c.id)<100?`<button data-act="fill" data-id="${c.id}" ${save.money<refillCost(c.id)?'disabled':''}>Refill € ${refillCost(c.id)}</button>`:''}${save.color===c.id?'<span class="okT">✔ in use</span>':`<button data-act="col" data-id="${c.id}" class="sec">Select</button>`}</span>`:`<button data-act="buyc" data-id="${c.id}" ${save.money<c.price?'disabled':''}>€ ${c.price}</button>`)+`</div>`; }).join('');
   const carRows=CARS.map(c=>{ const own=save.cars.includes(c.id);
-    return `<div class="row"><div class="dot" style="background:${c.color};color:${c.color}"></div><div class="n">${c.name} <small>– speed ${c.speed}</small></div>`+
-      (own?`<span>${save.car===c.id?'✔ in use':`<button data-act="car" data-id="${c.id}" class="sec">Use</button>`}</span>`:`<button data-act="buyk" data-id="${c.id}" ${save.money<c.price?'disabled':''}>€ ${c.price}</button>`)+`</div>`; }).join('');
-  shopEl.innerHTML=`<h2>Paint Depot <span style="float:right;color:#ffd34d">€ ${save.money}</span></h2><b>Colors</b>${colorRows}<br><b>Vehicles</b>${carRows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
+    return `<div class="row${save.car===c.id?' on':''}"><div class="dot" style="background:${c.color}"></div><div class="n">${c.name} <small>speed ${c.speed}</small></div>`+
+      (own?`<span>${save.car===c.id?'<span class="okT">✔ in use</span>':`<button data-act="car" data-id="${c.id}" class="sec">Use</button>`}</span>`:`<button data-act="buyk" data-id="${c.id}" ${save.money<c.price?'disabled':''}>€ ${c.price}</button>`)+`</div>`; }).join('');
+  shopEl.innerHTML=`<h2 class="hd">Paint Depot <span class="mon">€ ${save.money}</span></h2><b class="sec2">Colors</b><div class="cans">${colorRows}</div><b class="sec2">Vehicles</b>${carRows}<button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
   shopEl.querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.id, a=b.dataset.act;
     if(a==='col') save.color=id;
@@ -1710,6 +1698,7 @@ function pickTarget(wx,wy){
   }
   return null; }
 cv.addEventListener('pointerdown',e=>{ if(mode!=='world'||lootOpen) return; audioInit();
+  const B_=MM.box; if(B_&&e.clientX>=B_.x&&e.clientX<=B_.x+B_.w&&e.clientY>=B_.y&&e.clientY<=B_.y+B_.h){ const l=B_.at(e.clientX); if(l&&!hidden){ ripples.push({x:e.clientX,y:e.clientY,t:0,c:'#ffd34d'}); autoT={act:'go',x:lotX(l),obj:l,arrived:false}; buzz(8); } return; } // karte: tikai aiziet turp
   const Zs=cam.zoom, wx=(e.clientX-W/2)/Zs+cam.x, wy=(e.clientY-H/2)/Zs+cam.y;
   if(NET.on&&!inMetro&&window.TWS){ let po=null,pd=70; Object.values(NET.others).forEach(o=>{ if(o.hid) return; const d=Math.abs(o.dx-wx); if(d<pd&&wy>GROUND-240&&wy<GROUND+30){ pd=d; po=o; } });
     if(po){ buzz(10); ripples.push({x:e.clientX,y:e.clientY,t:0,c:'#5ac8ff'}); openChat(()=>TWS.openPlayer(po.uid)); return; } }
@@ -1854,7 +1843,7 @@ function netStats(force){ if(!NET.on) return; const now=Date.now(); if(!force&&n
   if(window.TWA) TWA.sync(NET.uid,Object.assign({},save.st,NET.visits,{level:level(),painted:save.painted||0,city:save.st.maxCity=Math.max(save.st.maxCity||1,curCity+1),rich:save.st.rich=Math.max(save.st.rich||0,save.money),colors:save.colors.length,cars:save.cars})).then(n=>{ n.forEach((m,i)=>setTimeout(()=>{ toast(`🏅 <b>New medal!</b><br><span style="font-size:30px">${m.i}</span> ${TWA.title(m)}`); ding([784,988,1175,1568]); buzz(30); },4200*i)); }).catch(()=>{}); }
 const myMedals=()=>window.TWA&&TWA.owned?TWA.LIST.filter(m=>TWA.owned[m.id]).length:0;
 function drawNameTag(x,y,name,uid,medals){ if(!name) return; const fT=(...a)=>(ctx.fillTextRaw||ctx.fillText).apply(ctx,a), sT=(...a)=>(ctx.strokeTextRaw||ctx.strokeText).apply(ctx,a); const role=window.TW?TW.role(uid):'', adm=role==='admin', mod=role==='mod', lab=(adm?'👑 ':mod?'🛡️ ':'')+name;
-  ctx.save(); ctx.font='900 17px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+  ctx.save(); ctx.font='900 17px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
   if(adm){ const w=ctx.measureText(lab).width, sh=((time*120)%(w+160))-80;
     const g=ctx.createLinearGradient(x-w/2,y-9,x-w/2,y+9); g.addColorStop(0,'#fff8d0'); g.addColorStop(.35,'#ffd34d'); g.addColorStop(.6,'#b07a12'); g.addColorStop(1,'#ffe68a');
     ctx.lineWidth=5; ctx.strokeStyle='#2a1a00'; sT(lab,x,y); ctx.fillStyle=g; fT(lab,x,y); // bez zelta spīduma mākoņa
@@ -1869,14 +1858,14 @@ function drawNameTag(x,y,name,uid,medals){ if(!name) return; const fT=(...a)=>(c
     fT(lab,x,y); ctx.shadowBlur=4; fT(lab,x,y); }
   else { ctx.lineWidth=4; ctx.strokeStyle='#000'; sT(lab,x,y); ctx.fillStyle='#fff'; fT(lab,x,y); }
   ctx.restore();
-  if(medals>0){ ctx.save(); ctx.font='900 17px system-ui'; const w=ctx.measureText(lab).width, mx=x+w/2+5, t='🏅'+medals; // medaļu skaits mazs blakus vārdam
-    ctx.font='800 11px system-ui'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='#000'; sT(t,mx,y+1); ctx.fillStyle='#ffd34d'; fT(t,mx,y+1); ctx.restore(); } }
+  if(medals>0){ ctx.save(); ctx.font='900 17px ui-rounded, system-ui'; const w=ctx.measureText(lab).width, mx=x+w/2+5, t='🏅'+medals; // medaļu skaits mazs blakus vārdam
+    ctx.font='800 11px ui-rounded, system-ui'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='#000'; sT(t,mx,y+1); ctx.fillStyle='#ffd34d'; fT(t,mx,y+1); ctx.restore(); } }
 // ---- čats: atver paneli, frāžu burbuļi virs galvām ----
 function openChat(fn){ if(!NET.on||!window.TWS||(mode!=='world'&&mode!=='chat')) return; mode='chat'; for(const k in keys) keys[k]=false; autoT=null; promptEl.style.display='none'; (fn||(()=>TWS.openPanel()))(); }
 document.getElementById('pChat').onclick=e=>{ e.stopPropagation(); audioInit(); if(!NET.on) return toast('Čats strādā, kad esi ielogojies.'); openChat(); };
 function chatBubble(uid){ const a=window.TWS&&TWS.cityMsgs; if(!a||!a.length) return null; const now=Date.now()+NET.off;
   for(let i=a.length-1;i>=0;i--){ const m=a[i]; if(m.u===uid) return now-(m.t||0)<7000?TWS.PHRASES[m.p]:null; } return null; }
-function drawBubble(x,y,txt){ if(!txt) return; ctx.save(); ctx.font='800 16px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+function drawBubble(x,y,txt){ if(!txt) return; ctx.save(); ctx.font='800 16px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
   const w=ctx.measureText(txt).width+22, h=30; ctx.fillStyle='#fff'; ctx.strokeStyle='#000'; ctx.lineWidth=3;
   ctx.beginPath(); ctx.roundRect(x-w/2,y-h,w,h,12); ctx.moveTo(x-7,y); ctx.lineTo(x,y+9); ctx.lineTo(x+7,y); ctx.fill(); ctx.stroke();
   ctx.fillStyle='#111'; ctx.fillText(txt,x,y-h/2); ctx.restore(); }
@@ -1912,10 +1901,10 @@ updateHud();
 // ---- Pirmās spēles instrukcija (1–2 teikumi par katru funkciju) ----
 // Instrukcija pirms spēles – kopīgais logs TW.intro (tw-common.js): 4 īsti kadri no spēles + daži vārdi.
 const INTRO=[
-  {img:'intro/1.webp?v=2',t:'Tap a wall – paint! 🎨'},
-  {img:'intro/2.webp?v=2',t:'Trace the shape exactly ✏️'},
-  {img:'intro/3.webp?v=2',t:'Watch out for police 🚓 – hide!'},
-  {img:'intro/4.webp?v=2',t:'Buy paint and eat 🍔'},
+  {img:'intro/1.webp?v=3',t:'Tap a wall – paint! 🎨'},
+  {img:'intro/2.webp?v=3',t:'Trace the shape exactly ✏️'},
+  {img:'intro/3.webp?v=3',t:'Watch out for police 🚓 – hide!'},
+  {img:'intro/4.webp?v=3',t:'Buy paint and eat 🍔'},
 ];
 const showIntro=force=>window.TW&&TW.intro?TW.intro('grafiti',INTRO,force,{i18n:true}):Promise.resolve();
 document.getElementById('pzHelp').onclick=()=>{ pauseOv.classList.remove('on'); showIntro(true).then(openPauseAgain); };
