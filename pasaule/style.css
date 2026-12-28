@@ -273,3 +273,4 @@ body:has(#fishUI.on) :is(#bBag,#bSay,#bIsl,#pyH){display:none!important}
 #timer.on:not(:empty){background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border-radius:20px;padding:6px 15px;font-size:20px;text-shadow:none;max-width:calc(100vw - 24px);box-sizing:border-box}
 .glfOn #timer.on{font-size:14.5px;padding:7px 12px}
 @media (orientation:landscape) and (max-height:520px){#quest{width:178px}}
+.sheet{scrollbar-width:none;overflow-x:hidden}.sheet::-webkit-scrollbar{display:none}

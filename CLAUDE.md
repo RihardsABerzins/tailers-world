@@ -238,3 +238,4 @@ Mini spēļu vietne https://tailersworld.lv (GitHub Pages, repo `RihardsABerzins
 
 ## Plānots
 - "Atbalsti mani" saite sākumlapā.
+- **Ikonas uz Windows** (`fonts/ikonas.woff2`, `tw-common.js` `TW.emo`): Windows (un vecā Android) ielādē savu emocijzīmju fontu (Noto Color Emoji apakškopa, SIL OFL), jo tur nav jaunāko zīmju un karogu; Apple ierīcēs nekas nemainās. Pieliekot spēlē jaunu emocijzīmi, palaist `fonts/build.py` (instrukcija failā) un palielināt `ikonas.woff2?v=` un `tw-common.js?v=`. Pārbaude jebkurā datorā: `?ikonas=1`.
