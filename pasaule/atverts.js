@@ -13,7 +13,7 @@ const UN = [
   [8, '😈', 'Palaidnības', 'Grūsties, krāso sienas un bēdz no policijas'],
   [9, '📦', 'Kurjera darbs', 'Aiznes paciņu laikā un dabū naudu', 'Kurjers'], [9, '🎣', 'Makšķerēšana', 'Ķer zivis un pārdod tās', 'Makšķerēšana'],
   [10, '👵', 'Omītes Birutas stāsts', 'Garāks stāsts ar uzdevumiem un balvām', ],
-  [11, '🥚', 'Mājdzīvnieki', 'Nopērc olu. Mīlulis seko tev un palīdz', 'Olu veikals'], [11, '🏇', 'Zvēru skrējiens', 'Sacenties, jājot uz sava mīluļa', 'Zvēru skrējiens'],
+  [11, '🥚', 'Mājdzīvnieki', 'Nopērc olu un izpildi tās uzdevumus. Mīlulis seko tev un palīdz', 'Olu veikals'], [11, '🏇', 'Zvēru skrējiens', 'Sacenties, jājot uz sava mīluļa', 'Zvēru skrējiens'],
   [12, '🛵', 'Garāža', 'Nopērc skrejriteni vai mopēdu', 'Garāža'], [12, '🌳', 'Es esmu krūms', 'Izliecies par krūmu un lasi konfektes', 'Es esmu krūms'], [12, '🌊', 'Cunami skrējiens', 'Skrien no viļņa un glāb mantas', 'Cunami skrējiens'],
   [13, '🗼', 'Debesu tornis', 'Lec pa plāksnēm līdz pašai augšai', 'Debesu tornis'], [13, '🏢', 'Augstās mājas', 'Uzskrien pa kāpnēm uz jumtu uz laiku', ['Skrējiens uz jumtu', 'Viesnīca „Mākonis”']],
   [14, '🔨', 'Mājas būve', 'Uzcel savu māju uz saliņas'],
