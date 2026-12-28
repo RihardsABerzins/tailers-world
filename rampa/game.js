@@ -682,7 +682,7 @@ function go() { MM.trail = [];
   if (state !== 'shop' && state !== 'end') return;
   audioInit(); closeSheet(); $('shop').classList.remove('on'); setVehicle(); updateStreaks(VEHM, 0, 0, 0, 0, false); clearFX();
   sim = new Sim(ST, RAMP, WORLD); prev = { z: sim.z, y: sim.y, x: 0, phi: sim.phi, psi: 0, bank: 0, s: 0 }; camPsi = 0; camSnap = true; resetBirds(); ejected = false; boomT = 0; FOCUS = null; camW = 0; runId++; $('eject').classList.remove('on'); acc = 0; runT = 0; crashT = 0; endInfo = null; state = 'ready'; document.body.classList.add('run'); viewOffset();
-  gateA = 0; leverK = 0; setLever(0); $('lever').classList.add('on'); $('dist').classList.add('on'); $('dM').textContent = '0 m'; $('dSub').textContent = VEH[save.veh].i + ' ' + VEH[save.veh].n;
+  gateA = 0; leverK = 0; setLever(0); spShown = -1; speedo(0); $('lever').classList.add('on'); $('dist').classList.add('on'); $('dM').textContent = '0 m'; $('dSub').textContent = VEH[save.veh].i + ' ' + VEH[save.veh].n;
 }
 // svira: velc rokturi lejā līdz galam → barjera atveras un brauciens sākas
 function setLever(k) { leverK = k; $('knob').style.transform = `translateY(${k * 128}px)`; $('lever').style.setProperty('--k', k); }
@@ -694,7 +694,7 @@ function release() { if (state !== 'ready') return; state = 'run'; setLever(1); 
   kn.addEventListener('pointermove', e => { if (!drag || state !== 'ready') return; const k = clamp(drag.k + (e.clientY - drag.y) / 128, 0, 1); setLever(k); if (k > .92) { drag = null; release(); } });
   const up = () => { if (!drag) return; drag = null; if (state === 'ready') { const k0 = leverK, t0 = performance.now(); const back = () => { const f = Math.min(1, (performance.now() - t0) / 200); if (state === 'ready') { setLever(k0 * (1 - f)); if (f < 1) requestAnimationFrame(back); } }; back(); } };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => kn.addEventListener(ev, up)); }
-function hints(on) { const fl = !(ST && ST.S); $('padL').innerHTML = fl ? '↺' : '⬆'; $('padR').innerHTML = fl ? '↻' : '⬇'; $('padL').classList.toggle('on', on); $('padR').classList.toggle('on', on); }
+function hints(on) { const fl = !(ST && ST.S); $('padL').innerHTML = (fl ? '↺' : '⬆') + '<small>augšup</small>'; $('padR').innerHTML = (fl ? '↻' : '⬇') + '<small>lejup</small>'; $('padL').classList.toggle('on', on); $('padR').classList.toggle('on', on); }
 function handleEvents() {
   for (const e of sim.ev) { const k = e[0];
     if (k === 'launch') sfx('whoosh');
@@ -759,7 +759,7 @@ function finish(kind) {
       ${more > 0 && !rec ? `<p style="text-align:center;font-weight:900;color:#7dffa8">⬆ +${more} m vairāk nekā iepriekš</p>` : ''}
       <div class="res"><div class="part"><span>💰</span><b>+€${money}</b></div><div class="part"><span>⭐</span><b>+${xp}</b></div></div>
       ${lv1 > lv0 ? `<p style="text-align:center;font-weight:900;color:#7dffa8">⬆ ${lv1}. līmenis!</p>` : ''}
-      <div class="row2"><button class="main ghostB" id="toShop">🔧</button><button class="main green" id="again">🔁 Vēlreiz</button></div>`);
+      <div class="row2"><button class="main ghostB" id="toShop">🔧 Darbnīca</button><button class="main green" id="again">🔁 Vēlreiz</button></div>`);
     $('again').onclick = () => go(); $('toShop').onclick = () => { closeSheet(); openShop(); };
     sfx(rec ? 'win' : 'coin');
   }, landed ? 450 : 250);
@@ -839,7 +839,8 @@ function frame(now) {
     if (avg > 1 / 42 && np > 1) np = Math.max(1, np - .25); else if (avg < 1 / 55 && np < PRMAX) np = Math.min(PRMAX, np + .25);
     if (np !== DYN.pr) { DYN.pr = np; renderer.setPixelRatio(np); renderer.setSize(W, H, false); gfxResize(); }
     if (GFX.hi && np <= 1 && avg > 1 / 38 && ++GFX.slow >= 2) { gfxSet(false); GFX.auto = true; toast('⚙ Grafika: vienkārša (lai neraustās)'); } DYN.t = DYN.acc = DYN.n = 0; } } STARS.position.copy(camera.position); if ((DAYT * 2 | 0) !== hudSec) { hudSec = DAYT * 2 | 0; hudKey = ''; hud(); }
-  const paused = $('ov').classList.contains('on') && state === 'run';
+  const paused = (state === 'run' || state === 'crash') && ($('ov').classList.contains('on') || !!document.getElementById('twIntro'));
+  if (paused) { wind(0); engine(false); }
   if (state === 'run' && !paused) {
     acc += dt; runT += dt; const ip = ejected ? (sim.coast ? { pitch: 0, roll: 0, turbo: false, help: true } : { pitch: -.7, roll: 0, turbo: false, help: false }) : { pitch: inp.pitch, roll: inp.roll, turbo: inp.turbo, help: OPT.help };
     // pēc katapultas: gaida, kamēr pilots nokrīt un lidmašīna uzsprāgst (vai 4 s)
@@ -862,7 +863,7 @@ function frame(now) {
       if (sim.engDead && !boomT && Math.random() < dt * 14) puff(tmp.set(x + fx * VEHM.len * .4, y + .7, z + fz * VEHM.len * .4), 'trail', 1); }
   } else if (state === 'shop') { shopT += dt; wind(0); engine(false); }
   if (GATE) { gateA += ((state === 'shop' || state === 'ready' ? 0 : 1) - gateA) * Math.min(1, dt * 6); GATE.userData.bar.rotation.z = gateA * 1.45 + (state === 'ready' ? leverK * .06 : 0); }
-  if (state === 'crash' || state === 'end') { crashT += dt; updateDebris(dt); updatePilot(dt); wind(0); engine(false);
+  if (!paused && (state === 'crash' || state === 'end')) { crashT += dt; updateDebris(dt); updatePilot(dt); wind(0); engine(false);
     if (state === 'crash' && crashT < 3 && Math.random() < dt * 8 && DEB[0]) puff(DEB[0].o.position, 'smoke', 1);
     if (state === 'crash' && (ejected ? (PIL && PIL.landed) || crashT > 8 : crashT > (FOCUS ? 2.4 : .9))) finish('crash'); } // sienā iesprūdušo cilvēciņu parāda ilgāk
   updateFX(dt); driftClouds(dt);

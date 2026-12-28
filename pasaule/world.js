@@ -23,7 +23,7 @@ function solid(x0, x1, z0, z1, y1, y0 = 0, o) { const b = Object.assign({ x0, x1
 function unsolid(b) { for (let i = Math.floor(b.x0 / CG); i <= Math.floor(b.x1 / CG); i++) for (let j = Math.floor(b.z0 / CG); j <= Math.floor(b.z1 / CG); j++) { const l = GRID.get(gk(i, j)), n = l ? l.indexOf(b) : -1; if (n >= 0) l.splice(n, 1); } }
 const NEAR = []; function nearSolids(x, z, r) { NEAR.length = 0; for (let i = Math.floor((x - r) / CG); i <= Math.floor((x + r) / CG); i++) for (let j = Math.floor((z - r) / CG); j <= Math.floor((z + r) / CG); j++) { const l = GRID.get(gk(i, j)); if (l) for (const b of l) if (!NEAR.includes(b)) NEAR.push(b); } for (const b of DYNB) if (b.x1 > x - r - 1 && b.x0 < x + r + 1 && b.z1 > z - r - 1 && b.z0 < z + r + 1) NEAR.push(b); return NEAR; }
 const SLOPES = []; // {x0,x1,z0,z1,h(x,z),slide}
-const STEP = .5;
+const STEP = .54; /* arī krāsu grīdas kāpnēm (.53) var uzskriet bez lēciena */
 // augstākā virsma zem kājām (y – pašreizējais augstums)
 function groundAt(x, z, y, r = .3) { let h = terrainH(x, z), s = null; for (const b of nearSolids(x, z, r)) if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r && b.y1 <= y + STEP && b.y1 > h) { h = b.y1; s = b; }
   for (const p of SLOPES) if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1) { const q = p.h(x, z); if (q <= y + 1.1 && q > h) { h = q; s = p; } } groundAt.s = s; return h; }

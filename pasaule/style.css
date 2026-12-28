@@ -287,3 +287,19 @@ body:has(#fishUI.on) :is(#bBag,#bSay,#bIsl,#pyH){display:none!important}
 /* kad logs vaļā, īsie paziņojumi rādās augšā un neaizsedz saturu */
 body:has(#ov.on) #toast{top:calc(14px + var(--st));bottom:auto}
 .oE.nE{background:none;box-shadow:none;border:3px dashed #ffffff59;box-sizing:border-box}
+/* saraksta pogas (frisbija golfa laukumi) */
+.unl{display:grid;gap:8px;margin:10px 0 4px}
+.unl button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.unl button:active{transform:scale(.98)}
+.unl i{font-style:normal;font-size:26px;width:32px;text-align:center;flex:none}
+.unl span{flex:1;min-width:0}.unl b{display:block;font-size:15px}.unl small{display:block;font-size:12.5px;opacity:.75;line-height:1.3}
+.unl em{font-style:normal;color:#ffc933;flex:none}
+.unl .no{opacity:.5}
+/* laika rādītājs ar ✕: iesākto var beigt */
+#timer.on[data-q="1"]{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:9px}
+#timer.on[data-q="1"]::after{content:"✕";font-size:12px;line-height:22px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);text-align:center;flex:none}
+#timer.on[data-q="1"]::before{content:"";position:absolute;inset:-8px}
+/* nekas nepārklājas: darbības poga blakus sniega pikas pogai, lielais uzraksts zem misijas kartītes */
+body:has(#bThr.on) #bAct{right:calc(80px + var(--sr));bottom:calc(164px + var(--sb))}
+body:has(#phone.on) .big1{top:calc(292px + var(--st))}
+@media (orientation:landscape) and (max-height:520px){body:has(#bThr.on) #bAct{right:calc(190px + var(--sr));bottom:calc(102px + var(--sb))}body:has(#phone.on) .big1{top:calc(152px + var(--st))}}

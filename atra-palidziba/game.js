@@ -192,7 +192,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   addEventListener('pointerup', up); addEventListener('pointercancel', up); }
 // ⚙ iestatījumi: radio (kopīgs visām spēlēm), mūzikas un efektu skaļums
 $('gear').onclick = e => { e.stopPropagation(); audioInit(); if ($('ov').classList.contains('on')) { toast('⚙ Iestatījumi – kad aizver šo logu'); return; }
-  sheet(`<h2>⚙ Iestatījumi</h2><div class="setBox"><div class="step">📻 Radio un dziesmas</div><div id="radioC">${window.TWRadio ? TWRadio.controlsHTML() : ''}</div></div>
+  sheet(`<h2 data-pause>⚙ Iestatījumi</h2><div class="setBox"><div class="step">📻 Radio un dziesmas</div><div id="radioC">${window.TWRadio ? TWRadio.controlsHTML() : ''}</div></div>
     <div class="setBox"><label class="setRow">🔔 Efekti (sirēna, dzinējs) <input id="fxV" type="range" min="0" max="100" value="${Math.round(FXV * 100)}"></label></div>
     <div class="setBox"><button class="main ghostB" id="howTo">❓ Kā spēlēt</button></div>
     <p style="color:#9fb0ff;font-size:13.5px">Radio un Papīra Lidmašīnu dziesmas skan visās Tailers World spēlēs.</p><button class="main" id="setOk">✔ Gatavs</button>`);
@@ -267,8 +267,8 @@ function updateAmb(dt) {
 }
 function skid() { if (skids.length > 500) skids.splice(0, 40); const bx = Math.cos(amb.a), by = Math.sin(amb.a), px = -by, py = bx;
   skids.push({ x: amb.x - bx * 22 + px * 13, y: amb.y - by * 22 + py * 13, a: amb.a }, { x: amb.x - bx * 22 - px * 13, y: amb.y - by * 22 - py * 13, a: amb.a }); }
-function bump(hard, car) { if (amb.bumpT > 0) return; amb.bumpT = .7; if (!hard) return; cam.shake = 9; sfx('bump'); buzz(40); walletAdd(-1); repairs += 1;
-  if (M.state === 'toPatient' || M.state === 'toHospital') { M.bumps++; if (M.state === 'toHospital') M.cond = Math.max(5, M.cond - 6); toast((car ? '💥 Avārija! Remonts −€1' : '💥 Uzmanīgi! Remonts −€1') + (wallet < 0 ? '<br><small>Tu esi mīnusos – nopelni ar izsaukumiem!</small>' : '')); } else toast('💥 Remonts −€1'); }
+function bump(hard, car) { if (amb.bumpT > 0) return; amb.bumpT = .7; if (!hard) return; cam.shake = 9; sfx('bump'); buzz(40); const fee = wallet > 0 ? ' Remonts −€1' : ''; walletAdd(-1); repairs += 1;
+  if (M.state === 'toPatient' || M.state === 'toHospital') { M.bumps++; if (M.state === 'toHospital') M.cond = Math.max(5, M.cond - 6); toast((car ? '💥 Avārija!' : '💥 Uzmanīgi!') + fee); } else toast('💥' + (fee || ' Uzmanīgi!')); }
 
 // ================= Maršruts (īsākais pa ielām, sastrēgumus apiet) =================
 function attach(px, py) { // tuvākā iela → divi krustojumi un attālumi līdz tiem
@@ -306,7 +306,7 @@ function newCall() {
     px = side < 2 ? lerp(b.x0, b.x1, p) : side === 2 ? b.x0 + 6 : b.x1 - 6; py = side >= 2 ? lerp(b.y0, b.y1, p) : side === 0 ? b.y0 + 6 : b.y1 - 6; tries++; }
   while ((b.kind === 'hospital' || b.kind === 'fuel' || Math.hypot(px - amb.x, py - amb.y) < 800 || Math.hypot(px - amb.x, py - amb.y) > 2600) && tries < 80);
   const rx = side === 2 ? px - 44 : side === 3 ? px + 44 : px, ry = side === 0 ? py - 44 : side === 1 ? py + 44 : py; // vieta uz ielas, kur apstāties
-  Object.assign(M, { state: 'call', night, c, px, py, rx, ry, t: 0, bumps: 0, cond: 100, sc: {}, asked: new Set(), picked: new Set(), cprScore: null, decision: null, hinted: false, t2: 0, bumps1: 0 });
+  Object.assign(M, { freeT: 0, state: 'call', night, c, px, py, rx, ry, t: 0, bumps: 0, cond: 100, sc: {}, asked: new Set(), picked: new Set(), cprScore: null, decision: null, hinted: false, t2: 0, bumps1: 0 });
   M.route = routeTo(rx, ry); M.expect = M.route.len / 300 + 6;
   sfx('call'); buzz([60, 80, 60]);
   sheet(`<div class="step">📞 Izsaukums${night ? ' · 🌙 Nakts – grūtāks, bet ×1,5' : ''}</div><h2>${c.who} ${c.call}</h2><p>📍 <b>${streetOf(rx, ry)}</b> · ${Math.round(M.route.len / 10)} m</p>
@@ -317,7 +317,7 @@ function newCall() {
 }
 // brīvs brauciens: izsaukumu var ignorēt; jauns pienāk pats pēc ~1 min vai uzreiz ar pogu 📞
 function freeDrive() { M.state = 'idle'; M.route = null; if (amb.siren) toggleSiren(); toast('🚗 Brīvs brauciens! Nākamais izsaukums pēc ~1 min (vai spied 📞).');
-  const id = M.freeId = (M.freeId || 0) + 1; setTimeout(() => { if (M.state === 'idle' && M.freeId === id) newCall(); }, 60000);
+  M.freeT = 60;
 }
 function act() {
   if (nearFuel() && Math.abs(amb.v) < 70 && M.state !== 'scene') { amb.v = 0; refuel(); return; }
@@ -338,7 +338,7 @@ function refuel() { const cost = fuelCost(); if (cost <= 0) { toast('⛽ Bāka j
 // smieklīgi jautājumi – nejauši viens katrā izsaukumā (neietekmē rezultātu); smagos gadījumos (bez samaņas, sirds masāža) nav
 const FUN = [['Kāda ir tava mīļākā krāsa?', 'Zaļa… bet varbūt vispirms palīdzēsi? 😅'], ['Vai tev mājās ir suns?', 'Jā, viņu sauc Bumbulis! 🐶'], ['Vai tev garšo pica?', 'Kuram gan negaršo! 🍕'],
   ['Vai tu proti dejot?', 'Šobrīd labāk ne… 🕺'], ['Kas labāks – kaķi vai suņi?', 'Abi! 🐱🐶'], ['Vai tu klausies Papīra Lidmašīnas?', 'Protams! Lido tu! ✈️'], ['Vai esi kādreiz redzējis pūķi?', 'Nē… vai TEV viss kārtībā? 🐉'],
-  ['Vai tev garšo brokoļi?', 'Fui! 🥦'], ['Kāds ir tavs mīļākais dzīvnieks?', 'Pingvīns! 🐧'], ['Vai tu māki svilpot?', 'Fiū-fiū… nu, gandrīz. 😄'], ['Vai tu tici rūķīšiem?', 'Tikai Ziemassvētkos! 🎅'], ['Cik tev ir zobu?', 'Neesmu skaitījis… 🦷']];
+  ['Vai tev garšo brokoļi?', 'Fui! 🥦'], ['Kāds ir tavs mīļākais dzīvnieks?', 'Pingvīns! 🐧'], ['Vai tu māki svilpot?', 'Fiū-fiū… nu, gandrīz. 😄'], ['Vai tu tici rūķīšiem?', 'Tikai Ziemassvētkos! 🎅'], ['Cik tev ir zobu?', 'Nezinu, nav skaitīts! 🦷']];
 function startScene() {
   M.state = 'scene'; M.t1 = M.t; M.bumps1 = M.bumps; if (amb.siren) toggleSiren(); sfx('door');
   const c = M.c, grave = c.cpr || c.inj.k === 'out';
@@ -374,7 +374,7 @@ function stepDx() {
 function stepTools() {
   const c = M.c; if (M.tc) M.tc.destroy();
   sheet(`<div class="step">3. solis · Palīdzība</div><h2>🧰 Velc no somas uz pacientu <small style="font-size:13.5px;color:#9fb0ff">– tur, kur vajag</small></h2>
-    <div id="stg"></div><button class="main green" id="next" disabled>✔ Esmu palīdzējis</button>`);
+    <div id="stg"></div><button class="main green" id="next" disabled>✔ Palīdzība sniegta</button>`);
   const tc = M.tc = Treat.mount($('stg'), c, { interactive: true, sfx,
     onChange: st => { $('next').disabled = !st.applied.size; },
     onCpr: done => cprGame(done), onShock: () => { cam.shake = 14; buzz([80, 40, 80]); save.cpr = (save.cpr || 0) + 1; } });
@@ -427,8 +427,8 @@ function finish(caught) {
       <div class="fact"><b>💡 Vai zināji?</b><br>${c.fact}</div>
       <p style="text-align:center;font-weight:800">+${xp} XP · <span style="color:#ffd34d">+€${money}</span>${lv1 > lv0 ? ` · 🎉 ${lv1}. līmenis!` : ''}</p>
       <button class="main red" id="nx">📞 Nākamais izsaukums</button>`);
-    const done = next => { clearTimeout(M.caughtT); if (M.state !== 'result') return; closeSheet(); M.state = 'idle'; M.route = null; setTimeout(() => { if (M.state === 'idle') newCall(); }, next ? 350 : 5000); };
-    $('nx').onclick = () => done(true); M.caughtT = setTimeout(() => done(false), 7000); return; }
+    const done = next => { clearTimeout(M.caughtT); if (M.state !== 'result') return; closeSheet(); M.state = 'idle'; M.route = null; M.freeT = next ? .35 : 5; };
+    $('nx').onclick = () => done(true); M.caughtT = setTimeout(() => done(false), 20000); return; }
   sheet(`<div class="stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><div class="score" style="color:${col(pct)}">${pct}%</div>
     <p style="text-align:center;font-weight:800">${pct >= 85 ? 'Izcils darbs, glābēj! 🦸' : pct >= 60 ? 'Labs darbs! 👍' : pct >= 30 ? 'Pacientam palīdzēts! Nākamreiz vēl labāk 💪' : 'Labs mēģinājums! Izlasi padomu un mēģini vēlreiz 💪'}</p>
     <div class="parts">${parts.map(([n, v]) => `<div class="part"><span style="width:150px">${n}</span><div class="pb"><i style="width:${v}%;background:${col(v)}"></i></div><em>${v}%</em></div>`).join('')}</div>
@@ -597,7 +597,7 @@ function drawHeli(t) { const x = amb.x, y = amb.y, a = amb.a, OLc = '#24222b';
 // helikoptera veikals (€10000 no kopējā maciņa) un pārslēgšana mašīna ↔ helikopters
 const HELI_PRICE = 10000;
 function heliShop() { const can = wallet >= HELI_PRICE;
-  sheet(`<div class="step">🚁 Helikopters 112</div><h2>Glābšanas helikopters</h2><p>Lido pāri mājām un sastrēgumiem taisni pie pacienta un nolaižas tur, kur vajag!</p>
+  sheet(`<div class="step" data-pause>🚁 Helikopters 112</div><h2>Glābšanas helikopters</h2><p>Lido pāri mājām un sastrēgumiem taisni pie pacienta un nolaižas tur, kur vajag!</p>
     <div class="fact" style="text-align:center"><div style="font-size:54px">🚁</div><b style="font-size:24px;color:#ffd34d">€${HELI_PRICE}</b><br>Tev ir €${wallet}${can ? ' ✅' : ` – vēl jānopelna €${HELI_PRICE - wallet}`}</div>
     <button class="main" id="hBuy" ${can ? '' : 'disabled'}>🚁 Pirkt helikopteru</button><button class="main ghostB" id="hNo">Vēlāk</button>`);
   $('hNo').onclick = closeSheet;
@@ -761,9 +761,13 @@ function drawPointer() { let tx, ty; if (M.state === 'toPatient') { tx = M.rx; t
 
 // ================= Cikls =================
 let last = performance.now(), T = 0;
-function frame(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; T += dt;
-  updateCars(dt, T); updateAmb(dt); if (window.PEDS) PEDS.update(dt);
-  if (M.state === 'toPatient') M.t += dt; if (M.state === 'toHospital') { M.t2 += dt; M.cond = Math.max(5, M.cond - dt * (M.c.cpr ? .8 : .35)); }
+// pauze: atvērta instrukcija vai logs ar data-pause (⚙ iestatījumi, helikoptera veikals)
+const paused = () => !!document.getElementById('twIntro') || ($('ov').classList.contains('on') && !!$('sheet').querySelector('[data-pause]'));
+function frame(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+  const stop = paused(); if (!stop) { T += dt; updateCars(dt, T); updateAmb(dt); if (window.PEDS) PEDS.update(dt); }
+  if (!stop && M.state === 'toPatient') M.t += dt; if (!stop && M.state === 'toHospital') { M.t2 += dt; M.cond = Math.max(5, M.cond - dt * (M.c.cpr ? .8 : .35)); }
+  // brīvajā braucienā nākamais izsaukums (laiks neiet pauzē un kamēr atvērts logs)
+  if (!stop && M.state === 'idle' && M.freeT > 0 && !$('ov').classList.contains('on') && (M.freeT -= dt) <= 0) newCall();
   if ((M.state === 'toPatient' || M.state === 'toHospital') && (M.rt -= dt) <= 0) { M.rt = .6; M.route = M.state === 'toPatient' ? routeTo(M.rx, M.ry) : routeTo(HOSP_BAY.x, HOSP_BAY.y); }
   // kamera: seko ar skatu uz priekšu, ātrumā nedaudz attālinās
   const base = clamp(Math.min(W, H) / 640, .5, 1.05), zt = base * (amb.heli ? .8 : 1) * (1 - .16 * clamp(Math.abs(amb.v) / 430, 0, 1));
@@ -800,8 +804,8 @@ function audioInit() { if (window.TWRadio) TWRadio.start(); if (AC) { if (AC.sta
   engO = AC.createOscillator(); engO.type = 'sawtooth'; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; engG = AC.createGain(); engG.gain.value = 0; engO.connect(f); f.connect(engG); engG.connect(AC.destination); engO.start(); } catch (e) {} }
 function updateAudio() { if (!AC) return; const T0 = AC.currentTime;
   // Eiropas divu toņu sirēna (ī-ā)
-  sirO.frequency.setTargetAtTime(Math.floor(T * 1.6) % 2 ? 640 : 880, T0, .01); sirG.gain.setTargetAtTime(amb.siren && !$('ov').classList.contains('on') ? .045 * FXV : 0, T0, .05);
-  engO.frequency.setTargetAtTime(48 + Math.abs(amb.v) * .22, T0, .05); engG.gain.setTargetAtTime((.02 + Math.abs(amb.v) / 430 * .05) * FXV, T0, .1);
+  sirO.frequency.setTargetAtTime(Math.floor(T * 1.6) % 2 ? 640 : 880, T0, .01); sirG.gain.setTargetAtTime(amb.siren && !$('ov').classList.contains('on') && !paused() ? .045 * FXV : 0, T0, .05);
+  engO.frequency.setTargetAtTime(48 + Math.abs(amb.v) * .22, T0, .05); engG.gain.setTargetAtTime(paused() ? 0 : (.02 + Math.abs(amb.v) / 430 * .05) * FXV, T0, .1);
   if (window.TWRadio) TWRadio.duck(M.state === 'scene' ? .55 : amb.siren ? .75 : 1); }
 function tone(f0, f1, d, type = 'sine', vol = .12, delay = 0) { if (!AC) return; const t0 = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + d);
   g.gain.setValueAtTime(Math.max(.0011, vol * FXV), t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + .05); }
@@ -815,7 +819,7 @@ function sfx(k) { if (!AC) return;
 const ONLINE = location.protocol === 'https:'; let UID = null, NAME = '', NICK = '', wallet = 0;
 const LKEY = () => 'apSave' + (UID ? ':' + UID : '');
 function persist() { save.fuel = Math.round(amb.fuel); try { localStorage.setItem(LKEY(), JSON.stringify(save)); } catch (e) {} if (UID) firebase.database().ref('ap/saves/' + UID).set(save).catch(() => {}); }
-function walletAdd(m) { wallet = wallet + m; if (UID) TW.wallet.add(UID, m).then(v => { wallet = v; }).catch(() => {}); }
+function walletAdd(m) { if (m < 0) m = -Math.min(-m, Math.max(0, wallet)); if (!m) return; wallet = wallet + m; if (UID) TW.wallet.add(UID, m).then(v => { wallet = v; }).catch(() => {}); }
 function medals() { if (!UID || !window.TWA) return; const L = levelOf(save.xp).l;
   TWA.sync(UID, { apCalls: save.calls, apSaved: save.saved, apCpr: save.cpr || 0, apPerfect: save.perfect || 0, apLevel: L }).then(n => n.forEach((m, i) => setTimeout(() => toast(`🏅 Jauna medaļa!<br><span style="font-size:28px">${m.i}</span> ${TWA.title ? TWA.title(m) : m.t}`), 3600 * i + 1500))).catch(() => {}); }
 try { const s = JSON.parse(localStorage.getItem('apSave')); if (s && !ONLINE) save = Object.assign(save, s); } catch (e) {}

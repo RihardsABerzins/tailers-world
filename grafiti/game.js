@@ -830,7 +830,7 @@ function update(dt){
     if(ride.t>.45&&!ride.moved){ ride.moved=true; hidden=false; player.vx=0; player.h=0; if(ride.cb) ride.cb(); cam.x=player.x; cam.y=camY0(); }
     if(ride.t>1.0){ rideOv.classList.remove('on'); mode='world'; } }
   if(mode==='world'){
-    const dd=districtOf(player.x); if(dd!==curDist){ curDist=dd; toast(`📍 <b>${DIST_NAMES[dd]}</b> – district ${dd+1}: ${level()>=dd+1?'you may paint here, but drawings are harder and the police are stricter':'🔒 painting here needs level '+(dd+1)}`); }
+    const dd=inMetro?curDist:districtOf(player.x); if(dd!==curDist){ curDist=dd; toast(`📍 <b>${DIST_NAMES[dd]}</b> – district ${dd+1}: ${level()>=dd+1?'you may paint here, but drawings are harder and the police are stricter':'🔒 painting here needs level '+(dd+1)}`); }
     let dir=hidden?0:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     if(dir) autoT=null;
     else if(autoT&&!hidden){ const bd2=bounds(), tx2=clamp(autoT.x,bd2[0],bd2[1]), dx2=tx2-player.x; if(Math.abs(dx2)>Math.max(14,Math.abs(player.vx)*.08)) dir=Math.sign(dx2); else autoT.arrived=true; }
@@ -1106,9 +1106,9 @@ function render(){
     if(!wanted){ let b=null,bd=1e9; walls.forEach(w=>{ if(w.city===curCity&&w.cool<=0&&!locked(w)){ const d=Math.abs(w.cx-player.x); if(d>350&&d<bd){bd=d;b=w;} } }); if(b) tg.push({x:b.cx,t:'Wall (lvl '+(b.tier+1)+')',c:TIER_COL[b.tier]}); }
     if(inMetro){ tg.length=0; const tr_=metroObjs.find(o=>o.kind==='mtrain'); tg.push({x:tr_.cx,t:'Train',c:'#5aa8e8'}); tg.push({x:metroObjs[0].cx,t:'Exit',c:'#7cff8a'}); tg.push({x:metroObjs[6].cx,t:'Exit',c:'#7cff8a'}); }
     tg.forEach((t,i)=>{ const sx=SX(t.x); if(sx>70&&sx<W-70) return; const left=sx<=70, ey=H*.3+i*44, m=Math.round(Math.abs(t.x-player.x)/10);
-      ctx.save(); ctx.font='bold 14px system-ui'; const pw=Math.min(196,ctx.measureText(window.tr(`${t.t} · ${m} m`)).width+54); ctx.fillStyle='#000b'; ctx.beginPath(); ctx.roundRect(left?8:W-8-pw,ey-17,pw,34,17); ctx.fill(); ctx.strokeStyle=t.c; ctx.lineWidth=2; ctx.stroke();
+      ctx.save(); ctx.font='bold 14px system-ui'; const pw=Math.min(196,ctx.measureText(window.tr(`${t.t} · ${m} m`)).width+54); 
       ctx.fillStyle=t.c; ctx.beginPath(); if(left){ ctx.moveTo(18,ey); ctx.lineTo(32,ey-9); ctx.lineTo(32,ey+9); } else { ctx.moveTo(W-18,ey); ctx.lineTo(W-32,ey-9); ctx.lineTo(W-32,ey+9); } ctx.closePath(); ctx.fill();
-      ctx.font='bold 14px system-ui'; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillText(`${t.t} · ${m} m`,left?42:W-pw+4,ey); ctx.restore(); }); }
+      ctx.font='bold 14px system-ui'; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle='#000c'; ctx.strokeText(window.tr(`${t.t} · ${m} m`),left?42:W-pw+4,ey); ctx.fillStyle='#fff'; ctx.fillText(`${t.t} · ${m} m`,left?42:W-pw+4,ey); ctx.restore(); }); }
   // ielas josla
   if((mode==='world'||mode==='shop')&&!inMetro&&MM.ok) drawMinimap();
   else if((mode==='world'||mode==='shop')&&!inMetro){ const bw=Math.min(520,W*.55,W-40), bx=(W-bw)/2, by=H-(H>W&&isTouch?96:26);
@@ -1194,7 +1194,7 @@ addEventListener('pointermove',e=>{ mouse.x=e.clientX; mouse.y=e.clientY; });
 const panelK=()=>Math.min(1,(W-24)/720,(H-180)/440); // tikai kameras pietuvinājumam, ieejot zīmēšanā
 // Zīmēšanas kanva aizņem visu brīvo ekrānu. Koordinātas kanvā = CSS pikseļi (pielaide un līnijas biezums ekrāna pikseļos).
 const DR={x:0,y:0,w:720,h:440}; let shapeR=150, shapeBox=null, pen=null, penT=null;
-function layoutDraw(){ const land=W>H*1.15, m=8, top=Math.max(36,document.getElementById('drawTitle').offsetHeight+10)+m, /* garš virsraksts aplaužas, kanva zem tā */ el=id=>document.getElementById(id), pal=el('palette'), btns=el('drawBtns'), hint=el('drawHint');
+function layoutDraw(){ const land=W>H*1.15, m=8, top=Math.max(52,document.getElementById('drawTitle').offsetHeight+10)+m, /* garš virsraksts aplaužas, kanva zem tā */ el=id=>document.getElementById(id), pal=el('palette'), btns=el('drawBtns'), hint=el('drawHint');
   if(land){ const cw=Math.min(230,Math.max(150,W*.24)); DR.x=m; DR.y=top; DR.w=W-cw-m*3; DR.h=H-top-m;
     Object.assign(pal.style,{left:(W-cw-m)+'px',width:cw+'px',top:top+'px',height:'auto',transform:'none'});
     Object.assign(btns.style,{left:(W-cw-m)+'px',width:cw+'px',top:'auto',bottom:m+'px'}); btns.classList.add('col'); hint.style.display='none'; }
@@ -1931,7 +1931,9 @@ const guide={i:-1,t:0,p0:0};
 function startGuide(){ guide.i=0; guide.t=0; guide.p0=save.painted||0; showGuide(); }
 function showGuide(){ const el=document.getElementById('guide'); if(guide.i<0||guide.i>=GUIDE.length){ el.classList.remove('on'); return; } el.textContent=GUIDE[guide.i].t; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); buzz(10); }
 function guideTick(dt){ if(guide.i<0) return; const g=GUIDE[guide.i]; guide.t+=dt; const el=document.getElementById('guide');
-  el.style.visibility=mode==='draw'||mode==='entering'||mode==='exiting'?'hidden':'visible';
+  el.style.visibility=mode==='world'?'visible':'hidden';
+  if(!g.done&&mode!=='world') guide.t-=dt;
+  if(guide.i===1&&mode==='world'&&!GUIDE[0].done()){ guide.i=0; guide.t=0; showGuide(); return; }
   if(mode==='draw'&&guide.i===2){ const dt_=document.getElementById('drawTitle'), want=window.tr?window.tr(g.t):g.t; if(dt_.textContent!==want){ dt_.textContent=want; layoutDraw(); } }
   if(g.done?g.done():guide.t>g.time){ guide.i++; guide.t=0; if(guide.i>=GUIDE.length){ guide.i=-1; try{ localStorage.setItem('grafitiTut','1'); }catch(e){} } else ding([784,1047]); showGuide(); } }
 // pulsējoša bultiņa virs sienas, uz kuru jāiet

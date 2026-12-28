@@ -204,12 +204,12 @@ const clockTxt = () => { const m = Math.floor(clockMin()); return `${Math.floor(
 function wcStart() {
   const c = kids.filter(k => k.st === 'idle' && !k.out); if (!c.length) return; const k = pick(c);
   k.st = 'wc'; k.t = LT; k.fake = Math.random() < .45; L.wcN++; sfx('tick');
-  if (!save.wcTut) { save.wcTut = 1; banner('🚽 Kāds grib uz tualeti! Vai viņam tiešām vajag? Paskaties uzmanīgi 👀', 4500); }
+  if (!save.wcTut) { save.wcTut = 1; banner('🚽 Kāds grib uz tualeti! Vai tiešām vajag? Paskaties uzmanīgi 👀', 4500); }
 }
 function wcDecide(k, yes) {
   const good = yes !== k.fake; k.wcBtn = null;
   if (good) { L.wcOk++; save.wcOk = (save.wcOk || 0) + 1; mood(4); sfx('good'); addFx(k.x, k.y - 4.4 * k.s, yes ? '👍 Pareizi!' : '🕵️ Pieķerts šmaucoties!', '#7dffa8'); }
-  else { L.wcBad++; mood(-6); sfx('bad'); addFx(k.x, k.y - 4.4 * k.s, yes ? '😏 Viņš šmaucās!' : '😣 Viņam tiešām vajadzēja…', '#ffb0b8'); }
+  else { L.wcBad++; mood(-6); sfx('bad'); addFx(k.x, k.y - 4.4 * k.s, yes ? '😏 Tā bija šmaukšanās!' : '😣 Tiešām vajadzēja…', '#ffb0b8'); }
   if (yes) { k.st = 'idle'; k.out = LT + 10; k.ans = ''; } else { k.st = k.fake ? 'caught' : 'sad'; k.say = k.fake ? 'Labi, labi… 😅' : ''; k.back = 'idle'; k.t = LT; if (!k.fake) later(1.5, () => { if (k.st === 'sad') k.st = 'idle'; }); }
   hud();
 }
@@ -320,7 +320,7 @@ function endLesson() {
       <div class="parts"><div class="part">✅ Pareizas atbildes <b>${ok}/${QN} · +€${ok * 5}</b></div>${tot ? `<div class="part">👀 Pieķerti draiskuļi <b>${L.caught}/${tot}</b></div>` : ''}${L.wcN ? `<div class="part">🚽 Tualetes lēmumi <b>${L.wcOk}/${L.wcN}</b></div>` : ''}<div class="part">😊 Klases noskaņojums <b>${md}%</b></div></div>
       ${dayEnd ? '<div class="fact" style="text-align:center">🏠 Skolas diena beigusies! <b>+€10</b> bonuss. Rīt – jauna diena ar pilnu enerģiju.</div>' : ''}
       <div class="big">+€${money} · +${xp} XP</div>${lv1 > lv0 ? `<div class="fact" style="text-align:center">🎉 Jauns līmenis – <b>${lv1}.</b>! Jautājumi kļūs grūtāki, draiskuļi – viltīgāki.</div>` : ''}
-      ${L.wrong ? `<div class="fact">📌 Jautājumus, kuros kļūdījies, atkārtosim nākamajās stundās – tā tie labāk paliek atmiņā.</div>` : ''}
+      ${L.wrong ? `<div class="fact">📌 Jautājumus ar kļūdām atkārtosim nākamajās stundās – tā tie labāk paliek atmiņā.</div>` : ''}
       <button class="main green" id="again">${lunch ? '🍽 Pusdienu pauze' : '▶ Nākamā stunda'}</button>
       <div class="row2"><button class="main ghostB" id="other">🏫 Uz skolu</button><button class="main ghostB" id="shopB">🛍 Klase un tāfele</button></div>`);
     $('again').onclick = lunch ? lunchBreak : dayEnd ? () => { energy = 100; startLesson(); } : startLesson; if (dayEnd) energy = 100; $('other').onclick = lobby; $('shopB').onclick = () => shop(lobby);
@@ -333,7 +333,7 @@ function gradeSheet() {
   const ag = autoGrade(), cur = grade(), inL = L && L.st !== 'end';
   const back = () => { closeSheet(); if (!inL) lobby(); };
   sheet(`<div class="step">📁 Klases žurnāls</div><h2>🎓 ${cur}. klase</h2>
-    <p>Tu esi aizgājis līdz <b style="color:#ffd34d">${ag}. klasei</b>. Ja jautājumi par grūtu, izvēlies zemāku klasi – jaunus līmeņus atvērsi, spēlējot.</p>
+    <p>Atvērts līdz <b style="color:#ffd34d">${ag}. klasei</b>. Ja jautājumi par grūtu, izvēlies zemāku klasi – jaunus līmeņus atvērsi, spēlējot.</p>
     <div class="shop" style="grid-template-columns:repeat(3,1fr)">${Array.from({ length: 9 }, (_, i) => i + 1).map(n => `<button data-g="${n}" class="${n === cur ? 'own' : n > ag ? 'no' : ''}"><i>${n > ag ? '🔒' : n === cur ? '✔' : '🎓'}</i>${n}. klase<em style="font-size:11px;color:#cfd6ff">${GRADE_TXT[n]}</em></button>`).join('')}</div>
     <button class="main ghostB" id="gAuto">🔄 Automātiski (${ag}. klase)</button><button class="main" id="gOk">✔ Gatavs</button>`, back);
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const n = +b.dataset.g; if (n > ag) { toast(`🔒 ${n}. klase atvērsies, kad pacelsies līmenī`); sfx('bad'); return; }
@@ -670,17 +670,26 @@ function drawAlert(k) {
   g.fillStyle = '#fff'; g.font = `900 ${r * 1.4}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', x, by + 1);
   if (k.warn > 1.8) { g.lineWidth = 4; g.strokeStyle = '#ffd34d'; g.beginPath(); g.arc(x, by, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - tt / k.warn)); g.stroke(); }
 }
-// tualetes lūgums: burbulis ar pogām „Laist” / „Nē”
+// tualetes lūgums: burbulis ar pogām „Laist” / „Nē”; novieto tur, kur neaizsedz tāfeli un citu atbildes
 function wcBubble(k) {
   const { x, y, s } = k, f = clamp(s * .55, 13, 18); g.font = `800 ${f}px system-ui,sans-serif`;
-  const t = '🚽 Var uz tualeti?', bw = Math.max(g.measureText(t).width + 18, f * 7.4), bh = f * 3.1, cx = clamp(x, bw / 2 + 4, W - bw / 2 - 4), by = y - 3.95 * s - bh;
+  const t = '🚽 Var uz tualeti?', bw = Math.max(g.measureText(t).width + 18, 124), hb = 38, bh = f * 1.6 + hb + 10;
+  const fx0 = v => clamp(v, bw / 2 + 4, W - bw / 2 - 4);
+  const spots = [[x, y - 3.95 * s - bh], [x - 1.2 * s - bw / 2, y - 3.4 * s], [x + 1.8 * s + bw / 2, y - 3.4 * s], [x, y - 5.6 * s - bh]].map(([px, py]) => [fx0(px), py]);
+  const cover = (a, r) => Math.max(0, Math.min(a.x1, r.x1) - Math.max(a.x0, r.x0)) * Math.max(0, Math.min(a.y1, r.y1) - Math.max(a.y0, r.y0));
+  const score = ([px, py]) => { const a = { x0: px - bw / 2, x1: px + bw / 2, y0: py, y1: py + bh }, b = LY.board;
+    let v = cover(a, { x0: b.x, x1: b.x + b.w, y0: b.y, y1: b.y + b.h }) * 2 + Math.max(0, a.y1 - LY.td.y) * bw * 2;
+    for (const o of kids) if (o !== k) { if (o.bb) v += cover(a, o.bb); v += cover(a, { x0: o.x - o.s, x1: o.x + o.s, y0: o.y - 3.6 * o.s, y1: o.y - 1.5 * o.s }) * .25; }
+    return v + cover(a, { x0: x - 1.1 * s, x1: x + 1.7 * s, y0: y - 3.6 * s, y1: y }) * 3; };
+  const sc = spots.map(score), min = Math.min(...sc); if (k.wcAt == null || k.wcT !== k.t || sc[k.wcAt] > min) { k.wcAt = sc.indexOf(min); k.wcT = k.t; }
+  const [cx, by] = spots[k.wcAt];
   rr(cx - bw / 2, by, bw, bh, 12); fs('#fff6cf', 2.4); g.fillStyle = '#1d1a22'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, cx, by + f * .85);
-  const bw2 = (bw - 18) / 2, yb = by + f * 1.6, hb = f * 1.25;
+  const bw2 = (bw - 18) / 2, yb = by + f * 1.6;
   rr(cx - bw / 2 + 6, yb, bw2, hb, 8); fs('#2ecc71', 1.6); rr(cx + 3, yb, bw2, hb, 8); fs('#ff5a6a', 1.6);
-  g.fillStyle = '#fff'; g.font = `900 ${f * .85}px system-ui,sans-serif`; g.fillText('✅ Laist', cx - bw / 2 + 6 + bw2 / 2, yb + hb / 2); g.fillText('❌ Nē', cx + 3 + bw2 / 2, yb + hb / 2);
-  k.wcBtn = { y0: yb - 4, y1: yb + hb + 4, yes: [cx - bw / 2, cx], no: [cx, cx + bw / 2] };
-  const left = 1 - (LT - k.t) / 9; g.fillStyle = '#ffb020'; g.fillRect(cx - bw / 2 + 10, by + bh - 5, (bw - 20) * clamp(left, 0, 1), 3);
-  k.hit.y0 = Math.min(k.hit.y0, by - 4);
+  g.fillStyle = '#fff'; g.font = `900 ${Math.max(13, f * .85)}px system-ui,sans-serif`; g.fillText('✅ Laist', cx - bw / 2 + 6 + bw2 / 2, yb + hb / 2); g.fillText('❌ Nē', cx + 3 + bw2 / 2, yb + hb / 2);
+  k.wcBtn = { y0: yb - 6, y1: yb + hb + 8, yes: [cx - bw / 2 - 4, cx], no: [cx, cx + bw / 2 + 4] };
+  const left = 1 - (LT - k.t) / 9; g.fillStyle = '#ffb020'; g.fillRect(cx - bw / 2 + 10, by + bh - 6, (bw - 20) * clamp(left, 0, 1), 3);
+  k.hit.y0 = Math.min(k.hit.y0, by - 4); k.bb = { x0: cx - bw / 2, x1: cx + bw / 2, y0: by, y1: by + bh };
 }
 // burbuļi: atbildes, ❗, atvainošanās – zīmē pēc visiem skolēniem, lai būtu virspusē
 function drawBubble(k) {
@@ -720,7 +729,8 @@ function draw() {
   const order = LY.order || kids;
   for (const k of order) drawKid(k);
   for (const k of order) if (k.st === 'prank') prankFly(k, LT - k.t);
-  for (const k of order) drawBubble(k);
+  for (const k of order) if (k.st !== 'wc') drawBubble(k);
+  for (const k of order) if (k.st === 'wc') drawBubble(k);
   for (const k of order) if (k.st === 'plot') drawAlert(k);
   teacherDesk(); drawFx(); drawSplats();
   // nogurums: malas satumst, pie 0 – skolotājs snauž
@@ -752,11 +762,10 @@ cv.addEventListener('pointerdown', e => { e.preventDefault(); audioInit();
 // ================= Logi =================
 function sheet(html, x) { $('sheet').innerHTML = (x ? '<button class="xBtn" id="xClose" aria-label="Aizvērt">✕</button>' : '') + html; $('ov').classList.add('on'); $('sheet').scrollTop = 0; if (x) $('xClose').onclick = x; }
 function closeSheet() { $('ov').classList.remove('on'); }
-let toastT = 0; function toast(t) { const e = $('toast'), b = $('banner'); e.innerHTML = t; e.classList.add('on');
-  // ja dzeltenais padoms jau ir redzams, paziņojums parādās virs tā, nevis tam pa virsu
-  e.style.bottom = `calc(${Math.round(LY.td.h + 8 + (b.classList.contains('on') ? b.offsetHeight + 8 : 0))}px + env(safe-area-inset-bottom))`; clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3400); }
+let toastT = 0; function toast(t) { const e = $('toast'), b = $('banner'); b.classList.remove('on'); e.innerHTML = t; e.classList.add('on');
+  e.style.bottom = `calc(${Math.round(LY.td.h + 8)}px + env(safe-area-inset-bottom))`; clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 3400); }
 // padoms pazūd pats (≤5 s), lai neaizsedz priekšējās rindas atbildes
-let banT = 0; function banner(t, ms) { const e = $('banner'); clearTimeout(banT); if (!t) { e.classList.remove('on'); return; } e.innerHTML = t; e.classList.add('on'); banT = setTimeout(() => e.classList.remove('on'), Math.min(ms || 5000, 5000)); }
+let banT = 0; function banner(t, ms) { const e = $('banner'); clearTimeout(banT); if (!t) { e.classList.remove('on'); return; } $('toast').classList.remove('on'); e.innerHTML = t; e.classList.add('on'); banT = setTimeout(() => e.classList.remove('on'), Math.min(ms || 5000, 5000)); }
 const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
 let hudKey = '';
 // taimeris apakšā (atjauno katru kadru, kamēr jautājums aktīvs)
@@ -783,9 +792,9 @@ function lobby() {
   if (L) L.st = 'end'; banner('');
   const lv = tLv();
   sheet(`<div class="step">Tailers World · Skola</div><h2>🏫 Skola</h2>
-    <p>Tu esi skolotājs! Uz tāfeles ir jautājums – <b>pieskaries skolēnam ar pareizo atbildi</b>.</p>
+    <p>Tu vadi stundu! Uz tāfeles ir jautājums – <b>pieskaries skolēnam ar pareizo atbildi</b>.</p>
     <div class="fact">❗ = draiskulis! Ātri pieskaries viņam.<br>☕ Nogursti? Iedzer kafiju. 📁 Par grūtu? Mapītē izvēlies klasi.</div>
-    <div class="chips"><span>🍎 ${lv}. līmenis</span><span>🎓 ${grade()}. klase</span><span>😈 līdz ${maxBusy()} draiskuļiem</span><button id="setB">⚙ Iestatījumi</button></div>
+    <div class="chips"><span>🍎 ${lv}. līmenis</span><span>🎓 ${grade()}. klase</span><span>😈 līdz ${maxBusy()} ${maxBusy() % 10 === 1 && maxBusy() % 100 !== 11 ? 'draiskulim' : 'draiskuļiem'}</span><button id="setB">⚙ Iestatījumi</button></div>
     <div class="row2 go2"><button class="main green" id="go">🔔 Sākt stundu</button><button class="main ghostB" id="shopB">🛍 Klase un tāfele</button></div>`);
   $('go').onclick = () => { closeSheet(); intro().then(startLesson); }; $('shopB').onclick = () => shop(lobby); $('setB').onclick = () => { closeSheet(); $('gear').click(); };
 }

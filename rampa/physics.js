@@ -41,24 +41,24 @@
   const VEH = {
     plane: { i: '✈️', n: 'Lidmašīna', p: 0, m: 80, cda: .3, crashV: 8,
       slots: {
-        body: slot('🥔', 'Virsbūve', 'Kartupelis', ['Kartona kaste', 'Saplākšņa', 'Alumīnija', 'Sacīkšu', 'Reaktīvā'], 15, L => L ? { cda: lin(.38, .14, L), m: lin(28, 55, L), crashV: lin(7, 11.5, L) } : { cda: .5, m: 20, crashV: 6 }, ['🥔', '📦', '🪵', '🔩', '🏎️', '🛩️']),
-        wheel: slot('🛞', 'Riteņi', 'Nav', ['Ratiņu', 'Velo', 'Skrituļu', 'Sacīkšu', 'Gultņu'], 12, L => ({ mu: L ? expo(.045, .01, L) : .07, roll: .1 }), ['🚫', '🛒', '🚲', '🛼', '🏁', '⚙️']),
-        wing: slot('🪽', 'Spārni', 'Nav', ['Kartona', 'Saplākšņa', 'Pūķa', 'Deltaplāna', 'Planiera'], 10, L => L ? { S: lin(7.5, 13, L), ar: lin(4.8, 8, L), cd0: lin(.085, .068, L), m: lin(8, 19, L) } : { S: 0 }, ['🚫', '📦', '🪵', '🪁', '🦅', '🪽']),
-        eng: slot('🔥', 'Dzinējs', 'Nav', ['Ventilators', 'Propelleris', 'Raķete', 'Lielā raķete', 'Reaktīvais'], 50, L => L ? { T: lin(220, 1300, L), f: lin(3, 9, L), m: lin(4, 22, L) } : {}, ['🚫', '🌀', '✈️', '🚀', '🎆', '🔥']),
+        body: slot('🥔', 'Virsbūve', 'Kartupelis', ['Kartona kaste', 'Saplākšņa virsbūve', 'Alumīnija virsbūve', 'Sacīkšu virsbūve', 'Reaktīvā virsbūve'], 15, L => L ? { cda: lin(.38, .14, L), m: lin(28, 55, L), crashV: lin(7, 11.5, L) } : { cda: .5, m: 20, crashV: 6 }, ['🥔', '📦', '🪵', '🔩', '🏎️', '🛩️']),
+        wheel: slot('🛞', 'Riteņi', 'Nav', ['Ratiņu riteņi', 'Velo riteņi', 'Skrituļu riteņi', 'Sacīkšu riteņi', 'Gultņu riteņi'], 12, L => ({ mu: L ? expo(.045, .01, L) : .07, roll: .1 }), ['🚫', '🛒', '🚲', '🛼', '🏁', '⚙️']),
+        wing: slot('🪽', 'Spārni', 'Nav', ['Kartona spārni', 'Saplākšņa spārni', 'Pūķa spārni', 'Deltaplāna spārni', 'Planiera spārni'], 10, L => L ? { S: lin(7.5, 13, L), ar: lin(4.8, 8, L), cd0: lin(.085, .068, L), m: lin(8, 19, L) } : { S: 0 }, ['🚫', '📦', '🪵', '🪁', '🦅', '🪽']),
+        eng: slot('🔥', 'Dzinējs', 'Nav', ['Ventilators', 'Propelleris', 'Raķete', 'Lielā raķete', 'Reaktīvais dzinējs'], 50, L => L ? { T: lin(220, 1300, L), f: lin(3, 9, L), m: lin(4, 22, L) } : {}, ['🚫', '🌀', '✈️', '🚀', '🎆', '🔥']),
       } },
     scoot: { i: '🛴', n: 'Skūteris', p: 150, m: 70, cda: .3, crashV: 15, flips: true,
       slots: {
-        wheel: slot('🛞', 'Riteņi', 'Parastie', ['Gumijas', 'Sporta', 'Sacīkšu', 'Keramikas', 'Super'], 15, L => ({ mu: L ? expo(.025, .002, L) : .06, roll: .05 }), ['⚫', '🛞', '🏃', '🏁', '💎', '⭐']),
-        aero: slot('🪖', 'Aerodinamika', 'Stāvus', ['Pieliecies', 'Ķivere', 'Tērps', 'Aero tērps', 'Raķete'], 18, L => ({ cda: L ? lin(.2, .05, L) : .3 }), ['🧍', '🙇', '⛑️', '🥋', '🏎️', '🚀']),
-        eng: slot('🚀', 'Raķešu soma', 'Nav', ['Mazā', 'Raķete', 'Dubultā', 'Turbo', 'Super'], 70, L => L ? { T: lin(200, 650, L), f: lin(2, 5, L), m: lin(3, 8, L) } : {}, ['🚫', '🎇', '🚀', '🚀', '💥', '🌟']),
+        wheel: slot('🛞', 'Riteņi', 'Parastie', ['Gumijas riteņi', 'Sporta riteņi', 'Sacīkšu riteņi', 'Keramikas riteņi', 'Superriteņi'], 15, L => ({ mu: L ? expo(.025, .002, L) : .06, roll: .05 }), ['⚫', '🛞', '🏃', '🏁', '💎', '⭐']),
+        aero: slot('🪖', 'Aerodinamika', 'Stāvus', ['Pieliekta poza', 'Ķivere', 'Tērps', 'Aero tērps', 'Raķetes tērps'], 18, L => ({ cda: L ? lin(.2, .05, L) : .3 }), ['🧍', '🙇', '⛑️', '🥋', '🏎️', '🚀']),
+        eng: slot('🚀', 'Raķešu soma', 'Nav', ['Mazā raķete', 'Raķete', 'Dubultā raķete', 'Turboraķete', 'Superraķete'], 70, L => L ? { T: lin(200, 650, L), f: lin(2, 5, L), m: lin(3, 8, L) } : {}, ['🚫', '🎇', '🚀', '🚀', '💥', '🌟']),
       } },
     car: { i: '🚗', n: 'Mašīna', p: 500, m: 1100, cda: .8, crashV: 30, bounce: true, flips: true,
       slots: {
-        wheel: slot('🛞', 'Riteņi', 'Parastie', ['Sporta', 'Rallija', 'Bezceļu', 'Monstru', 'Lēcēju'], 50, L => ({ mu: L ? expo(.026, .008, L) : .03, roll: .02, rest: L ? lin(.34, .72, L) : .3 }), ['🛞', '🏎️', '🏁', '🛻', '👹', '🦘']),
-        aero: slot('🏁', 'Aerodinamika', 'Kaste', ['Spoilers', 'Sporta', 'Sacīkšu', 'Aero', 'Raķetes forma'], 80, L => ({ cda: L ? lin(.75, .4, L) : .8 }), ['📦', '🪽', '🚙', '🏎️', '💨', '🚀']),
+        wheel: slot('🛞', 'Riteņi', 'Parastie', ['Sporta riteņi', 'Rallija riteņi', 'Bezceļu riteņi', 'Monstru riteņi', 'Lēcēju riteņi'], 50, L => ({ mu: L ? expo(.026, .008, L) : .03, roll: .02, rest: L ? lin(.34, .72, L) : .3 }), ['🛞', '🏎️', '🏁', '🛻', '👹', '🦘']),
+        aero: slot('🏁', 'Aerodinamika', 'Kaste', ['Spoilers', 'Sporta spoilers', 'Sacīkšu spoilers', 'Aero virsbūve', 'Raķetes forma'], 80, L => ({ cda: L ? lin(.75, .4, L) : .8 }), ['📦', '🪽', '🚙', '🏎️', '💨', '🚀']),
         // mazi spārniņi sānos: nedaudz cēlējspēka (ilgāk planē), bet mašīna paliek mašīna (bez lidmašīnas vadības)
-        wing: slot('🪽', 'Spārniņi', 'Nav', ['Kartona', 'Plastmasas', 'Sporta', 'Karbona', 'Raķešu'], 60, L => L ? { Sw: lin(2, 9, L), m: lin(10, 35, L) } : {}, ['🚫', '📦', '🪁', '🏎️', '🦅', '🚀']),
-        eng: slot('💨', 'Nitro', 'Nav', ['Nitro', 'Super', 'Mega', 'Ultra', 'Raķete'], 250, L => L ? { T: lin(3000, 9000, L), f: lin(2, 5, L), m: lin(15, 35, L) } : {}, ['🚫', '💨', '🔥', '⚡', '☄️', '🚀']),
+        wing: slot('🪽', 'Spārniņi', 'Nav', ['Kartona spārniņi', 'Plastmasas spārniņi', 'Sporta spārniņi', 'Karbona spārniņi', 'Raķešu spārniņi'], 60, L => L ? { Sw: lin(2, 9, L), m: lin(10, 35, L) } : {}, ['🚫', '📦', '🪁', '🏎️', '🦅', '🚀']),
+        eng: slot('💨', 'Nitro', 'Nav', ['Nitro', 'Supernitro', 'Meganitro', 'Ultranitro', 'Raķete'], 250, L => L ? { T: lin(3000, 9000, L), f: lin(2, 5, L), m: lin(15, 35, L) } : {}, ['🚫', '💨', '🔥', '⚡', '☄️', '🚀']),
       } },
   };
   function stats(vid, sel) {

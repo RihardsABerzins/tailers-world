@@ -6,7 +6,7 @@ const THEME = [['Vecais metro', 0x6b7bb8, 0x4a5590], ['Zaļie kanāli', 0x58b887
 // Kontrolpunkti (save.tun.cp): pēc katra 10. stāva saglabā visu spēku un kartītes {f – no kura stāva turpina, s – ST_, c – kartītes, u – otas, n – mēģinājumi}.
 // Izejot – turpina no pēdējā. Zaudējot – 3 mēģinājumi no tā, tad atkāpjas par vienu kontrolpunktu. Ja kontrolpunkta vēl nav – nākamajā reizē dāvanā 1–3 kartītes (save.tun.gift).
 const CPT = 3, cpTop = () => { const c = save.tun.cp; return c && c.length ? c[c.length - 1] : null; };
-function cpSave() { const S = save.tun, f = TUN.floor, L = (S.cp || []).filter(c => c.f !== f); L.push({ f, s: Object.assign({}, ST_), c: TUN.cards.slice(), u: Object.assign({}, S.up), n: CPT }); L.sort((a, b) => a.f - b.f); S.cp = L; persist(true); setTimeout(() => { if (inTun) { sfx('win'); banner(`🚩 Kontrolpunkts! Turpināsi no ${f}. stāva`, 3500); } }, 1300); }
+function cpSave() { const S = save.tun, f = TUN.floor, L = (S.cp || []).filter(c => c.f !== f); L.push({ f, s: Object.assign({}, ST_), c: TUN.cards.slice(), u: Object.assign({}, S.up), n: CPT }); L.sort((a, b) => a.f - b.f); S.cp = L; S.best = Math.max(S.best || 0, f - 1); persist(true); setTimeout(() => { if (inTun) { sfx('win'); banner(`🚩 Kontrolpunkts! Turpināsi no ${f}. stāva`, 3500); } }, 1300); }
 // kartītes: r – retums, f – ko dara
 const CARDS = [
   { i: '⚡', t: 'Ātrā strūkla', d: 'Šauj 25% ātrāk', r: 0, f: s => s.rate *= 1.25 }, { i: '💪', t: 'Biezā krāsa', d: '+35% krāsas spēks', r: 0, f: s => s.dmg *= 1.35 }, { i: '👟', t: 'Vieglās kājas', d: 'Skrien 12% ātrāk', r: 0, f: s => s.sp *= 1.12 }, { i: '❤️', t: 'Liela sirds', d: '+1 sirds un dziedē', r: 0, f: s => { s.hpM++; s.hp = Math.min(s.hpM, s.hp + 2); } },

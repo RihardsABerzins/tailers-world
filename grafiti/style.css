@@ -9,7 +9,7 @@
   #result{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none;z-index:41;background:#12111ce8;border:2px solid #ffd34d88;border-radius:18px;padding:10px 14px 12px;text-align:center;width:min(300px,86vw);transition:opacity .25s,transform .25s;box-shadow:0 10px 40px #0009}
   #guide{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px);width:min(360px,90vw);background:#ffd34d;color:#1a1400;font-weight:800;font-size:17px;line-height:1.35;padding:12px 16px;border-radius:16px;text-align:center;z-index:36;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 8px 30px #0008}
   #guide.on{opacity:1;transform:translateX(-50%)}
-  @media (orientation:portrait){ #guide{top:auto;bottom:calc(112px + env(safe-area-inset-bottom))} }
+  @media (orientation:portrait){ #guide{top:calc(136px + env(safe-area-inset-top));font-size:15px;padding:9px 14px} } /* augšā, lai neaizsedz minikarti */
   #result.on{opacity:1;transform:translateX(-50%) scale(1)}
   #result .rs{font-size:40px;line-height:1;letter-spacing:4px}
   #result .rs i{font-style:normal;color:#444;display:inline-block}
@@ -81,7 +81,8 @@
   .psBig{font-size:36px;font-weight:900;letter-spacing:3px;color:#fff;white-space:nowrap}
   .psSmall{font-size:15px;color:#ffd0d4;margin-top:2px}
   @keyframes psFlash{from{border-color:#ff4d5e;box-shadow:0 0 28px #ff4d5e88}to{border-color:#4d8bff;box-shadow:0 0 28px #4d8bff88}}
-  #player{position:fixed;right:12px;top:124px;z-index:12;display:flex;align-items:center;gap:6px;background:#000a;border:1px solid #fff2;border-radius:14px;padding:6px 10px;backdrop-filter:blur(4px);max-width:380px}
+  #player{position:fixed;right:12px;top:124px;z-index:12;display:flex;align-items:center;gap:6px;background:#000a;border:1px solid #fff2;border-radius:14px;padding:6px 10px;backdrop-filter:blur(4px);max-width:calc(100vw - 24px)}
+  #pInfo{flex:none}
   body.touch #player{top:12px}
   #player button{background:#fff2;color:#fff;padding:4px 9px;font-size:15px;border-radius:8px}
   #pInfo{display:flex;flex-direction:column;gap:3px;min-width:0}
@@ -187,3 +188,31 @@ input,textarea,[contenteditable]{-webkit-user-select:text!important;user-select:
 .repCard canvas{width:100%;height:auto;border-radius:6px;display:block}
 .repBy{font-size:13px;color:#dde;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .repB{display:flex;gap:6px}.repB button{flex:1;min-height:44px;padding:6px 8px;font-size:14px}.repB button[data-rm]:not(:only-child){flex:0 0 48px}
+
+/* skāriena laukumi vismaz 48 px */
+body.touch #player button{min-width:48px;min-height:48px}
+body.touch #player{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 72px)}
+body.touch .overlay button:not(.sw):not(.lk),body.touch .overlay a.sec{min-height:48px;box-sizing:border-box;vertical-align:top}
+body.touch .overlay a.sec{line-height:32px}
+body.touch #bWipe{min-height:48px}
+body.touch #inv button{min-height:48px;min-width:48px}
+body.touch .repB button{min-height:48px}
+body.touch .lk{width:48px;height:48px} body.touch .lk .lkc{width:40px;height:40px}
+body.touch .sw{position:relative} body.touch .sw::after{content:'';position:absolute;inset:-8px}
+/* „Aizvērt” / „Gatavs” vienmēr redzams */
+#shop #shopClose{display:block;width:100%;position:sticky;bottom:-10px;z-index:3;min-height:48px;margin-top:10px;font-size:17px;box-shadow:0 0 0 10px #1e2027}
+/* zīmēšanas virsraksts nesākas zem 🌍 */
+#drawTitle{padding:0 10px 0 62px}
+@media (orientation:portrait) and (max-width:760px){ body.touch #clock{top:64px} body.touch #policeSign{top:108px} }
+/* horizontāli: logi sākas aiz 🌍 pogas */
+@media (orientation:landscape) and (max-height:520px){
+  #shopOv,#tpOv,#pauseOv,#lootOv{padding-left:64px;box-sizing:border-box}
+  #shop,#tp,#pauseBox{width:min(760px,100% - 8px);max-height:94vh;box-sizing:border-box} }
+
+@media (orientation:landscape) and (max-height:520px){ #guide{top:calc(44px + env(safe-area-inset-top));font-size:15px;padding:8px 14px} }
+/* platā ekrānā pamācība zem pulksteņa, mūzikas josla zem tās, lai nepārklājas */
+@media (min-width:1000px) and (min-height:521px) and (orientation:landscape){ #guide{top:82px;width:max-content;max-width:min(520px,calc(100vw - 600px));box-sizing:border-box} body:not(.touch) #player{top:134px} }
+/* datorā stāvus logā mūzikas josla ir zem pulksteņa – pamācība zem tās */
+@media (orientation:portrait){ body:not(.touch) #guide{top:calc(204px + env(safe-area-inset-top))} }
+/* planšetē stāvus atvērtā mūzikas josla nedrīkst aizsegt naudas kartīti */
+@media (orientation:portrait) and (min-width:700px){ body.touch #player{max-width:calc(100vw - 300px)} }
