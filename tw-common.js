@@ -82,7 +82,7 @@
   // Tiešsaiste visās spēlēs: online/{uid} (redz admins un moderatori) + playing/{spēle}/{uid} (redz visi ielogotie –
   // „👥 Kas vēl spēlē”: tikai iesauka, līmenis, medaļu skaits un īss statuss). info: {game, where, name, nick, lv}.
   const GAMEKEY = (location.pathname.split('/').filter(Boolean)[0] || '').replace(/\.html$/, '');
-  TW.GAMES = { grafiti: ['🎨', 'Graffiti'], 'atra-palidziba': ['🚑', 'Ātrā palīdzība'], skola: ['🏫', 'Skola'], rampa: ['🚀', 'Mega rampa'], pasaule: ['🌍', 'Tailerija'] };
+  TW.GAMES = { grafiti: ['🎨', 'Graffiti'], 'atra-palidziba': ['🚑', 'Ātrā palīdzība'], skola: ['🏫', 'Skola'], rampa: ['🚀', 'Mega rampa'], ripo: ['🔮', 'Ripo!'], pasaule: ['🌍', 'Tailerija'] };
   let myMedals = 0;
   TW.heartbeat = (uid, info) => {
     const ref = db.ref('online/' + uid), pref = TW.GAMES[GAMEKEY] ? db.ref('playing/' + GAMEKEY + '/' + uid) : null;

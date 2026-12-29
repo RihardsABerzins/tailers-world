@@ -6,7 +6,7 @@
 // Ar 50 medaļām vārds sarkani spīd, ar 100 – zili (TW.nameHTML / spēles vārda zīme).
 (function(){
   const A = window.TWA = { owned: null, uid: null };
-  A.GROUPS = [{ g: 'profils', t: '👤 Profils un draugi' }, { g: 'grafiti', t: '🎨 Graffiti RPG' }, { g: 'ap', t: '🚑 Ātrā palīdzība' }, { g: 'skola', t: '🏫 Skola' }, { g: 'rampa', t: '🛫 Mega rampa' }, { g: 'pasaule', t: '🌍 Tailerija' }];
+  A.GROUPS = [{ g: 'profils', t: '👤 Profils un draugi' }, { g: 'grafiti', t: '🎨 Graffiti RPG' }, { g: 'ap', t: '🚑 Ātrā palīdzība' }, { g: 'skola', t: '🏫 Skola' }, { g: 'rampa', t: '🛫 Mega rampa' }, { g: 'ripo', t: '🔮 Ripo!' }, { g: 'pasaule', t: '🌍 Tailerija' }];
   const L = A.LIST = [];
   const add = (g, id, i, t, te, d, de, ok) => L.push({ g, id, i, t, te, d, de, ok });
   // Pakāpju medaļas: rows = [[skaits, ikona, nosaukums, nosaukums EN, id?]]
@@ -60,6 +60,14 @@
     n => n === 3 ? 'Klasē 3 rotājumi vai tāfeles' : 'Visi rotājumi un visas tāfeles', n => `${n} classroom items`);
   tiers('skola', 'skLevel', 'sklv', [[5, '📏', 'Skolotājs', 'Teacher'], [10, '🧑‍🏫', 'Vecākais skolotājs', 'Senior teacher'], [20, '🏛️', 'Direktors', 'Principal']],
     n => `Sasniedzi ${n}. līmeni skolā`, n => `Reached level ${n} in the school game`);
+
+  // ---- Ripo! (ctx: roLv – izieti līmeņi, roSt – zvaigznes, roGo – laika zvaigznes, roCo – monētas) ----
+  tiers('ripo', 'roLv', 'rol', [[1, '🔮', 'Pirmā ripošana', 'First roll'], [8, '🌿', '8 līmeņi', '8 levels'], [16, '🧊', '16 līmeņi', '16 levels'], [32, '🌌', 'Līdz zvaigznēm', 'To the stars']],
+    n => n === 1 ? 'Aizripo līdz finišam' : `Izej ${n} līmeņus spēlē Ripo!`, n => `Finish ${n} level${n > 1 ? 's' : ''} in Ripo!`);
+  tiers('ripo', 'roSt', 'ros', [[24, '⭐', '24 zvaigznes', '24 stars'], [60, '🌟', '60 zvaigznes', '60 stars'], [96, '👑', 'Visas zvaigznes', 'Every star']],
+    n => `Savāc ${n} zvaigznes spēlē Ripo!`, n => `Collect ${n} stars in Ripo!`);
+  tiers('ripo', 'roGo', 'rog', [[10, '💨', 'Ātrā bumba', 'Fast ball'], [32, '🏆', 'Visātrākā bumba', 'Fastest ball']],
+    n => `Saņem ${n} laika zvaigznes`, n => `Earn ${n} time stars`);
 
   // ---- Mega rampa (ctx: rpFlights, rpPlane, rpLandP, rpScoot, rpLandS, rpFlip, rpCar, rpRoof, rpCrash, rpBird, rpLevel; attālumi metros) ----
   tiers('rampa', 'rpFlights', 'rpf', [[1, '🛫', 'Pirmais lēciens', 'First jump'], [25, '🎢', '25 lēcieni', '25 jumps'], [100, '🏗️', '100 lēcieni', '100 jumps']],
