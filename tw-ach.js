@@ -6,7 +6,7 @@
 // Ar 50 medaļām vārds sarkani spīd, ar 100 – zili (TW.nameHTML / spēles vārda zīme).
 (function(){
   const A = window.TWA = { owned: null, uid: null };
-  A.GROUPS = [{ g: 'profils', t: '👤 Profils un draugi' }, { g: 'grafiti', t: '🎨 Graffiti RPG' }, { g: 'ap', t: '🚑 Ātrā palīdzība' }, { g: 'skola', t: '🏫 Skola' }, { g: 'rampa', t: '🛫 Mega rampa' }, { g: 'ripo', t: '🔮 Ripo!' }, { g: 'pasaule', t: '🌍 Tailerija' }];
+  A.GROUPS = [{ g: 'profils', t: '👤 Profils un draugi' }, { g: 'grafiti', t: '🎨 Graffiti RPG' }, { g: 'ap', t: '🚑 Ātrā palīdzība' }, { g: 'skola', t: '🏫 Skola' }, { g: 'rampa', t: '🛫 Mega rampa' }, { g: 'ripo', t: '🔮 Ripo!' }, { g: 'lido', t: '🐥 Lido' }, { g: 'pasaule', t: '🌍 Tailerija' }];
   const L = A.LIST = [];
   const add = (g, id, i, t, te, d, de, ok) => L.push({ g, id, i, t, te, d, de, ok });
   // Pakāpju medaļas: rows = [[skaits, ikona, nosaukums, nosaukums EN, id?]]
@@ -68,6 +68,14 @@
     n => `Savāc ${n} zvaigznes spēlē Ripo!`, n => `Collect ${n} stars in Ripo!`);
   tiers('ripo', 'roGo', 'rog', [[10, '💨', 'Ātrā bumba', 'Fast ball'], [32, '🏆', 'Visātrākā bumba', 'Fastest ball']],
     n => `Saņem ${n} laika zvaigznes`, n => `Earn ${n} time stars`);
+
+  // ---- Lido (ctx: plGa – tālākais logs, plCo – monētas, plRu – lidojumi) ----
+  tiers('lido', 'plGa', 'plg', [[10, '🐥', 'Pirmie spārni', 'First wings'], [50, '🍬', 'Saldais lidojums', 'Sweet flight'], [100, '💯', 'Simts logu', 'A hundred windows'], [250, '🏰', 'Līdz mākoņu pilij', 'Up to the cloud castle'], [500, '🌙', 'Nakts lidotājs', 'Night flyer'], [999, '👑', 'Visi 999 logi', 'All 999 windows']],
+    n => `Tiec līdz ${n}. logam`, n => `Reach window ${n}`);
+  tiers('lido', 'plCo', 'plc', [[100, '💰', '100 monētas gaisā', '100 coins in the air'], [500, '💎', '500 monētas gaisā', '500 coins in the air']],
+    n => `Savāc ${n} monētas spēlē Lido`, n => `Collect ${n} coins in Lido`);
+  tiers('lido', 'plRu', 'plr', [[25, '🪶', '25 lidojumi', '25 flights'], [100, '🦉', '100 lidojumi', '100 flights']],
+    n => `Palido ${n} reizes spēlē Lido`, n => `Fly ${n} times in Lido`);
 
   // ---- Mega rampa (ctx: rpFlights, rpPlane, rpLandP, rpScoot, rpLandS, rpFlip, rpCar, rpRoof, rpCrash, rpBird, rpLevel; attālumi metros) ----
   tiers('rampa', 'rpFlights', 'rpf', [[1, '🛫', 'Pirmais lēciens', 'First jump'], [25, '🎢', '25 lēcieni', '25 jumps'], [100, '🏗️', '100 lēcieni', '100 jumps']],

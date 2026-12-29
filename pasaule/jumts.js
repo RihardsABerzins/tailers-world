@@ -1,0 +1,27 @@
+// jumts.js – Ripo! ieeja paslēpta uz zemās mājas jumta kvartālā starp laukumu un tirgu (kvartāls 1,2). Kāpnes ir pagalmā gar mājas sienu; no ielas redzama tikai zaļa bumbiņa,
+// kas ik pa brīdim izripo no pagalma. Pirmo reizi uzkāpjot: save.ripoF = 1 → Ripo! parādās kartē, minikartē un komandas spēlēs.
+const JR = { cx: 48, cz: 96, H: 7.02, x: 61, z: 90.4, x0: 54.95, x1: 56.52, z0: 101.4, n: 14, dz: .6, b: null, t: 0, w: 0 };
+JR.dy = JR.H / JR.n; JR.zt = JR.z0 - JR.n * JR.dz; // zt – kāpņu augša (tur sākas laukumiņš)
+function jrBuild() { const { x0, x1, z0, n, dz, dy, H: h, zt } = JR, xm = (x0 + x1) / 2, w = x1 - x0, G_ = 0x35d07a, L_ = 0xc98d5a, D_ = 0xa86f42;
+  for (let i = 0; i < n; i++) { const y = (i + 1) * dy, z = z0 - (i + .5) * dz; block(i % 2 ? L_ : 0xd79c68, xm, 0, z, w, y, dz); prim('box', 0xf3d9b8, xm, y + .01, z + dz * .36, [w, .05, .14]); prim('box', D_, x0 + .06, y + .45, z, [.1, .9, .1]); }
+  const len = n * dz, a = Math.atan2(h, len); prim('box', G_, x0 + .06, h / 2 + dy / 2 + .92, z0 - len / 2, [.14, .14, Math.hypot(h, len)], [a, 0, 0]);
+  // augšējais laukumiņš: no kāpnēm uz jumtu
+  const px1 = 57.4, pz0 = zt - 1.9; block(L_, (x0 + px1) / 2, 0, (zt + pz0) / 2, px1 - x0, h, zt - pz0); prim('box', 0xf3d9b8, (x0 + px1) / 2, h + .012, (zt + pz0) / 2, [px1 - x0, .03, zt - pz0]);
+  for (const [X, Z, sx, sz] of [[x0 + .06, (zt + pz0) / 2, .12, zt - pz0], [(x0 + px1) / 2, pz0 + .06, px1 - x0, .12]]) { prim('box', G_, X, h + .92, Z, [sx + .02, .14, sz + .02]); prim('box', D_, X, h + .5, Z, [sx * .8, .08, sz]); solid(X - sx / 2, X + sx / 2, Z - sz / 2, Z + sz / 2, h + 1, h, { thin: 1 }); } for (const [X, Z] of [[x0 + .06, zt - .1], [x0 + .06, pz0 + .06], [px1 - .1, pz0 + .06]]) prim('box', D_, X, h + .45, Z, [.12, .9, .12]);
+  // jumta stūrītis: rotaļu sliede ar bumbu, attēls un aplis
+  const X = JR.x, Z = JR.z; prim('cyl', 0x2a2140, X, h + .04, Z, [2.3, .08, 2.3]); prim('cyl', 0xf4efe2, X, h + .06, Z, [2.1, .08, 2.1]);
+  for (const s of [-1, 1]) { prim('box', 0x3a2f52, 62.75, h + 1.5, Z + s * 1.75, [.16, 3, .16]); solid(62.6, 62.9, Z + s * 1.75 - .15, Z + s * 1.75 + .15, h + 3, h, { thin: 1 }); } prim('box', 0x2a2140, 62.75, h + 1.95, Z, [.14, 2.3, 3.6]); solid(62.65, 62.85, Z - 1.8, Z + 1.8, h + 3.1, h + .7, { thin: 1 });
+  // koka grīda jumta padziļinājumā un lampiņu virtenes
+  for (const [a, b, c, d] of [[57.6, 62.82, 87.92, 94.5], [56.92, 62.8, 95.36, 100.1]]) for (let i = 0, n_ = 9; i < n_; i++) { const q = (d - c) / n_; prim('box', i % 2 ? 0xd79c68 : 0xc98d5a, (a + b) / 2, h - .25, c + q * (i + .5), [b - a, .48, q - .03]); }
+  for (const [x, z, zz] of [[57.75, 88.05, Z - 1.75], [57.75, 94.35, Z + 1.75]]) { prim('box', 0x3a2f52, x, h + 1.25, z, [.12, 2.5, .12]); solid(x - .1, x + .1, z - .1, z + .1, h + 2.5, h, { thin: 1 }); for (let i = 1; i < 10; i++) { const u = i / 10; prim('ico0', [0xffd34d, 0xff5c8a, 0x5ec8ff, 0x7ee06a][i % 4], lerp(x, 62.7, u), h + lerp(2.45, 3, u) - Math.sin(u * Math.PI) * .55, lerp(z, zz, u), .11); } }
+  portal('ripo', X, Z, h); }
+window.jrInit = () => { const h = JR.H, p = GAMES.ripo; const mt = new T3.MeshBasicMaterial({ color: 0xffffff }); new T3.TextureLoader().load('../ripo/cover.webp', t => { t.encoding = T3.sRGBEncoding; t.anisotropy = 4; mt.map = t; mt.needsUpdate = true; }); const pic = new T3.Mesh(new T3.PlaneGeometry(3.3, 2.06), mt); pic.rotation.y = -Math.PI / 2; pic.position.set(62.66, h + 1.95, JR.z); scene.add(pic);
+  JR.b = mesh(bake([['sph', 0x35d07a, [0, 0, 0], .3], ['cyl', 0xf4fff8, [0, 0, 0], [.306, .1, .306]]]), CGLOW); JR.b.visible = false; scene.add(JR.b);
+  PLACES.push({ i: p.i, t: p.t, x: JR.x - 2.2, z: JR.z, y: h, ry: Math.PI / 2, cond: () => !!save.ripoF }); TICKS.push(jrTick); };
+// bumbiņas ceļš: [x, y, z] – pa kāpnēm, tad pa pagalmu ārā uz alejas pusi
+const JRW = (() => { const xm = (JR.x0 + JR.x1) / 2, L = [[58.4, JR.H, JR.zt - 1], [xm, JR.H, JR.zt - .8]]; for (let i = JR.n - 1; i >= 0; i--) L.push([xm, (i + 1) * JR.dy, JR.z0 - (i + .5) * JR.dz, 1]); L.push([xm, 0, JR.z0 + .5, 1], [xm - 1, 0, 103.2], [46, 0, 104.3], [38, 0, 104.65], [31, 0, 104.65]); let s = 0; L.forEach((p, i) => { if (i) s += Math.hypot(p[0] - L[i - 1][0], p[2] - L[i - 1][2]); p.s = s; }); L.len = s; return L; })();
+function jrTick(dt) { if (inTun) return; const h = JR.H, near = Math.hypot(me.x - JR.x, me.z - JR.z);
+  if (!save.ripoF && near < 5.5 && Math.abs(me.y - h) < 1.6 && !me.glide) { save.ripoF = 1; sfx('win'); poof(JR.x, h + 1.2, JR.z, 0x35d07a, 34); bigTxt('🔮 Atradi Ripo!'); walletAdd(25); addXp(60); setTimeout(() => toast('Ripo! tagad ir arī kartē. Uz jumtu var tikt ar vienu pogu.'), 1500); hudDirty(); persist(); flush(); }
+  const b = JR.b; if (near > 95) { b.visible = false; return; }
+  JR.t += dt; const T_ = 13, k = JR.t % T_, d = k * 4.2; if (d >= JRW.len) { b.visible = false; return; } let i = 1; while (JRW[i].s < d) i++; const p = JRW[i - 1], q = JRW[i], u = (d - p.s) / Math.max(.001, q.s - p.s), x = lerp(p[0], q[0], u), z = lerp(p[2], q[2], u), hop = q[3] ? Math.sin(u * Math.PI) * .22 : 0;
+  b.visible = true; b.position.set(x, (q[3] ? lerp(p[1], q[1], u * u) : lerp(p[1], q[1], u)) + .32 + hop, z); const v = 4.2 * dt / .3, dx = q[0] - p[0], dz = q[2] - p[2], L = Math.hypot(dx, dz) || 1; b.rotateOnWorldAxis(JR.ax || (JR.ax = new T3.Vector3()), 0); JR.ax.set(dz / L, 0, -dx / L); b.rotateOnWorldAxis(JR.ax, v); b.scale.setScalar(Math.min(1, (JRW.len - d) / 2, d / .6 + .01)); }

@@ -20,7 +20,7 @@ const UN = [
   [15, '🍦', 'Karalis Plombīrs', 'Met pikas, līdz milzu saldējums izkūst', 'Karalis Plombīrs'],
   [20, '🪪', 'Autoskola', 'Nokārto eksāmenu un drīksti vadīt auto', 'Autoskola'] ];
 const PLV = {}; UN.forEach(u => [].concat(u[4] || []).forEach(t => PLV[t] = u[0])); Object.assign(PLV, { 'NESPIED!': 3, 'Salūta pults': 3 });
-const pOpen = p => lvOk(PLV[p.t] || 1);
+const pOpen = p => lvOk(PLV[p.t] || 1) && (!p.cond || p.cond()); /* cond – vieta vēl nav atrasta */
 // iekārtas, kam vajag līmeni, un notikumi (questEvent), kas bez tām nav izdarāmi
 const FE = { rq: 6, farm: 7, day: 8, story: 10, pal: 8, chest: 6, ride: 12, build: 14 }, fOk = k => lvOk(FE[k]);
 const EVL = { harvest: 7, water: 7, jobs: 9, fish: 9, freed: 8, obby: 13, wave: 12, talk: 6, wc: 6, bin: 6, drink: 6, foto: 3, plombirs: 15, tel: 8, rq: 6, sock: 10, hens: 4, snowmen: 4, moles: 3, floor: 3, cannon: 5, target: 5, izliekas: 5, kartupelis: 5, bumba: 5, krums: 12, skrejiens: 11, pal: 8, esc: 8, golf: 2, ace: 2, goals: 5, sumo: 2, hatch: 11 }, evOk = k => lvOk(EVL[k] || 1);

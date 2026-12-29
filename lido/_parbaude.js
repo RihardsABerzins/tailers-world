@@ -1,0 +1,8 @@
+// node lido/_parbaude.js – automātiskais spēlētājs: vai katru no 40 posmiem var izlidot un cik bieži to izdara labs / parasts / iesācējs
+const vm = require('vm'), fs = require('fs'); vm.runInThisContext(fs.readFileSync(__dirname + '/lido.js', 'utf8') + ';globalThis.PL=PL');
+const N = +process.argv[2] || 100, KIND = [['ideāls', 0, .02], ['labs', .8, .06], ['parasts', 1.4, .09], ['iesācējs', 2.1, .12]]; let bad = 0;
+console.log('posms                               logs  ātrums   ideāls  labs  parasts  iesācējs (izlido visus 25 | vidēji)');
+for (let st = 0; st < PL.SN; st++) { const I = PL.info(st), q = PL.rule(st * 25 + 12), len = I.b - I.a + 1, o = KIND.map(([t, er, lag]) => { const R = []; for (let i = 0; i < N; i++) { const S = PL.play(st, { seed: i * 31 + 7 + st, er, lag, max: len }); R.push(S.sc - S.n0); } R.sort((a, b) => a - b); return [R.filter(x => x >= len).length / N, R[N >> 1]]; }); if (o[0][0] < .93) bad++;
+  console.log(`${String(st + 1).padStart(2)}. ${I.t.padEnd(31)} ${q.gap.toFixed(2)}  ${q.sp.toFixed(2)}   ` + o.map(x => `${String(Math.round(x[0] * 100)).padStart(3)}%|${String(x[1]).padStart(2)}`).join('  ')); }
+{ let w = 0; for (let i = 0; i < 12; i++) { const S = PL.play(39, { seed: i + 50, er: 0, lag: .02 }); if (S.won && S.sc === 999) w++; } console.log('pēdējais posms līdz 999. logam:', w, 'no 12'); if (w < 10) bad++; const a = []; for (let i = 0; i < 12; i++) a.push(PL.play(0, { seed: i + 900, er: 0, lag: .02 }).sc); a.sort((x, y) => x - y); console.log('ideāls bez apstājas no 1. loga:', a[0], a[6], a[11]); }
+console.log(bad ? `SLIKTI: ${bad}` : 'VISS LABI');

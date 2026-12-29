@@ -23,9 +23,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js?v=4"></script>
 <script>window.twIsAdmin=window.twIsAdmin||(()=>false);</script>
-<script src="tw-common.js?v=19"></script>
+<script src="tw-common.js?v=20"></script>
 <script src="tw-social.js?v=4"></script>
-<script src="tw-ach.js?v=15"></script>
+<script src="tw-ach.js?v=16"></script>
 <style>
   /* spēļu lapas stils: liela bilde, treknie burti ar kontūru, krāsainas joslas ar viļņotu malu, "taustāmas" pogas */
   :root{--navy:#0d1326;--card:#161d35;--soft:#ffffff12;--text:#f4f7ff;--muted:#a9b3d4;--blue:#1f8bff;--sky:#3aa0ff;--yellow:#ffc933;--green:#22b66c;--red:#ff5a6a;--ink:#14204a;
@@ -105,6 +105,7 @@
   .white{background:#fff}
 
   /* ielogošanās */
+  .tries{display:none;flex-wrap:wrap;gap:12px;margin-bottom:22px}.tries .tryit{display:flex;flex:1 1 300px;margin:0}
   .tryit{display:none;align-items:center;gap:14px;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:10px 16px 10px 10px;margin-bottom:22px;text-decoration:none}.tryit:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}.tryit img{width:112px;aspect-ratio:8/5;object-fit:cover;border-radius:12px;flex:none}.tryit b{display:block;font-size:19px;font-weight:900;line-height:1.15}.tryit small{display:block;font-weight:700;font-size:14px;color:#3c4a78;margin-top:3px}.tryit .tri{margin-left:auto;flex:none;width:0;height:0;border-left:18px solid var(--ink);border-top:12px solid transparent;border-bottom:12px solid transparent}
   .auth{display:none;grid-template-columns:1fr;gap:14px}
   .authBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -240,7 +241,7 @@
 <section class="band b-blue"><div class="in">
   <div class="invbanner" id="invBanner"></div>
 
-  <a class="tryit" id="tryRipo" href="ripo/index.html"><img src="ripo/cover.webp?v=1" alt=""><span><b>Pamēģini bez konta</b><small>Ripo! – sver telefonu un ripini bumbu</small></span><i class="tri"></i></a>
+  <div class="tries" id="tryRipo"><a class="tryit" href="lido/index.html"><img src="lido/cover.webp?v=1" alt=""><span><b>Pamēģini bez konta</b><small>Lido – spied un izlido cauri 999 logiem</small></span><i class="tri"></i></a><a class="tryit" href="ripo/index.html"><img src="ripo/cover.webp?v=1" alt=""><span><b>Pamēģini bez konta</b><small>Ripo! – sver telefonu un ripini bumbu</small></span><i class="tri"></i></a></div>
 
   <div class="auth" id="auth">
     <h2 class="fat">Ienāc spēlē</h2>
@@ -323,7 +324,7 @@
 <section class="band b-navy">
   <h2 class="fat in">Ko darīt Tailerijā?</h2>
   <div class="shots">
-    <figure class="shot"><img src="pasaule/intro/2.webp" alt=""><figcaption>Spēles laukumā<small>Graffiti, Ripo!, rampa, Skola un 112</small></figcaption></figure>
+    <figure class="shot"><img src="pasaule/intro/2.webp" alt=""><figcaption>Spēles laukumā<small>Graffiti, Lido, rampa, Skola un 112. Ripo! ir noslēpts uz jumta</small></figcaption></figure>
     <figure class="shot"><img src="pasaule/intro/3.webp" alt=""><figcaption>Sava ferma<small>Iesēj, laisti, novāc ražu</small></figcaption></figure>
     <figure class="shot"><img src="pasaule/intro/5.webp" alt=""><figcaption>Mīluļi<small>Izšķil olu – draugs skries līdzi</small></figcaption></figure>
     <figure class="shot"><img src="pasaule/intro/4.webp" alt=""><figcaption>Mini spēles<small>Krāj XP un atver jaunas lietas</small></figcaption></figure>
