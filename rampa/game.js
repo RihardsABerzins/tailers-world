@@ -805,12 +805,12 @@ function renderShop() {
 }
 function wireShop() { const sh = $('shop');
   sh.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { save.veh = b.dataset.v; persist(); setVehicle(); renderShop(); sfx('tick'); });
-  const bv = $('buyV'); if (bv) bv.onclick = () => { const V = VEH[save.veh]; if (wallet < V.p) { toast(`💰 Vēl €${V.p - wallet}`); sfx('bad'); return; } walletAdd(-V.p); save.own[save.veh] = { wheel: 0, aero: 0, eng: 0 }; persist(); setVehicle(); renderShop(); sfx('win'); };
+  const bv = $('buyV'); if (bv) bv.onclick = () => { const V = VEH[save.veh]; if (wallet < V.p) { toast(`💰 Vēl €${V.p - wallet}`); sfx('bad'); return; } if (!TW.buyOk(V.p, wallet, V.n || V.t, bv, { i: V.i })) return; walletAdd(-V.p); save.own[save.veh] = { wheel: 0, aero: 0, eng: 0 }; persist(); setVehicle(); renderShop(); sfx('win'); };
   sh.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { own(save.veh)['u_' + b.dataset.k] = +b.dataset.l; persist(); setVehicle(); renderShop(); sfx('tick'); });
   sh.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const k = b.dataset.buy;
-    if (k === 'ramp') { const rn = RAMPS[save.ramp + 1]; if (wallet < rn.p) { toast(`💰 Vēl €${rn.p - wallet}`); sfx('bad'); return; } walletAdd(-rn.p); save.ramp++; persist(); buildRamp(RAMPS[save.ramp].h); setVehicle(); renderShop(); sfx('win'); return; }
+    if (k === 'ramp') { const rn = RAMPS[save.ramp + 1]; if (wallet < rn.p) { toast(`💰 Vēl €${rn.p - wallet}`); sfx('bad'); return; } if (!TW.buyOk(rn.p, wallet, 'augstāka rampa', b, { i: '🎢' })) return; walletAdd(-rn.p); save.ramp++; persist(); buildRamp(RAMPS[save.ramp].h); setVehicle(); renderShop(); sfx('win'); return; }
     const o = own(save.veh), S = VEH[save.veh].slots[k], nx = S.lv[(o[k] || 0) + 1]; if (wallet < nx.p) { toast(`💰 Vēl €${nx.p - wallet}`); sfx('bad'); return; }
-    walletAdd(-nx.p); o[k] = (o[k] || 0) + 1; o['u_' + k] = o[k]; persist(); setVehicle(); renderShop(); sfx('win'); });
+    if (!TW.buyOk(nx.p, wallet, `${S.n}, ${(o[k] || 0) + 1}. līmenis`, b, { i: nx.i || S.i })) return; walletAdd(-nx.p); o[k] = (o[k] || 0) + 1; o['u_' + k] = o[k]; persist(); setVehicle(); renderShop(); sfx('win'); });
   const g = $('go'); if (g) g.onclick = () => go(); }
 
 // ================= Kamera un kadrs =================

@@ -601,7 +601,7 @@ function heliShop() { const can = wallet >= HELI_PRICE;
     <div class="fact" style="text-align:center"><div style="font-size:54px">🚁</div><b class="gold" style="font-size:26px">€${HELI_PRICE}</b><br>Tev ir €${wallet}${can ? ' ✅' : ` – vēl jānopelna €${HELI_PRICE - wallet}`}</div>
     <button class="main" id="hBuy" ${can ? '' : 'disabled'}>🚁 Pirkt helikopteru</button><button class="main ghostB" id="hNo">Vēlāk</button>`);
   $('hNo').onclick = closeSheet;
-  $('hBuy').onclick = () => { if (wallet < HELI_PRICE) return; walletAdd(-HELI_PRICE); save.heli = true; persist(); closeSheet(); sfx('win'); heliBtn(); toast('🚁 Helikopters ir tavs! Spied 🚁, lai paceltos.'); }; }
+  $('hBuy').onclick = () => { if (wallet < HELI_PRICE || !TW.buyOk(HELI_PRICE, wallet, 'Glābšanas helikopters', $('hBuy'), { i: '🚁' })) return; walletAdd(-HELI_PRICE); save.heli = true; persist(); closeSheet(); sfx('win'); heliBtn(); toast('🚁 Helikopters ir tavs! Spied 🚁, lai paceltos.'); }; }
 function toggleHeli() {
   if (!amb.heli && Math.abs(amb.v) > 80) { toast('Vispirms apstājies'); return; }
   if (amb.heli && blocks.some(b => amb.x > b.x0 && amb.x < b.x1 && amb.y > b.y0 && amb.y < b.y1)) { toast('🚁 Nolaidies uz ielas, ne uz mājas!'); return; }

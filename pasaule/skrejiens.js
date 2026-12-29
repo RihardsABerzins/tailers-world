@@ -1,5 +1,5 @@
 // skrejiens.js – „Lielais zvēru skrējiens” (SKR): jāj uz sava (milzīga) mīluļa pa ovālu pret trim zvēriem. Kustība pa līkni (s – metri, u – uz āru no centra). Uzvaras audzē mīluļa līmeni.
-const SKR = { x: 28, z: -180, A: 5, R: 9, W: 2.7, N: 4, L: 0, on: 0, s: 0, u: 0, v: 0, h: 0, hv: 0, E: [], I: [] }; SKR.L = 4 * SKR.A + 2 * Math.PI * SKR.R;
+const SKR = { x: 96, z: -192, A: 5, R: 9, W: 2.7, N: 4, L: 0, on: 0, s: 0, u: 0, v: 0, h: 0, hv: 0, E: [], I: [] }; SKR.L = 4 * SKR.A + 2 * Math.PI * SKR.R;
 const SKRG = ['O, tauriņš!', 'Kur mēs vispār skrienam?', 'Pauzīte!', 'Man atraisījās kurpe. Pag, man nav kurpju.', 'Smaržo pēc desas!', 'Vai kāds skatās?', 'Es tikai uz sekundi apsēdīšos.'], SKRB = ['Au, sēta!', 'Es to redzēju. Vienalga ietriecos.', 'Kas te nolika sētu?!'];
 const skrP = { x: 0, z: 0, a: 0, nx: 0, nz: 0 };
 function skrAt(s, u) { const { A, R, L } = SKR, q = Math.PI * R; s = ((s % L) + L) % L; let n, cz, z = null; if (s < 2 * A) { n = 0; z = -A + s; } else if (s < 2 * A + q) { n = (s - 2 * A) / R; cz = A; } else if (s < 4 * A + q) { n = Math.PI; z = A - (s - 2 * A - q); } else { n = Math.PI + (s - 4 * A - q) / R; cz = -A; } const c = Math.cos(n), i = Math.sin(n); skrP.nx = c; skrP.nz = i; skrP.x = SKR.x + c * (R + u); skrP.z = SKR.z + (z !== null ? z : cz + i * (R + u)); skrP.a = Math.atan2(-i, c); return skrP; }

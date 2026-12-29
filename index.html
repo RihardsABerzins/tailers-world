@@ -23,7 +23,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js?v=4"></script>
 <script>window.twIsAdmin=window.twIsAdmin||(()=>false);</script>
-<script src="tw-common.js?v=20"></script>
+<script src="tw-common.js?v=21"></script>
 <script src="tw-social.js?v=4"></script>
 <script src="tw-ach.js?v=16"></script>
 <style>
@@ -202,10 +202,37 @@
   .confetti{position:fixed;top:-20px;font-size:22px;z-index:60;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 
+  /* 🏆 līderi: poga zem „Spēlēt” un logs ar spēļu izvēli */
+  .lead{margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 26px;border-radius:20px;border:4px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-weight:900;font-size:20px;box-shadow:0 5px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+  .lead:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+  .modal .panel.lb{width:min(460px,100%);height:min(720px,92vh);max-height:none;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:14px}
+  .lbH{display:flex;align-items:center;justify-content:space-between}.lbH h3{margin:0;font-size:24px}
+  .lbH button{width:48px;height:48px;border-radius:16px;border:0;background:var(--soft);color:#fff;font:inherit;font-weight:900;font-size:20px;cursor:pointer}
+  .lbG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .lbG button{min-height:60px;min-width:0;border-radius:16px;border:3px solid transparent;background:var(--soft);color:#dfe6ff;font:inherit;font-weight:800;font-size:12.5px;line-height:1.1;padding:5px 2px;cursor:pointer;touch-action:manipulation}
+  .lbG i{display:block;font-style:normal;font-size:23px;line-height:1.2}
+  .lbG .on{background:#fff;color:var(--ink);border-color:var(--yellow)}
+  .lbB{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px}
+  .lbB>p{margin:0;font-weight:900;font-size:17px;text-align:center}
+  #lbList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain;scrollbar-width:none}#lbList::-webkit-scrollbar{display:none}
+  .lbR{display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 12px 5px 6px;border-radius:16px;background:var(--soft);border:2px solid transparent;flex:none}
+  .lbR.mine{border-color:var(--yellow);background:#ffc93326}
+  .lbR u{min-width:36px;height:36px;padding:0 5px;border-radius:12px;display:grid;place-items:center;text-decoration:none;font-weight:900;font-size:16px;background:#ffffff1f;flex:none}
+  .lbR .p1{background:#ffd34d;color:#1a1300}.lbR .p2{background:#d8dee9;color:#1a1d24}.lbR .p3{background:#e09a5b;color:#24140a}
+  .lbR span.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:16.5px}
+  .lbR b.v{font-weight:900;font-size:15.5px;color:var(--yellow);white-space:nowrap}
+  .lbE{margin:auto;padding:16px;text-align:center;font-weight:800;font-size:17px;color:#dfe6ff}.lbE i{display:block;font-style:normal;font-size:52px;line-height:1.2}
+  #lbMe:empty,#lbHint:empty{display:none}#lbHint{font-size:12.5px;color:var(--muted);text-align:center}
+  #lbMe .lbE{margin:0;padding:10px;font-size:15.5px;background:var(--soft);border-radius:16px}
+
   /* telefons horizontāli */
   @media (orientation:landscape) and (max-height:520px){
     .hero{min-height:100svh}.wt{font-size:56px;margin-top:4px;-webkit-text-stroke:6px #7a2a08}.tag{display:none}#hello{font-size:16px;padding:6px 12px;margin:0}
     .heroIn{padding-bottom:calc(30px + env(safe-area-inset-bottom))}.big{min-height:60px}
+    .bottom{flex-direction:row;justify-content:center;gap:14px}.bottom .big{width:300px}.lead{min-height:60px;margin:0}
+    .modal:has(.lb){padding:8px calc(12px + env(safe-area-inset-right)) 16px calc(12px + env(safe-area-inset-left))}
+    .modal .panel.lb{width:min(760px,100%);height:100%;display:grid;grid-template:auto 1fr/250px 1fr;gap:8px 14px;padding:10px 14px}
+    .lbB{grid-area:1/2/3/3}.lbG{grid-template-columns:repeat(3,1fr);align-content:start;overflow:auto;scrollbar-width:none}.lbR{min-height:44px}
     .news img{display:none!important}.news ul{grid-template-columns:1fr 1fr}.news{max-width:640px!important;width:min(640px,100%)!important}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -227,6 +254,7 @@
     <div class="bottom">
       <div class="loading" id="loading">Ielādē…</div>
       <a class="big" id="world" href="pasaule/index.html"><span class="tri"></span>Spēlēt</a>
+      <button class="lead" id="lbBtn" type="button">🏆 Līderi</button>
     </div>
   </div>
 </section>
@@ -359,6 +387,13 @@
     <button class="btn ghost full" id="newsLater" style="margin-top:8px">Vēlāk</button>
   </div></div></div>
 
+  <!-- Līderi: katrai spēlei savs saraksts -->
+  <div class="modal" id="lbModal"><div class="panel lb" role="dialog" aria-label="Līderi">
+    <div class="lbH"><h3>🏆 Līderi</h3><button type="button" id="lbX" aria-label="Aizvērt">✕</button></div>
+    <div class="lbG" id="lbG"></div>
+    <div class="lbB"><p id="lbQ"></p><div id="lbList"></div><div id="lbMe"></div><div id="lbHint"></div></div>
+  </div></div>
+
   <!-- Jauna medaļa -->
   <div class="modal" id="medalModal"><div class="panel newmedal">
     <h3>🎉 Jauna medaļa!</h3>
@@ -453,7 +488,7 @@ auth.onAuthStateChanged(async u=>{
   let name=u.email.split('@')[0], prof={}; try{ const s=await db.ref('users/'+u.uid).get(); if(s.exists()){ prof=s.val()||{}; if(prof.name) name=prof.name; } }catch(e){}
   await TW.ready; ME={uid:u.uid,name,nick:prof.nick||''};
   $('invBanner').style.display='none'; $('auth').style.display='none'; $('tryRipo').style.display='none'; $('games').style.display='block'; $('me').style.display='flex'; paintMe();
-  setupNotify(u.uid); setupEmail(u.uid,prof); setupStaff(); setupIdeas(); setupMedals(u.uid,prof); showNews(prof.created);
+  setupNotify(u.uid); setupEmail(u.uid,prof); setupStaff(); setupIdeas(); setupMedals(u.uid,prof); showNews(prof.created); lbSync().catch(()=>{});
   if(!window.TWS.me) TWS.init(ME,{});
   if(!window._wW){ window._wW=1; TW.wallet.watch(ME.uid,v=>{ $('meMoney').textContent=v!=null?'💰 €'+v:''; $('meMoney').style.color=v<0?'#ff5a6a':'#ffd34d'; }); }
   if(!HB) HB=TW.heartbeat(u.uid,()=>({game:'Sākumlapa',where:'',name:ME.name,nick:ME.nick||''}));
@@ -521,6 +556,58 @@ function showNextMedal(){ const m=MED.queue.shift(); if(!m){ $('medalModal').cla
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches) for(let i=0;i<26;i++){ const c=document.createElement('div'); c.className='confetti'; c.textContent=['🎉','✨','⭐','🎊',m.i][i%5];
     c.style.left=Math.random()*100+'vw'; c.style.animationDuration=(1.6+Math.random()*1.6)+'s'; c.style.animationDelay=Math.random()*.4+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),3800); } }
 $('nmOk').onclick=showNextMedal;
+
+// ---- 🏆 līderi ----
+// Rezultāti stāv ach/{uid}/top<spēle> = skaitlis (noteikumi: raksta tikai pats, lasa visi; medaļu skaitu tas nemaina, jo TWA skaita tikai LIST).
+// Savu rezultātu no privātajiem saglabājumiem uz turieni pārraksta šī lapa (lbSync). Kam top… vēl nav, tam rāda augstāko medaļas pakāpi („250+”).
+// Graffiti – no stats (level, xp). Vārdi – no stats (name, nick).
+const lbPl=(n,p,a,b)=>n+p+' '+(n%10===1&&n%100!==11?a:b);
+const LB=[
+  {k:'pasaule',i:'🌍',t:'Tailerija',q:'Kam ir augstākais līmenis?',re:/^pal(\d+)$/,f:(v,p)=>'Līm. '+Math.floor(v)+p},
+  {k:'lido',i:'🐥',t:'Lido',q:'Kurš aizlidojis vistālāk?',re:/^plg(\d+)$/,f:(v,p)=>p?v+'+ logi':v+'. logs'},
+  {k:'ripo',i:'🔮',t:'Ripo!',q:'Kam ir visvairāk zvaigžņu?',re:/^ro[sl](\d+)$/,f:(v,p)=>v+p+' ⭐'},
+  {k:'rampa',i:'🛫',t:'Mega rampa',q:'Kam ir garākais lēciens?',re:/^rp[psc](\d+)$/,f:(v,p)=>v+p+' m'},
+  {k:'grafiti',i:'🎨',t:'Graffiti',q:'Kam ir augstākais līmenis?',f:v=>'Līm. '+Math.floor(v)},
+  {k:'ap',i:'🚑',t:'Ātrā palīdzība',q:'Kurš palīdzējis visvairāk?',re:/^apc(\d+)$/,f:(v,p)=>lbPl(v,p,'izsaukums','izsaukumi')},
+  {k:'skola',i:'🏫',t:'Skola',q:'Kurš novadījis visvairāk stundu?',re:/^skl(\d+)$/,f:(v,p)=>lbPl(v,p,'stunda','stundas')}];
+let lbK='pasaule', lbD=null, lbT=0, lbN=0; try{ const k=localStorage.getItem('twLb'); if(LB.some(g=>g.k===k)) lbK=k; }catch(e){}
+// Tailerijas līmenis ar daļu (12,4 = 12. līmenis, 40 % līdz nākamajam); tā pati līkne kā pasaule/core.js XPN
+function lbLevel(xp){ let l=1; for(;l<70;l++){ const n=l<10?[60,90,120,150,180,200,220,240,260][l-1]:Math.round((280+26*(l-10)+.75*(l-10)**2)/10)*10; if(xp<n) return Math.round((l+xp/n*.99)*100)/100; xp-=n; } return l; }
+// Mani rezultāti no maniem saglabājumiem → ach/{uid}/top… (raksta tikai, ja mainījies)
+async function lbSync(){ if(!ME) return; const uid=ME.uid, get=p=>db.ref(p).get().then(s=>s.val()||{}).catch(()=>({}));
+  const [p,ra,ap,sk]=await Promise.all(['users/'+uid,'rampa/saves/'+uid,'ap/saves/'+uid,'skola/saves/'+uid].map(get)), pa=p.pasaule||{}, n=v=>Math.max(0,Math.round(+v||0));
+  const v={pasaule:pa.xv&&pa.xp>0?lbLevel(+pa.xp):0,lido:n((p.lido||{}).b),ripo:Object.values((p.ripo||{}).s||{}).reduce((a,x)=>a+(x&1)+(x>>1&1)+(x>>2&1),0),
+    rampa:n(Math.max(0,...Object.values(ra.best||{}).map(x=>+x||0))),ap:n(ap.calls),skola:n(sk.lessons)};
+  await TWA.load(uid); const own=TWA.owned||{}, upd={};
+  for(const k in v) if(v[k]>0&&own['top'+k]!==v[k]) upd['top'+k]=v[k];
+  if(!Object.keys(upd).length||!ME||ME.uid!==uid) return;
+  try{ await db.ref('ach/'+uid).update(upd); Object.assign(own,upd); lbT=0; }catch(e){} }
+function lbRows(g){ const out=[];
+  for(const uid in lbD.stats){ const s=lbD.stats[uid]||{}, a=lbD.ach[uid]||{}; if(!s.name) continue; let v=0, x=0, plus='';
+    if(g.k==='grafiti'){ if(s.xp>0){ v=+s.level||1; x=+s.xp; } }
+    else if(a['top'+g.k]>0) v=a['top'+g.k];
+    else for(const id in a){ const m=g.re.exec(id); if(m&&+m[1]>v){ v=+m[1]; plus='+'; } }
+    if(v>0) out.push({uid,s,v,x,plus,m:TWA.count(a)}); }
+  out.sort((a,b)=>b.v-a.v||b.x-a.x||b.m-a.m);
+  out.forEach((r,i)=>{ const q=out[i-1]; r.pl=q&&q.v===r.v&&q.x===r.x?q.pl:i+1; }); // vienāds rezultāts = viena vieta
+  return out; }
+const lbRow=(g,r)=>`<div class="lbR${ME&&r.uid===ME.uid?' mine':''}"><u class="p${r.pl}">${r.pl}</u><span class="n">${TW.nameHTML(TW.display(r.s.name,r.s.nick),r.uid,r.m)}${ME&&r.uid===ME.uid?' (tu)':''}</span><b class="v">${g.f(r.v,r.plus)}</b></div>`;
+function lbPaint(){ const g=LB.find(x=>x.k===lbK);
+  $('lbG').innerHTML=LB.map(x=>`<button type="button" data-k="${x.k}" class="${x===g?'on':''}"><i>${x.i}</i>${x.t}</button>`).join('');
+  $('lbQ').textContent=g.q; $('lbMe').innerHTML=$('lbHint').textContent='';
+  if(!lbD){ $('lbList').innerHTML='<div class="lbE">Ielādē…</div>'; return; }
+  if(lbD.err){ $('lbList').innerHTML='<div class="lbE"><i>📡</i>Neizdevās ielādēt.<br>Mēģini vēlreiz!</div>'; return; }
+  const R=lbRows(g), top=R.slice(0,10), my=ME&&R.find(r=>r.uid===ME.uid);
+  $('lbList').innerHTML=top.length?top.map(r=>lbRow(g,r)).join(''):'<div class="lbE"><i>🏆</i>Te vēl neviena nav.<br>Uzspēlē un esi pirmais!</div>'; $('lbList').scrollTop=0;
+  if(my&&!top.includes(my)) $('lbMe').innerHTML=lbRow(g,my); else if(!my&&top.length) $('lbMe').innerHTML=`<div class="lbE">${ME?'Tevis te vēl nav – uzspēlē!':'Ielogojies, lai redzētu savu vietu!'}</div>`;
+  if(top.some(r=>r.plus)||(my&&my.plus)) $('lbHint').textContent='+ nozīmē „vismaz tik”'; }
+async function lbOpen(){ $('lbModal').classList.add('on'); if(lbD&&lbD.err) lbD=null; lbPaint(); const no=++lbN; await lbSync().catch(()=>{}); if(lbD&&Date.now()-lbT<6e4) return;
+  let d; try{ const [s,a]=await Promise.all([db.ref('stats').get(),db.ref('ach').get(),TW.ready]); d={stats:s.val()||{},ach:a.val()||{}}; }catch(e){ d={err:1}; }
+  if(no!==lbN) return; lbD=d; lbT=d.err?0:Date.now(); lbPaint(); }
+$('lbBtn').onclick=lbOpen; $('lbX').onclick=()=>$('lbModal').classList.remove('on');
+$('lbModal').onclick=e=>{ if(e.target===$('lbModal')) $('lbModal').classList.remove('on'); };
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('lbModal').classList.remove('on'); });
+$('lbG').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; lbK=b.dataset.k; try{ localStorage.setItem('twLb',lbK); }catch(x){} lbPaint(); };
 
 // ---- spēļu idejas ----
 function setupIdeas(){ $('ideaForm').onsubmit=async e=>{ e.preventDefault(); const t=$('ideaText').value.trim(), m=$('ideaMsg');

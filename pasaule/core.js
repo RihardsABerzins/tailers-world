@@ -57,6 +57,8 @@ let wPend = 0, wBusy = false; const walletGot = v => { wallet = v + wPend; hudDi
 function walletSend() { if (wBusy || !wPend) return; const d = wPend; wPend = 0; wBusy = true; const end = () => { wBusy = false; walletSend(); }; TW.wallet.add(UID, d).then(v => { walletGot(v); end(); }).catch(end); }
 function walletAdd(m, quiet) { m = Math.round(m > 0 && !quiet && window.tal ? m * (1 + tal('cash')) : m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
   if (UID) { wPend += m; walletSend(); } else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
+// pirkums: pietiek naudas + jautājums (TW.buyOk, tw-common.js); el – poga, ko pēc „Jā” nospiež vēlreiz
+const buyOk = (p, name, el, i, o) => !(p > 0) || (canPay(p) && TW.buyOk(p, wallet, name, el, Object.assign({ i }, o)));
 function canPay(p) { if (wallet >= p) return true; toast(`💰 Pietrūkst ${eur(p - wallet)}`); sfx('bad'); return false; }
 function addXp(n) { const a = levelOf(save.xp).l; save.xp += Math.round(n * (1 + (window.tal ? tal('xp') : 0))); const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { levelUp(a, b); setTimeout(() => { medals(); if (window.netMe) netMe(); }, 900); } }
 function bump(k, n = 1) { save.st[k] = (save.st[k] || 0) + n; persist(); if (window.questEvent) questEvent(k, n); }
@@ -95,12 +97,24 @@ function sfx(k) { if (AC && SFX[k]) try { SFX[k](); } catch (e) {} }
 let W = innerWidth, H = viewH();
 const renderer = new T3.WebGLRenderer({ canvas: $('cv'), antialias: true, powerPreference: 'high-performance' });
 
-renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-const scene = new T3.Scene(); scene.background = new T3.Color(0x8fd0ff); scene.fog = new T3.Fog(0xbfe3ff, 90, 250);
+renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .8;
+// ---- gaiss: migla debesu krāsā (biezāka pie zemes, silta pret sauli), ēnu malas izgaist, krāsas drusku sulīgākas ----
+// AIR.d – saules virziens, AIR.c – saules puses miglas krāsa, AIR.k – [migla sākas (m), blīvums, 1 / augstums, saules spīdums], AIR.m – [laiks (jūras viļņiem), brīvs]. Float32Array: visi materiāli dala vienu un to pašu.
+const AIR = { d: new Float32Array([0, 1, 0]), c: new Float32Array([1, .95, .8]), k: new Float32Array([26, 0, .06, 0]), m: new Float32Array([0, 0]), hz: .003 };
+{ for (const k in T3.ShaderLib) { const u = T3.ShaderLib[k].uniforms; if (u && u.fogColor) { u.airD = { value: AIR.d }; u.airC = { value: AIR.c }; u.airK = { value: AIR.k }; u.airM = { value: AIR.m }; } }
+  const C = T3.ShaderChunk; C.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vAir;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\n vAir = mvPosition.xyz * mat3(viewMatrix);\n#endif';
+  C.fog_pars_fragment = '#ifdef USE_FOG\n uniform vec3 fogColor, airD, airC; uniform vec4 airK; uniform vec2 airM; varying vec3 vAir; uniform float fogNear, fogFar;\n#endif';
+  C.fog_fragment = `#ifdef USE_FOG
+  { float aD = length(vAir), aH = max(0., cameraPosition.y + vAir.y), aF = smoothstep(fogNear, fogFar, aD), aZ = (1. - exp(-max(0., aD - airK.x) * airK.y)) * exp(-aH * airK.z); float aS = pow(max(0., dot(vAir / max(aD, .001), airD)), 6.) * airK.w;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, airC, aS), 1. - (1. - aF) * (1. - aZ)); }
+#endif`;
+  const end = 'return shadow;\n\t}', P_ = C.shadowmap_pars_fragment, i = P_.indexOf(end, P_.indexOf('float getShadow(')); if (i > 0) C.shadowmap_pars_fragment = P_.slice(0, i) + 'vec2 eS = abs(shadowCoord.xy - .5) * 2.; return mix(shadow, 1., smoothstep(.82, .98, max(eS.x, eS.y)));\n\t}' + P_.slice(i + end.length);
+  C.tonemapping_fragment = C.tonemapping_fragment.replace('toneMapping( gl_FragColor.rgb );', 'toneMapping( gl_FragColor.rgb ); gl_FragColor.rgb = max(vec3(0.), mix(vec3(dot(gl_FragColor.rgb, vec3(.3, .59, .11))), gl_FragColor.rgb, 1.16));'); }
+const scene = new T3.Scene(); scene.background = new T3.Color(0x8fd0ff); scene.fog = new T3.Fog(0xbfe3ff, 105, 300);
 const camera = new T3.PerspectiveCamera(60, 1, .2, 420);
 const hemi = new T3.HemisphereLight(0xeaf6ff, 0x8a9a6a, .9); scene.add(hemi);
 const sun = new T3.DirectionalLight(0xfff1d6, 1.1); scene.add(sun, sun.target);
-sun.shadow.mapSize.set(1536, 1536); { const c = sun.shadow.camera; c.left = -46; c.right = 46; c.top = 46; c.bottom = -46; c.near = 10; c.far = 220; } sun.shadow.bias = -.0012; sun.shadow.normalBias = .06;
+const SHR = 36, SHN = matchMedia('(pointer:coarse)').matches ? 1536 : 2048; /* ēnas ap spēlētāju: rādiuss (m) un izšķirtspēja */ sun.shadow.mapSize.set(SHN, SHN); { const c = sun.shadow.camera; c.left = -SHR; c.right = SHR; c.top = SHR; c.bottom = -SHR; c.near = 10; c.far = 220; } sun.shadow.bias = -.0005; sun.shadow.normalBias = .05;
 renderer.shadowMap.type = T3.PCFSoftShadowMap;
 function setGfx(hi) { OPT.gfx = hi; renderer.shadowMap.enabled = hi; sun.castShadow = hi; scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.needsUpdate = true); }); }
 function resize() { W = innerWidth; H = viewH(); renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < H ? 68 : 56; camera.updateProjectionMatrix(); }
@@ -137,7 +151,8 @@ const CAU = { value: camera.position }, PLU = { value: new T3.Vector3() }; MAT.o
  if (vUv.x > .5 && vUv.x < .99) { vec3 ab = uPl - uCa; float q = dot(vWP - uCa, ab) / dot(ab, ab); if (q < .92) { float r = length(vWP - uCa - ab * q); if (r < 1.7 || (r < 2.3 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.) < 1.)) discard; } }
   // tas pats ar markīzēm, jumtiņiem un stabiem virs galvas: kamera tos neredz kā šķērsli, tāpēc tie izgaist
   if (vWQ.y > uPl.y + .55) { vec3 ab = uPl - uCa; float q = dot(vWQ - uCa, ab) / dot(ab, ab); if (q > 0. && q < .95) { float r = length(vWQ - uCa - ab * q), R = .9 + 1.1 * q; if (r < R || (r < R + .5 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.) < 1.)) discard; } }
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, 1.), uSnow * smoothstep(.6, .9, normalize(vWN).y) * (vWP.y < .16 ? (all(lessThan(abs(vWP.xz - vec2(120., 202.)), vec2(30.1, 20.1))) || all(lessThan(abs(vWP.xz - 48.), vec2(15.6))) ? .1 : .62) : .94)); // futbola laukumi notīrīti; ziemā – sniegs uz visa, kas skatās augšup`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  { float up = abs(normalize(vWN).y); diffuseColor.rgb *= 1. - .34 * (1. - smoothstep(.0, 1.5, vWP.y)) * (1. - smoothstep(.3, .7, up)); } // sienas pie zemes tumšākas
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .88, 1.), uSnow * smoothstep(.6, .9, normalize(vWN).y) * (vWP.y < .16 ? (all(lessThan(abs(vWP.xz - vec2(120., 202.)), vec2(30.1, 20.1))) || all(lessThan(abs(vWP.xz - 48.), vec2(15.6))) ? .1 : .62) : .94)); // futbola laukumi notīrīti; ziemā – sniegs uz visa, kas skatās augšup`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if ((vUv.x < .125 && vUv.y > .75) || (vUv.x > .99 && vUv.y > .0075 && vUv.y < .013)) { float h = fract(sin(dot(floor(vWP * vec3(.5, .4, .5)), vec3(12.98, 78.23, 37.71))) * 43758.545); totalEmissiveRadiance += mix(vec3(.95, .5, .12), vec3(.9, .66, .3), h) * uN * step(.42, h); }`); };
 const mesh = (g, m, sh = true) => { const o = new T3.Mesh(g, m || VC); o.castShadow = sh; o.receiveShadow = true; return o; };
 const glow = (c, o) => new T3.MeshBasicMaterial(Object.assign({ color: lin(c) }, o || {}));

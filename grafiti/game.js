@@ -688,13 +688,14 @@ function walkTo(o,tx,sp,dt){ const d=Math.sign(tx-o.x); o.x+=d*sp*dt; if(d) o.fl
 const foodPrice=()=>8+4*curCity;
 // Ēdiens līdzņemšanai: kafejnīcā/picērijā nopērk, tas ieiet somā; ēd no somas, kad gribas. Lielāks ēdiens = vairāk % un dārgāks.
 const SNACKS={ croissant:{n:'Croissant',i:'🥐',f:15,p:3}, hotdog:{n:'Hot dog',i:'🌭',f:30,p:6}, burger:{n:'Burger',i:'🍔',f:50,p:10}, pizza:{n:'Whole pizza',i:'🍕',f:100,p:18} };
+const tr1=s=>window.tr?window.tr(s):s; // tulkots nosaukums pirkuma jautājumam (TW.buyOk)
 const snackPrice=id=>Math.round(SNACKS[id].p*(1+.4*curCity));
 const snackIds=kind=>kind==='pizza'?['croissant','pizza']:['croissant','hotdog','burger'];
 function openFoodShop(kind){ mode='shop'; promptEl.style.display='none'; renderFoodShop(kind); shopOv.classList.add('on'); }
 function renderFoodShop(kind){ save.snacks=save.snacks||{};
   const rows=snackIds(kind).map(id=>{ const x=SNACKS[id], pr=snackPrice(id); return `<div class="row bagRow"><div class="bi">${x.i}</div><div class="n"><b>${x.n}</b> <small>+${x.f}% food</small><br><small>In bag: ${save.snacks[id]||0}</small></div><button data-buy="${id}" ${save.money<pr?'disabled':''}>€ ${pr}</button></div>`; }).join('');
   shopEl.innerHTML=`<h2 class="hd">${kind==='pizza'?'🍕 Pizzeria':'🍔 Café'} <span class="mon">€ ${save.money}</span></h2><p class="sub">Takeaway – the food goes into your backpack 🎒. Eat it whenever you are hungry!</p>${rows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
-  shopEl.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{ const id=b.dataset.buy, pr=snackPrice(id); if(save.money<pr) return; save.money-=pr; save.snacks[id]=(save.snacks[id]||0)+1; stat('eat'); sfx('buy'); persist(); dispMoney=save.money; shownMoney=-1; renderFoodShop(kind); renderInv(); });
+  shopEl.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{ const id=b.dataset.buy, pr=snackPrice(id); if(save.money<pr||!TW.buyOk(pr,save.money,tr1(SNACKS[id].n),b,{i:SNACKS[id].i})) return; save.money-=pr; save.snacks[id]=(save.snacks[id]||0)+1; stat('eat'); sfx('buy'); persist(); dispMoney=save.money; shownMoney=-1; renderFoodShop(kind); renderInv(); });
   document.getElementById('shopClose').onclick=closeShop; }
 function eatSnack(id){ save.snacks=save.snacks||{}; if(!(save.snacks[id]>0)) return; if(save.food>=100){ toast('🍔 You are full!'); return; }
   save.snacks[id]--; save.food=Math.min(100,(save.food||0)+SNACKS[id].f); foodBand=3; stat('eat'); persist(); sfx('buy'); floatText(player.x,GROUND-110,`+${SNACKS[id].f}% ${SNACKS[id].i}`,'#7cff8a'); toast(`${SNACKS[id].i} Yum! Food ${Math.round(save.food)}%`); renderInv(); }
@@ -1658,7 +1659,7 @@ function renderShoes(){ save.shoes=save.shoes||['old'];
   shopEl.innerHTML=`<h2 class="hd">👟 Shoe shop <span class="mon">€ ${save.money}</span></h2><p class="sub">Faster shoes = run faster on foot (escape the police!).</p>${rows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
   shopEl.querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>{ const x=SHOES.find(q=>q.id===b.dataset.id);
     if(b.dataset.act==='wear') save.shoe=x.id;
-    if(b.dataset.act==='buys'&&save.money>=x.price){ save.money-=x.price; save.shoes.push(x.id); save.shoe=x.id; stat('shoes'); sfx('buy'); }
+    if(b.dataset.act==='buys'){ if(save.money<x.price||!TW.buyOk(x.price,save.money,tr1(x.name),b,{i:x.i})) return; save.money-=x.price; save.shoes.push(x.id); save.shoe=x.id; stat('shoes'); sfx('buy'); }
     persist(); renderShoes(); dispMoney=save.money; updateHud(); });
   document.getElementById('shopClose').onclick=closeShop; }
 function renderShop(){
@@ -1673,9 +1674,9 @@ function renderShop(){
     const id=b.dataset.id, a=b.dataset.act;
     if(a==='col') save.color=id;
     if(a==='car') save.car=id;
-    if(a==='buyc'){ const c=colorById(id); if(save.money>=c.price){ save.money-=c.price; save.colors.push(id); save.paint[id]=100; save.color=id; sfx('buy'); } }
-    if(a==='fill'){ const k=refillCost(id); if(save.money>=k&&paintOf(id)<100){ save.money-=k; save.paint[id]=100; stat('refill'); sfx('buy'); } }
-    if(a==='buyk'){ const c=carById(id); if(save.money>=c.price){ save.money-=c.price; save.cars.push(id); save.car=id; sfx('buy'); } }
+    if(a==='buyc'){ const c=colorById(id); if(save.money<c.price||!TW.buyOk(c.price,save.money,tr1(c.name),b,{i:'🎨'})) return; { save.money-=c.price; save.colors.push(id); save.paint[id]=100; save.color=id; sfx('buy'); } }
+    if(a==='fill'){ const k=refillCost(id); if(paintOf(id)<100){ if(save.money<k||!TW.buyOk(k,save.money,tr1(colorById(id).name),b,{i:'🎨'})) return; save.money-=k; save.paint[id]=100; stat('refill'); sfx('buy'); } }
+    if(a==='buyk'){ const c=carById(id); if(save.money<c.price||!TW.buyOk(c.price,save.money,tr1(c.name),b,{i:'🛒'})) return; { save.money-=c.price; save.cars.push(id); save.car=id; sfx('buy'); } }
     persist(); renderShop(); dispMoney=save.money; updateHud();
   });
   document.getElementById('shopClose').onclick=closeShop;
