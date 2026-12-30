@@ -2,7 +2,7 @@
 // UN: [līmenis, ikona, nosaukums, īss teksts, PLACES nosaukums vai saraksts]. Jaunu vietu vai fīču ieraksti te; INTER darbības pogas slēdz pēc virsraksta (ILV).
 // save.all = 1 – spēlētājs no laika pirms līmeņu slēdzenēm: viss līdz 20. līmenim paliek vaļā. lvOk(l) – core.js.
 const UN = [
-  [1, '🛷', 'Ragavas', 'Brauc lejā no mākoņa un ķer dāvanas', 'Ragavas'], [1, '🎹', 'Milzu klavieres', 'Skrien pa taustiņiem un nospēlē dziesmu', 'Milzu klavieres'], [1, '🍕', 'Picu lietus', 'Ķer krītošās picas', 'Picu lietus'],
+  [1, '🛷', 'Ragavas', 'Brauc lejā no mākoņa un ķer dāvanas', 'Ragavas'], [1, '🎹', 'Milzu klavieres', 'Noklausies un atkārto dziesmu', 'Milzu klavieres'], [1, '🍕', 'Picu lietus', 'Ķer krītošās picas', 'Picu lietus'],
   [2, '🐧', 'Pingvīnu sumo', 'Nogrūd pingvīnus no ledus', 'Pingvīnu sumo'], [2, '🥏', 'Frisbija golfs', 'Met frisbiju grozā, sargi logus', 'Frisbija golfs'],
   [3, '🔨', 'Kurmju bungas', 'Lec kurmjiem uz ķiverēm', 'Kurmju bungas'], [3, '🎨', 'Krāsu grīda', 'Stāvi uz pareizās krāsas', 'Krāsu grīda'], [3, '📸', 'Foto kabīne', 'Nofotografējies smieklīgās cepurēs', 'Foto kabīne'],
   [4, '🐔', 'Vistu ķeršana', 'Noķer 8 izbēgušas vistas', 'Vistu ķeršana'], [4, '⛄', 'Šautuve', 'Met pikas pa sniegavīriem', 'Šautuve'], [4, '🏁', 'Sacīkstes', 'Skrien vai brauc apkārt pilsētai uz laiku', 'Sacīkstes'],

@@ -24,7 +24,7 @@ let mmT = 0; function miniMap(dt) { mmT -= dt; if (mmT > 0 || KM.on) return; mmT
   for (const r of NET.values()) { let [a, b] = XY(r.x, r.z); const mt = pyMate(r.u), m = Math.max(Math.abs(a), Math.abs(b)); if (m > lim) { if (!mt) continue; a *= lim / m; b *= lim / m; } g.fillStyle = mt ? '#19b5e8' : IS.fr[r.u] ? '#ffb800' : '#22b66c'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(a, b, 9, 0, 7); g.fill(); g.stroke(); }
   g.rotate(cam.yaw - me.ry); g.shadowColor = '#0006'; g.shadowBlur = 8; g.fillStyle = '#1f8bff'; g.strokeStyle = '#fff'; g.lineWidth = 4.5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, -17); g.lineTo(12, 12); g.lineTo(0, 6); g.lineTo(-12, 12); g.closePath(); g.stroke(); g.fill(); g.shadowBlur = 0; }
 // „Aizved mani” (acumirklīga pārvietošana) ir tikai adminiem; pārējiem bulta un ceļš, lai ir iemesls pirkt braucamo.
-// Izņēmumi (travel tieši): sava saliņa, kopīgas spēles sākums, „Iestrēgu”.
+// Izņēmumi (travel tieši): sava saliņa, „Iestrēgu”.
 const isAdm = () => TW.role(UID) === 'admin';
 function goTo(p) { if (isAdm() || p.t === 'Mana saliņa') { travel(p); return; } me.goal = { x: p.x, z: p.z, t: p.t || 'Mērķis' }; if (p.y > 3) me.goal.y = p.y; hudDirty(); sfx('tick'); toast(`🎯 Seko bultai${p.t ? ': ' + p.t : ''}`); }
 // brīva vieta pie mērķa, arī no saliņas
@@ -72,7 +72,7 @@ const intro = f => window.TW && TW.intro ? TW.intro('pasaule', INTRO(), f) : Pro
 
 // ================= Galvenais cikls =================
 let last = 0, paused = false; const TICKS = [];
-function step(dt) { TT += dt; dayTick(dt); if (inTun) { tunTick(dt); } else { if (!sheetOn || !me.on) moveMe(dt); else if (me.g) me.g.play('idle'); for (const f of DECO_ANIM) f(dt, TT); traffic(dt); walkers(dt); starTick(dt); netTick(dt); goalTick(dt); if (!(MG.on && sheetOn)) for (const f of TICKS) f(dt); /* atvērts logs mazās spēles laikā = pilna pauze */ starTk(dt); }
+function step(dt) { TT += dt; dayTick(dt); if (inTun) { tunTick(dt); } else { if (!sheetOn || !me.on || (groundAt.s0 && groundAt.s0.mv)) moveMe(dt); /* uz kustīgas platformas brauc arī ar atvērtu logu */ else if (me.g) me.g.play('idle'); for (const f of DECO_ANIM) f(dt, TT); traffic(dt); walkers(dt); starTick(dt); netTick(dt); goalTick(dt); if (!(MG.on && ksPz())) for (const f of TICKS) f(dt); /* atvērts logs mazās spēles laikā = pilna pauze (ja spēlē viens) */ starTk(dt); }
   if (me.emote > 0) me.emote -= dt; if (me.g) me.g.userData.mx.update(dt); moveCam(dt); if (!inTun) lodTick(dt); myRing(); parts(dt); actTick(); hud(); lvlBadge(); miniMap(dt); netSend(dt); if (myTag) tagAt(myTag, me.x, me.y + 2.05, me.z, !inTun && !fpOn()); }
 function frame(t) { requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (paused) return; step(dt); if (!kmDraw(dt)) { drawMain(); if (sheetOn) DYN.reset(); else DYN.tick(t); } }
 window.ADV = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) step(dt); drawMain(); }; // testiem

@@ -330,9 +330,10 @@ const near = (x, y, r) => Math.hypot(amb.x - x, amb.y - y) < r;
 let repairs = 0;
 const nearFuel = () => FUEL.find(f => near(f.x, f.y, 130));
 const fuelCost = () => Math.ceil((100 - amb.fuel) * .2); // pilna bāka €20
+const FUELEL = { click: () => refuel() };
 function refuel() { const cost = fuelCost(); if (cost <= 0) { toast('⛽ Bāka jau pilna!'); return; }
   if (wallet <= 0) { toast('💰 Nav naudas degvielai – palīdzi pacientiem, lai nopelnītu!'); return; }
-  const pay = Math.min(cost, wallet), add = pay / .2; amb.fuel = Math.min(100, amb.fuel + add); walletAdd(-pay); save.fuel = amb.fuel; persist(); sfx('good'); toast(`⛽ Uzpildīts! ${Math.round(amb.fuel)}% · −€${pay}`); }
+  const pay = Math.min(cost, wallet), add = pay / .2; if (!TW.buyOk(pay, wallet, 'degviela', FUELEL, { i: '⛽', q: 'Uzpildīt degvielu?', y: 'Jā, uzpildu!', quiet: 1 })) return; amb.fuel = Math.min(100, amb.fuel + add); walletAdd(-pay); save.fuel = amb.fuel; persist(); sfx('good'); toast(`⛽ Uzpildīts! ${Math.round(amb.fuel)}% · −€${pay}`); }
 
 // ---- pie pacienta: 1) jautājumi 2) kas noticis 3) palīdzība 4) (sirds masāža) 5) lēmums ----
 // smieklīgi jautājumi – nejauši viens katrā izsaukumā (neietekmē rezultātu); smagos gadījumos (bez samaņas, sirds masāža) nav
