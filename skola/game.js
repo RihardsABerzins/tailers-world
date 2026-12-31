@@ -309,7 +309,7 @@ function endLesson() {
   L.st = 'end'; banner(''); kids.forEach(k => { k.st = 'idle'; k.t = LT; k.lol = LT + 2; }); sfx('bell');
   const ok = L.ok, perfect = ok === QN, stars = ok >= 7 ? 3 : ok >= 5 ? 2 : 1, md = Math.round(L.mood);
   const lunch = save.day % 4 === 1, dayEnd = save.day % 4 === 3;
-  const money = 3 + ok * 5 + L.caught + L.wcOk + (md >= 80 ? 5 : 0) + (perfect ? 5 : 0) + (dayEnd ? 10 : 0), xp = ok * 10 + L.caught * 5 + L.wcOk * 5 + (perfect ? 20 : 0);
+  const money = TW.earn(3 + ok * 5 + L.caught + L.wcOk + (md >= 80 ? 5 : 0) + (perfect ? 5 : 0) + (dayEnd ? 10 : 0)), xp = ok * 10 + L.caught * 5 + L.wcOk * 5 + (perfect ? 20 : 0);
   save.day++; save.en = dayEnd ? 100 : Math.round(energy);
   const lv0 = levelOf(save.xp).l; save.xp += xp; save.lessons++; save.correct += ok; save.caught += L.caught; if (perfect) save.perfect++; save.tut = 1;
   const lv1 = levelOf(save.xp).l; persist(); walletAdd(money); medals(); hud();

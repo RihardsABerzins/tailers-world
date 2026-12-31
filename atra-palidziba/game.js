@@ -417,7 +417,7 @@ function finish(caught) {
   const parts = [['🔎 Noskaidroji', S1.ask || 0, 1], ['🩺 Kas noticis', S1.dx || 0, 1], ['🧰 Palīdzība', S1.help || 0, 1.5], ...(c.cpr ? [['❤️ Sirds masāža', S1.cpr || 0, 1]] : []), ['🏥 Lēmums', S1.decide || 0, 1], ['🚑 Brauciens', drive, 1]];
   if (M.decision) parts.push(['🫀 Pacienta stāvoklis', Math.round(M.cond), .8]);
   const wsum = parts.reduce((a, p) => a + p[2], 0), pct = Math.round(parts.reduce((a, p) => a + p[1] * p[2], 0) / wsum);
-  const stars = pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0, xp = Math.round((20 + pct * .7) * (M.night ? 1.5 : 1)), money = Math.round((8 + pct * .25) * (M.night ? 1.5 : 1));
+  const stars = pct >= 85 ? 3 : pct >= 60 ? 2 : pct >= 30 ? 1 : 0, xp = Math.round((20 + pct * .7) * (M.night ? 1.5 : 1)), money = TW.earn(Math.round((8 + pct * .25) * (M.night ? 1.5 : 1)));
   const lv0 = levelOf(save.xp).l; save.xp += xp; save.calls++; if (pct >= 60) save.saved++; if (pct >= 95) save.perfect++; save.best = Math.max(save.best || 0, pct);
   const lv1 = levelOf(save.xp).l; persist(); walletAdd(money); medals();
   M.state = 'result'; $('pBar').classList.remove('on'); sfx(stars >= 2 ? 'win' : 'good');

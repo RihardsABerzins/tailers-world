@@ -9,7 +9,7 @@
 
   // ---- rampas (kopīgas visiem braucamrīkiem) ----
   // ---- uzlabojumi: katrai pozīcijai 35 līmeņi (0 = sākums). Efekts aug pakāpeniski, cena ~×1,15 katrā līmenī ----
-  const NL = 35, TIER = L => Math.min(4, Math.floor((L - 1) / 7)), price = (base, L) => Math.round(base * Math.pow(1.15, L - 1) / 5) * 5 || 5;
+  const NL = 35, TIER = L => Math.min(4, Math.floor((L - 1) / 7)), price = (base, L) => Math.round(base * Math.pow(1.1, L - 1) / 5) * 5 || 5;
   // efekts aug strauji pirmajos līmeņos (EASE < 1) – katrs pirkums jūtams; vēlāk lēnāk
   const EASE = .5, ef = L => Math.pow((L - 1) / (NL - 1), EASE);
   const lin = (a, b, L) => a + (b - a) * ef(L), expo = (a, b, L) => a * Math.pow(b / a, ef(L));

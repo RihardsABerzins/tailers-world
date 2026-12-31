@@ -760,7 +760,7 @@ function finish(kind) {
   if (sim.roofs) { money += sim.roofs * 2; parts.push([`🏠 Jumti ×${sim.roofs}`, '+€' + sim.roofs * 2]); }
   if (rec) { const b = 5 + Math.round((dist - old) / 10); money += b; parts.push(['🏆 Jauns rekords', '+€' + b]); }
   if (!save.first) { save.first = 1; money += 25; parts.push(['🎁 Pirmais lēciens', '+€25']); }
-  money = Math.max(1, Math.round(money * PAY)); // lidot tagad vieglāk un tālāk → nauda −35 %
+  money = TW.earn(Math.max(1, Math.round(money * PAY))); // lidot tagad vieglāk un tālāk → nauda −35 %
   const xp = Math.round(dist / 10) + (landed ? 5 : 0) + 2, lv0 = levelOf(save.xp).l;
   save.last = save.last || {}; const prevD = save.last[vid], more = prevD != null ? dist - prevD : 0; save.last[vid] = dist;
   save.xp += xp; save.flights++; if (rec) save.best[vid] = dist;

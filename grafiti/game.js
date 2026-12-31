@@ -1334,7 +1334,7 @@ function showResult(o){ const el=document.getElementById('result'); clearTimeout
 function finishFree(){ const w=curWall, f=freeFrame(); let tot=0, wsum=0;
   strokes.forEach(s_=>{ let L=0; for(let i=1;i<s_.pts.length;i++) L+=Math.hypot(s_.pts[i].x-s_.pts[i-1].x,s_.pts[i].y-s_.pts[i-1].y); tot+=L; wsum+=L*colorById(s_.color).mult; });
   if(!tot){ leaveDraw(false); return; }
-  const enough=tot>=f.w*.8, mult=Math.max(1,Math.round(wsum/tot*100)/100), money=enough?Math.round(TIERS[Math.max(0,Math.min(w.tier,level()-1))].base*.4*mult):0;
+  const enough=tot>=f.w*.8, mult=Math.max(1,Math.round(wsum/tot*100)/100), money=enough?TW.earn(TIERS[Math.max(0,Math.min(w.tier,level()-1))].base*.4*mult):0;
   redraw(false); const layer={u:NET.uid||'me',n:NET.name||'',s:encodeLayer()};
   w.layers=(wipePrev?[]:(w.layers||[])).concat(Object.assign({t:Date.now()},layer)).slice(-6); const art=layersArt(w); art.crop=cropRect(); shareLayer(w,layer,wipePrev);
   w.art=art; w.cool=20; save.money+=money; save.painted++; stat('earned',money); stat('free'); persist(); addHeatFromPaint(w);
@@ -1390,7 +1390,7 @@ function repCheck(){ if(!saveOk||!save.repMine) return; const ks=Object.keys(sav
     if(!NET.on||!NET.db){ const e=(repList[c]||{})[id]; return Promise.resolve(e?{k,c:+c,n:repCount(e)}:{k,gone:true}); }
     const ref=NET.db.ref(`${DBP}repeat/${c}/${id}`); return Promise.all([ref.child('u').get(),ref.child('r').get()]).then(([u,r])=>u.exists()?{k,c:+c,n:r.numChildren()}:{k,gone:true}).catch(()=>null); });
   Promise.all(got).then(rs=>{ let add=0, who=0; rs.forEach(x=>{ if(!x) return; if(x.gone){ delete save.repMine[x.k]; return; } const d=x.n-(save.repMine[x.k]||0); if(d>0){ add+=d*repBonus(x.c); who+=d; save.repMine[x.k]=x.n; } });
-    if(add){ save.money+=add; stat('earned',add); shownMoney=-1; persist(); ding([659,784,1047]); toast(`🔁 <b>${who}× someone repeated your drawing!</b><br>Author bonus +€${add}`); } else persist(); }); }
+    if(add) add=TW.earn(add); if(add){ save.money+=add; stat('earned',add); shownMoney=-1; persist(); ding([659,784,1047]); toast(`🔁 <b>${who}× someone repeated your drawing!</b><br>Author bonus +€${add}`); } else persist(); }); }
 setInterval(repCheck,90000);
 function finishRepeat(){ const w=curWall, src=w.repSrc, f=freeFrame(); let tot=0, wsum=0;
   strokes.forEach(s_=>{ let L=0; for(let i=1;i<s_.pts.length;i++) L+=Math.hypot(s_.pts[i].x-s_.pts[i-1].x,s_.pts[i].y-s_.pts[i-1].y); tot+=L; wsum+=L*colorById(s_.color).mult; });
@@ -1399,9 +1399,9 @@ function finishRepeat(){ const w=curWall, src=w.repSrc, f=freeFrame(); let tot=0
   const tk=Math.max(0,Math.min(w.tier,level()-1)), mult=Math.max(1,Math.round(wsum/tot*100)/100), lv0=level(), xb=buff.xp2>0?2:1;
   redraw(false); const layer={u:NET.uid||'me',n:NET.name||'',s:encodeLayer()};
   let money, xpGain, res;
-  if(!src){ repPublish(w.city,layer); money=Math.round(TIERS[tk].base*.4*mult); xpGain=Math.round(xpFor(tk)*.4*xb); stat('repOrig');
+  if(!src){ repPublish(w.city,layer); money=TW.earn(TIERS[tk].base*.4*mult); xpGain=Math.round(xpFor(tk)*.4*xb); stat('repOrig');
     res={stars:-1,rating:'Shared! Others can now repeat it.'}; }
-  else { const r=evaluate(); money=Math.round(TIERS[tk].base*r.acc*r.acc*mult); xpGain=Math.round(xpFor(tk)*(.2+r.acc*.8)*xb); stat('repeat'); if(r.acc>=.9) stat('repeat90');
+  else { const r=evaluate(); money=TW.earn(TIERS[tk].base*r.acc*r.acc*mult); xpGain=Math.round(xpFor(tk)*(.2+r.acc*.8)*xb); stat('repeat'); if(r.acc>=.9) stat('repeat90');
     if(NET.on&&NET.db&&src.u!==NET.uid&&!String(src.id).startsWith('l')) NET.db.ref(`${DBP}repeat/${src.c}/${src.id}/r/${NET.uid}`).set({a:Math.round(r.acc*100),t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
     else if(!NET.on){ src.r=Object.assign({},src.r,{me:{a:Math.round(r.acc*100)}}); }
     res={stars:r.acc>=.9?3:r.acc>=.75?2:r.acc>=.5?1:0,rating:r.acc>=.9?'Perfect copy!':r.acc>=.75?'Super!':r.acc>=.5?'Good':r.acc>=.25?'Poor':'Scribble',acc:r.acc};
@@ -1418,7 +1418,7 @@ function finishDraw(){ if(curWall&&curWall.isBonus){ finishBonus(); return; } if
   let tot=0, wsum=0, needL=0; strokes.forEach(s_=>{ const L=sl(s_); tot+=L; wsum+=L*colorById(s_.color).mult; if(s_.color===curWall.need) needL+=L; });
   if(!tot){ leaveDraw(false); return; } // tukša siena – ne balvas, ne tukšs slānis pāri citu zīmējumiem
   const r=evaluate(), mult=Math.max(1,Math.round((tot?wsum/tot:1)*100)/100), wrongColor=curWall.need&&tot&&needL/tot<.5;
-  const money=Math.round(TIERS[curWall.tier].base*r.acc*r.acc*mult*(wrongColor?.5:1));
+  const money=TW.earn(TIERS[curWall.tier].base*r.acc*r.acc*mult*(wrongColor?.5:1));
   const rating=r.acc>=.9?'Masterpiece!':r.acc>=.75?'Super!':r.acc>=.5?'Good':r.acc>=.25?'Poor':'Scribble';
   redraw(false);
   const layer={u:NET.uid||'me',n:NET.name||'',s:encodeLayer()}; curWall.layers=(curWall.layers||[]).concat(Object.assign({t:Date.now()},layer)).slice(-6);
@@ -1581,7 +1581,7 @@ function drawMetroInterior(vx0,vx1){
 }
 function rollBoxTier(acc){ const w=[70,22+8*acc,7+4*acc,1+1.5*acc]; let r=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<4;i++){ if((r-=w[i])<0) return i; } return 0; }
 function finishBonus(){ if(!strokes.some(s_=>s_.pts.length>1)){ leaveDraw(false); return; } const w=curWall, r=evaluate();
-  const bt=Math.random()<.15+.25*r.acc?rollBoxTier(r.acc):-1, cash=Math.round(TIERS[w.tier].base*.25*r.acc);
+  const bt=Math.random()<.15+.25*r.acc?rollBoxTier(r.acc):-1, cash=TW.earn(TIERS[w.tier].base*.25*r.acc);
   stat('bonus'); if(cash>0){ save.money+=cash; stat('earned',cash); shownMoney=-1; } persist();
   redraw(false); const art=artFromDraw();
   recentShapes.unshift(w.shape); recentShapes.length=Math.min(recentShapes.length,3); w.shape=pickShape(w.tier);
@@ -1607,7 +1607,7 @@ function rollReward(bt){ const Wt=[{m:60,i:25,x:10,c:5},{m:40,i:30,x:15,c:15},{m
   return {t:'color',id:pool[(Math.random()*pool.length)|0].id}; }
 function openLoot(bt){ stat('box'); if(bt>=3) stat('legend'); const B=BOXES[bt], n=1+(bt>=2?1:0)+(bt>=3?1:0), got=[]; for(let i=0;i<n;i++) got.push(rollReward(bt));
   const cards=got.map((g_,i)=>{ let txt='';
-    if(g_.t==='money'){ save.money+=g_.v; txt=`💰 € ${g_.v}`; }
+    if(g_.t==='money'){ g_.v=TW.earn(g_.v); save.money+=g_.v; txt=`💰 € ${g_.v}`; }
     else if(g_.t==='item'){ save.items[g_.id]=(save.items[g_.id]||0)+g_.q; txt=`${ITEMS[g_.id].i} ${ITEMS[g_.id].n} ×${g_.q}`; }
     else if(g_.t==='xp'){ addXp(g_.v); txt=`📈 +${g_.v} XP`; }
     else { const c=colorById(g_.id); if(!save.colors.includes(c.id)) save.colors.push(c.id); save.paint[c.id]=100; txt=`🎨 New color: <b style="color:${c.hex==='#111111'?'#aaa':c.hex}">${c.name}</b> (bonus x${c.mult})`; }

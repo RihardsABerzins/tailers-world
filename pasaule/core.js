@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // Līmeņi 1–70 (kā WoW Classic): līdz 10. viegli (~40 min), tad katrs prasa vairāk; līdz 70. ~40 h spēlēšanas. XPN(l) – cik XP vajag no l uz l+1.
 const LMAX = 70, XPN = l => l < 10 ? [60, 90, 120, 150, 180, 200, 220, 240, 260][l - 1] : Math.round((280 + 26 * (l - 10) + .75 * (l - 10) ** 2) / 10) * 10, XPT = [0, 0]; for (let l = 1; l < LMAX; l++) XPT[l + 1] = XPT[l] + XPN(l); // XPT[l] – kopā līdz līmenim l
-let lvX = -1, lvR = null; const levelOf = xp => { if (xp === lvX) return lvR; let l = 1; while (l < LMAX && xp >= XPT[l + 1]) l++; const need = XPN(l), max = l >= LMAX; lvX = xp; return lvR = { l, cur: max ? need : xp - XPT[l], need, max }; };
+let lvX = -1, lvR = null; const levelOf = xp => { if (xp === lvX) return lvR; let l = 1; while (l < LMAX && xp >= XPT[l + 1]) l++; const need = XPN(l), max = l >= LMAX; lvX = xp; return lvR = { l, cur: max ? need : Math.floor(xp - XPT[l]), need, max }; };
 const lvOk = l => l <= 1 || (save.all && l < 20) || levelOf(save.xp).l >= l; // vai līmenis atver šo lietu (atverts.js)
 // vecā līkne (līdz 2026-12-25) → jaunā: līmenis un josla paliek, kā bija; virs 70 → 70
 const xpMig = s => { if (s.xv) return; let x = s.xp || 0, l = 1, n = 100; while (x >= n) { x -= n; l++; n = 100 + 26 * (l - 1); } if ((s.tut || 0) >= 3 || l >= 5 || (s.pets || []).length || Object.keys(s.veh || {}).length || s.homeOwn || (s.st && s.st.harvest)) s.all = 1; s.xp = l >= LMAX ? XPT[LMAX] : Math.round(XPT[l] + x / n * (XPN(l) - 1)); s.xv = 2; };
@@ -55,12 +55,17 @@ addEventListener('pagehide', () => { dirty = 1; flush(); }, true); document.addE
 // maciņš uzreiz mainās ekrānā; serverim sūta pa vienai transakcijai, un kamēr tā ceļā, jaunās summas krājas wPend (citādi veca atbilde uz brīdi noņemtu tikko paņemto monētu)
 let wPend = 0, wBusy = false; const walletGot = v => { wallet = v + wPend; hudDirty(); };
 function walletSend() { if (wBusy || !wPend) return; const d = wPend; wPend = 0; wBusy = true; const end = () => { wBusy = false; walletSend(); }; TW.wallet.add(UID, d).then(v => { walletGot(v); end(); }).catch(e => { if (e && e.message === 'maxretry') { wPend += d; setTimeout(end, 1500); } else end(); }); }
-function walletAdd(m, quiet) { m = Math.round(m > 0 && !quiet && window.tal ? m * (1 + tal('cash')) : m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
+// quiet: 1/true – klusi, tieši tik (atgriezta nauda, stāsta un medaļu balvas); 2 – vienreizēja lielā balva (bez dienas algas likmes); 3 – summa jau izrēķināta ar paid()
+const paid = m => TW.earn(m * (1 + (window.tal ? tal('cash') : 0)));
+function walletAdd(m, quiet) { m = Math.round(m > 0 && !quiet ? paid(m) : m > 0 && quiet === 2 && window.tal ? m * (1 + tal('cash')) : m); if (!m) return; wallet += m; hudDirty(); if ((!quiet || quiet > 1) && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
   if (UID) { wPend += m; walletSend(); } else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
 // pirkums: pietiek naudas + jautājums (TW.buyOk, tw-common.js); el – poga, ko pēc „Jā” nospiež vēlreiz
 const buyOk = (p, name, el, i, o) => !(p > 0) || (canPay(p) && TW.buyOk(p, wallet, name, el, Object.assign({ i }, o)));
 function canPay(p) { if (wallet >= p) return true; toast(`💰 Pietrūkst ${eur(p - wallet)}`); sfx('bad'); return false; }
-function addXp(n) { const a = levelOf(save.xp).l; save.xp += Math.round(n * (1 + (window.tal ? tal('xp') : 0))); const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { levelUp(a, b); setTimeout(() => { medals(); if (window.netMe) netMe(); }, 900); } }
+// XP dienas temps: 4000 pilnā apmērā, līdz 10 000 – 40 %, tālāk 5 % → 70. līmenis čaklam spēlētājam 2–3 nedēļās, nevis vienā dienā. save.xd = [diena, cik šodien nopelnīts]
+const XPT_ = [[4000, 1], [10000, .4], [Infinity, .05]], xpF = r => { let s = 0, a = 0; for (const [b, k] of XPT_) { if (r <= a) break; s += (Math.min(r, b) - a) * k; a = b; } return s; };
+const xpDay = n => { const d = dayKey(); if (!Array.isArray(save.xd) || save.xd[0] !== d) save.xd = [d, 0]; const r = save.xd[1], q = save.xd[1] = Math.round((r + n) * 10) / 10; if (r < 4000 && q >= 4000) TW.note('⭐ Šodien jau daudz iemācījies! Līmeņi tagad aug lēnāk. Rīt atkal pilnā ātrumā.'); return xpF(q) - xpF(r); };
+function addXp(n) { const a = levelOf(save.xp).l; save.xp = Math.round((save.xp + xpDay(n * (1 + (window.tal ? tal('xp') : 0)))) * 10) / 10; const b = levelOf(save.xp).l; hudDirty(); persist(); if (b > a) { levelUp(a, b); setTimeout(() => { medals(); if (window.netMe) netMe(); }, 900); } }
 function bump(k, n = 1) { save.st[k] = (save.st[k] || 0) + n; persist(); if (window.questEvent) questEvent(k, n); }
 function medals() { if (!UID || !window.TWA) return; const S = save.st;
   TWA.sync(UID, { paHarvest: S.harvest, paJobs: S.jobs, paFish: S.fish, paStars: S.stars, paFreed: S.freed, paBoss: S.boss, paPets: save.pets.length, paObby: save.obby, paGoals: S.goals, paLevel: levelOf(save.xp).l, paKm: Math.floor(S.km / 1000), paDepth: save.tun.best, paSocks: typeof sockN === 'function' ? sockN() : 0, paTasks: S.fav || 0, paMini: S.mini || 0 })
