@@ -3,7 +3,7 @@
 // Vadītājs – kurš spēlē visilgāk (ja 2,6 s klusē, pārņem nākamais); viņš vienīgais izlemj nejaušo (kur krīt pica, kurš pelēcis izliekas) un sūta stāvokli. Sitienus, ķērienus u. c. katrs paziņo pats (ksEv).
 // Spēle reģistrē KSG[id] = { c: [x, z] vieta, beg() sākt no jauna, stop() notīrīt, pack()/unpack(s) vadītāja stāvoklis, own()/peer(q, s) katra spēlētāja paša dati, ev(k, a, u, t) notikums, coop, no – bez sava kanāla }.
 const KSG = { hens: { no: 1 }, moles: { no: 1 } }, KOP = { id: null, t0: 0, sec: 0, par: '', jt: 0, play: false, R: null, L: [], M: new Map(), host: null, hAt: 0, E: [], en: 0, sT: -1e9, dirty: 0, T: 0, lt: 0, full: 0, last: '', dead: new Map(), seen: new Map(), J: null };
-const ksMe = () => UID || 'me', ksH = () => KOP.play && KOP.host === ksMe(), ksN = () => KOP.play ? KOP.L.length : 0, ksPz = () => sheetOn && !ksN(), ksEl = () => (nowMs() - KOP.t0) / 1000;
+const ksMe = () => UID || 'me', ksH = () => KOP.play && KOP.host === ksMe(), ksN = () => KOP.play ? KOP.L.length : 0, ksPz = () => sheetOn && !ksN() && !(window.regLive && regLive()), ksEl = () => (nowMs() - KOP.t0) / 1000;
 const ksOn = id => KOP.id === id, ksIn = id => MG.on === id;
 const ksMg = r => { const p = String((r.v && r.v.mg) || '').split(','); return p.length > 3 && KSG[p[0]] ? { id: p[0], t0: +p[2], sec: +p[3], par: p[4] || '', left: +p[3] - (nowMs() - p[2]) / 1000 } : null; };
 // visi, kas spēlē šo spēli: es (ja spēlēju) + pārējie
