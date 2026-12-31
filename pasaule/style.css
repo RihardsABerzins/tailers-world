@@ -391,3 +391,9 @@ body:has(#klU.on) #toast{top:calc(92px + var(--st));bottom:auto}body:has(#klU.on
 .misR .mis{min-width:0}
 @media(max-width:350px){.mis{gap:7px;padding-left:8px;padding-right:8px}.mis em{white-space:normal;max-width:62px}}
 .path i,.mis i{min-width:28px;text-align:center}
+
+/* nitro poga: gredzens rāda uzlādi */
+#bNit{--n:1;position:fixed;right:calc(118px + var(--sr));bottom:calc(26px + var(--sb));width:88px;height:88px;border:0;border-radius:50%;background:radial-gradient(circle,#141b36 58%,#0000 59%),conic-gradient(#ff8a1f calc(var(--n)*360deg),#0f122088 0);display:none;align-items:center;justify-content:center;padding:0;z-index:6;touch-action:none;box-shadow:0 8px 22px #0005;font-size:38px}#bNit i{font-style:normal;pointer-events:none;opacity:.4}#bNit.rdy i{opacity:1}#bNit.rdy{box-shadow:0 0 22px 3px #ff8a1f99}#bNit:active{transform:scale(.93)}.nitOn #bNit{display:flex}.nitOn #bRide{right:calc(134px + var(--sr));bottom:calc(126px + var(--sb))}.mgOn #bNit,.tuneOn #bNit,.exOn #bNit,.tuns #bNit{display:none!important}
+.cuE{gap:4px;align-items:flex-end!important}.cuE u{width:9px;border-radius:3px;background:#ffffff2e}.cuE u:nth-child(1){height:14px}.cuE u:nth-child(2){height:24px}.cuE u:nth-child(3){height:34px}.cuE u.on{background:#ff8a1f}
+@media (orientation:landscape) and (max-height:520px){#bNit{width:76px;height:76px;right:calc(104px + var(--sr));bottom:calc(16px + var(--sb))}.nitOn #bRide{right:calc(192px + var(--sr));bottom:calc(16px + var(--sb))}}
+@media (orientation:portrait) and (max-width:600px){.tuneOn .sheet .tabs{flex-wrap:wrap}.tuneOn .sheet .tabs button{flex:1 0 30%;min-height:44px}}
