@@ -254,3 +254,4 @@ body.touch .sw{position:relative} body.touch .sw::after{content:'';position:abso
 @media (orientation:portrait) and (min-width:700px){ body.touch:has(#player.open) #guide{top:calc(212px + env(safe-area-inset-top))} }
 @media (orientation:landscape) and (min-height:521px){ body.touch #player{max-width:296px} }
 @media (orientation:landscape) and (max-height:520px){ body.touch:has(#player.open) #guide{top:calc(80px + env(safe-area-inset-top))} }
+#pauseBox a[href="../index.html"]{display:inline-flex;align-items:center;justify-content:center}

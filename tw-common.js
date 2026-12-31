@@ -40,7 +40,17 @@
   let twH0 = 0; const setTwH = () => { padTop(); const h = TW.viewH(); if (h !== twH0) { twH0 = h; document.documentElement.style.setProperty('--twH', h + 'px'); } };
   setTwH(); setInterval(setTwH, 1000); addEventListener('resize', setTwH); addEventListener('orientationchange', () => setTimeout(setTwH, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', setTwH);
   const db = firebase.database();
-  TW.BAD = ['fuck','shit','bitch','dick','sex','porn','nazi','hitler','pimp','pis','dirs','sūd','sud','kak','huj','hui','bljad','blyat','suka','pidar','pedik','idiot','muļķ','mulk'];
+  // ---- pieklājības filtrs (viens visiem): čuksti (TW.clean → ★★★), iesaukas un lietotājvārdi (TW.badName) ----
+  // EX – tikai vesels vārds (lai „Episks”, „Sudrabs”, „Kakao”, „kucēns” paliek), ST – vārda sākums, IN – jebkur iesaukā
+  const wN = w => w.normalize('NFKC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), wL = w => /\p{L}/u.test(w) ? w.replace(/[013457@$]/g, c => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' })[c]) : w, wC = w => w.replace(/(.)\1+/gu, '$1');
+  const EX = 'sex seks sekss seksa seksu seksam dick dicks fuck shit bitch suka huj hui xuj bla ble blja blag blags blad blat bliat pis pist pisa pisas pisies pisties pisiens pisam pisat pisos pizd pidars pidar pederasts mauka maukas mauku maukam pimpis pimpi pimpja pimpim kuce kuces kucei kuci kucu kucem idiots debils dirsa dirsu suds suda sudi sudu sudus sudam sudiem sudos kaka kakas penis vagina nahuj nahui cunt twat cock pussy slut whore rape kys dumjs dumja stulbs stulba бля сука суки суку жопа жопу ебля хуй'.split(' ').map(wN);
+  const ST = 'fuck fuk shit bitch porn seksig seksual sexy sexi pizd penis dirs nahu huij hujn bljad blyat bljat bladj pidor pidar pider pedik nigg wank cunt debil kretin idiot sukas sudig ebat jeba jebi jebal ebal motherf dickh asshol mudak хуе хуё хуя хуи пизд бляд блят ебат ебан ебал ебуч ёбан сучк сучар пидор пидар мудак говн залуп гандон шлюх дебил'.split(' ').map(wN);
+  const IN = 'fuck shit bitch porn nigg cunt dick sex nazi hitler pizd pidar pidor bljad blyat nahuj idiot debil mulkis mulke хуй пизд бляд сука пидор пидар'.split(' ').map(wN);
+  const OKW = /^(kaķa|kuču|fuksij\p{L}*)$/iu, wBad = w => { if (OKW.test(w.normalize('NFC'))) return false; const n = wN(w), l = wL(n); return [n, l, wC(l)].some((v, i) => EX.some(x => v === x && (i < 2 || x.length > 3)) || ST.some(x => v.startsWith(x))); };
+  TW.clean = t => String(t || '').replace(/[\p{L}\p{N}@$]+/gu, w => wBad(w) ? '★'.repeat(Array.from(w).length) : w)
+    .replace(/(^|[^\p{L}\p{N}])(\p{L}(?:[\s._*\-]{1,3}\p{L}(?![\p{L}\p{N}])){2,})/gu, (q, pre, m) => { const j = m.replace(/[^\p{L}]/gu, ''); return j.length > 3 && wBad(j) || ['sex', 'huj', 'хуй'].includes(j.toLowerCase()) ? pre + '★'.repeat(m.length) : q; }) // „f u c k” (bez lookbehind – vecs iPad to nesaprot)
+    .replace(/\p{Nd}(?:[^\p{L}\p{Nd}★]{0,3}\p{Nd}){7,}/gu, m => '★'.repeat(Array.from(m).length)); // telefona numuri (8+ cipari, arī ar punktiem, iekavām, 2️⃣9️⃣)
+  TW.badName = n => { const s = String(n || ''), v = wN(s).replace(/[^\p{L}\p{N}]/gu, ''), l = wL(v); return IN.some(x => v.includes(x) || l.includes(x) || wC(l).includes(x)) || wBad(s.replace(/[\s_.\-\d]/g, '')) || s.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').split(/[\s_.\-\d]+/).some(w => w && wBad(w)); };
   TW.ready = (async () => {
     // Admini: lietotājvārdi no TW_ADMINS (tiem jāsakrīt ar firebase/database.rules.json)
     await Promise.all((window.TW_ADMINS || ['tailerboi']).map(async n => { try { const u = (await db.ref('usernames/' + n).get()).val(); if (u) { TW.admins[u] = n; TW.adminUid = TW.adminUid || u; } } catch (e) {} }));
@@ -56,7 +66,7 @@
   TW.nickProblem = (n, uid) => {
     if (n.length < 2) return 'Iesaukai vajag vismaz 2 burtus.';
     const l = n.toLowerCase().replace(/[\s_.\-]/g, '');
-    if (TW.BAD.some(w => l.includes(w))) return 'Lūdzu, izvēlies pieklājīgu iesauku.';
+    if (TW.badName(n)) return 'Lūdzu, izvēlies pieklājīgu iesauku.';
     if (/tailer|admin|moder/.test(l) && TW.role(uid) !== 'admin') return 'Šo iesauku nevar izmantot.';
     return '';
   };
@@ -66,6 +76,7 @@
     return r === 'admin' ? `👑 <span class="gold">${e(text)}</span>` : r === 'mod' ? `🛡️ <span class="neon">${e(text)}</span>`
       : medals >= 100 ? `<span class="mblue">${e(text)}</span>` : medals >= 50 ? `<span class="mred">${e(text)}</span>` : e(text); };
   { const st = document.createElement('style'); st.textContent = `
+    input[type=range]{min-height:34px} /* bērna pirkstam */
     .mred{color:#ff5d6c;font-weight:900;text-shadow:0 0 6px #ff1f3d,0 0 14px #ff1f3d;animation:twRed 1.8s ease-in-out infinite}
     @keyframes twRed{50%{text-shadow:0 0 10px #ff1f3d,0 0 24px #ff4d6a,0 0 34px #ff1f3d88}}
     .mblue{background:linear-gradient(100deg,#2f6bff 0%,#8fd0ff 30%,#ffffff 45%,#8fd0ff 60%,#2f6bff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;filter:drop-shadow(0 0 6px #3d8bffcc) drop-shadow(0 0 14px #2f6bff88);animation:twBlue 2.4s linear infinite}
@@ -83,6 +94,18 @@
   setInterval(recheck, 10000);
   // Kopīgā nauda visām spēlēm: wallet/{uid} (skaitlis). Spēle tur savu skaitli un ik pa laikam nosūta starpību ar transakciju,
   // lai divas spēles (vai divas ierīces) viena otru nepārraksta. Katrā spēlē naudu var nopelnīt un iztērēt.
+  // Spēles progress no mākoņa (vai šīs ierīces kopijas, ja mākonī vēl nav). Ja tīkls neatbild, NEATGRIEŽAS, bet rāda „Mēģināt vēlreiz”:
+  // sākt ar tukšu progresu nedrīkst, jo pirmā saglabāšana pārrakstītu īsto.
+  TW.loadSave = async (path, lkey) => {
+    for (let i = 0; i < 3; i++) {
+      try { const r = await Promise.race([db.ref(path).get(), new Promise((q, j) => setTimeout(() => j(new Error('laiks')), 9000))]), s = r.val(); if (s) return s; try { return JSON.parse(localStorage.getItem(lkey)); } catch (e) { return null; } }
+      catch (e) { await new Promise(q => setTimeout(q, 1200)); }
+    }
+    const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0f1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:700 19px system-ui,sans-serif';
+    const b = 'border:0;border-radius:16px;padding:15px 26px;min-width:230px;font:900 18px system-ui,sans-serif;cursor:pointer;';
+    o.innerHTML = `<div style="font-size:54px">📡</div><div>Internets kaut kur pazudis.<br>Tavs progress ir drošībā.</div><button style="${b}background:#ffd34d;color:#1b1430">Mēģināt vēlreiz</button><button style="${b}background:#2b3150;color:#fff">Uz sākumu</button>`;
+    const [x, y] = o.querySelectorAll('button'); x.onclick = () => location.reload(); y.onclick = () => { location.href = '../index.html'; }; document.body.appendChild(o); return new Promise(() => {});
+  };
   TW.wallet = {
     get: async uid => (await db.ref('wallet/' + uid).get()).val(),
     // nauda var iet mīnusā (piem. remonts pēc avārijas) – nopelnot parāds nosedzas; pirkumiem spēles pašas prasa pietiekamu naudu
@@ -129,7 +152,7 @@
     const row = p => `<div class="r"><div class="n">${TW.nameHTML(TW.display(p.n, p.nk), p.u, p.m || 0)}${p.u === uid ? ' <span style="color:#99a3c8;font-weight:600">(tu)</span>' : ''}<small>${p.m ? '🏅 ' + (+p.m) + ' · ' : ''}${e(p.w || '')}</small></div><span class="lv">Līm. ${+p.lv || 1}</span></div>`;
     const count = () => { const n = live().filter(p => p.u !== uid).length; b.querySelector('b').textContent = n; b.classList.toggle('has', n > 0); };
     const open = () => { const L = live().sort((a, c) => (c.lv || 0) - (a.lv || 0)), here = L.filter(p => p.g === GAMEKEY), other = L.filter(p => p.g !== GAMEKEY && p.u !== uid);
-      const ov = document.createElement('div'); ov.id = 'twWhoOv';
+      const ov = document.createElement('div'); ov.id = 'twWhoOv'; ov.setAttribute('data-notr', '');
       ov.innerHTML = `<div class="p"><h3>👥 Kas vēl spēlē</h3><h4>${e(TW.GAMES[GAMEKEY][0] + ' ' + TW.GAMES[GAMEKEY][1])}</h4>${here.length ? here.map(row).join('') : '<div class="e">Tikai tu.</div>'}
         <h4>Citās spēlēs</h4>${other.length ? Object.keys(TW.GAMES).filter(g => g !== GAMEKEY).map(g => { const ps = other.filter(p => p.g === g); return ps.length ? `<div style="font-size:13px;color:#ffd34d;font-weight:800;margin:6px 2px 4px">${e(TW.GAMES[g].join(' '))}</div>` + ps.map(row).join('') : ''; }).join('') : '<div class="e">Pagaidām neviens – uzaicini draugu!</div>'}
         <button type="button">Labi</button></div>`;

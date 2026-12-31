@@ -4,13 +4,8 @@
   const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
   const S = window.TWS = { me: null, opts: {}, inbox: {}, reqs: {}, friends: {}, blocks: {}, names: {}, open: null, conv: null, convRef: null };
 
-  // ---------- rupju vārdu filtrs ----------
-  const norm = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const EXACT = ['sex','dick','ass','fuck','shit','bitch','suka','huj','hui','bla','ble','blja','pis','pidars','pidar','pederasts','mauka','kuce','idiots','idiote','idiot','debils','debile','dirsa','dirsu','suds','sudi','sudu','sudus','kaka','penis','vagina','nahuj','nahui','xuj','cunt','twat','dumjs','dumja','stulbs','stulba'];
-  const START = ['fuck','fuk','shit','bitch','porn','pizd','pimp','dirs','nahu','huij','bljad','blyat','pidor','pidar','pedik','nigg','wank','cunt','debil','kretin','mauk','sukas','ebat','jeba','jebi','motherf','dickh','asshol'];
-  S.clean = text => String(text || '')
-    .replace(/[\p{L}\p{N}]+/gu, w => { const n = norm(w); return (EXACT.includes(n) || START.some(s => n.startsWith(s))) ? '★'.repeat(w.length) : w; })
-    .replace(/\d[\d\s\-]{6,}\d/g, m => '★'.repeat(m.length)); // telefona numuri u.c. gari cipari
+  // ---------- rupju vārdu filtrs (saraksti: tw-common.js) ----------
+  S.clean = TW.clean;
   S.isBad = text => S.clean(text) !== String(text || '');
 
   // ---------- frāzes pilsētas čatam ----------
@@ -62,8 +57,8 @@
   .tws-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:8px 12px max(12px,env(safe-area-inset-bottom));border-top:1px solid #ffffff1a;max-height:min(36vh,280px);overflow:auto}
   .tws-ph button{min-height:46px;border-radius:14px;border:2px solid #ffffff26;background:#ffffff12;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
   .tws-empty{color:#c4bde6;text-align:center;padding:24px 10px}
-  .tws-toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-120%);z-index:80;background:#1b1734;border:2px solid #5ac8ff;color:#fff;border-radius:16px;padding:10px 16px;font:700 15px system-ui;max-width:92vw;box-shadow:0 8px 24px #0009;transition:transform .3s;cursor:pointer}
-  .tws-toast.on{transform:translate(-50%,0)}
+  .tws-toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-120%);z-index:80;background:#1b1734;border:2px solid #5ac8ff;color:#fff;border-radius:16px;padding:10px 16px;font:700 15px system-ui;max-width:92vw;box-shadow:0 8px 24px #0009;transition:transform .3s,visibility 0s .3s;visibility:hidden;cursor:pointer}
+  .tws-toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .3s}
   .tws-card{padding:16px}.tws-card .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
   .tws-card .acts .tws-btn{min-height:52px;font-size:15px}
   .tws-add{display:flex;gap:8px;margin:6px 0 12px}.tws-add input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #ffffff2a;background:#0f0c20;color:#fff}
@@ -152,13 +147,13 @@
   S.acceptFriend = async uid => { await db.ref('friends/' + S.me.uid + '/' + uid).set(true); await db.ref('friends/' + uid + '/' + S.me.uid).set(true);
     await db.ref('friendReq/' + S.me.uid + '/' + uid).remove(); buzz(); toast('🤝 Jauns draugs!'); };
   S.removeFriend = async uid => { await db.ref('friends/' + S.me.uid + '/' + uid).remove(); await db.ref('friends/' + uid + '/' + S.me.uid).remove().catch(() => {}); };
-  S.block = async uid => { await db.ref('blocks/' + S.me.uid + '/' + uid).set(true); await S.removeFriend(uid).catch(() => {}); await db.ref('friendReq/' + S.me.uid + '/' + uid).remove().catch(() => {}); };
+  S.block = async uid => { await db.ref('blocks/' + S.me.uid + '/' + uid).set(true); await S.removeFriend(uid).catch(() => {}); await db.ref('friendReq/' + S.me.uid + '/' + uid).remove().catch(() => {}); await db.ref('friendReq/' + uid + '/' + S.me.uid).remove().catch(() => {}); /* arī mans pieprasījums, citādi bloķētais to vēl varētu pieņemt */ };
   S.unblock = uid => db.ref('blocks/' + S.me.uid + '/' + uid).remove();
   S.report = async (uid, what) => { await db.ref('reports').push({ by: S.me.uid, about: uid, what: what || '', t: TS }); };
 
   // ---------- spēlētāja kartīte ----------
   S.openPlayer = async (uid) => { if (!S.me || uid === S.me.uid) return;
-    const n = await nameOf(uid), fr = !!S.friends[uid], bl = !!S.blocks[uid];
+    const n = await nameOf(uid), fr = !!S.friends[uid], bl = !!S.blocks[uid]; if (S.convRef) { S.convRef.off(); S.convRef = null; } S.open = 'card'; S.conv = null; // citādi draugu saraksts pārraksta kartīti
     sheet(top('Spēlētājs') + `<div class="tws-body tws-card"><div style="display:flex;align-items:center;gap:12px"><div class="tws-av" style="width:58px;height:58px;font-size:24px">${esc(disp(n)[0].toUpperCase())}</div><div><div style="font-size:22px;font-weight:900">${nameHTML(disp(n), uid)}</div><div class="tws-sm">@${esc(n.name)} · Līmenis ${n.level}</div></div></div>
       <div class="acts">
         <button class="tws-btn" id="pcDM" ${bl ? 'disabled' : ''}>💬 Čukstēt</button>
@@ -180,7 +175,7 @@
     if (c == null) { S.cityMsgs = []; return; }
     const since = Date.now() - 10 * 60 * 1000;
     cityRef = db.ref('chat/' + c).limitToLast(25);
-    cityRef.on('value', s => { const a = []; s.forEach(m => { const v = m.val(); if (v && (v.t || 0) > since) a.push(v); }); cityMsgs = S.cityMsgs = a; if (S.open === 'city') renderCity(true); }, () => {}); }
+    cityRef.on('value', s => { const a = []; s.forEach(m => { const v = m.val(); if (v && (v.t || 0) > since && !S.blocks[v.u]) a.push(v); }); cityMsgs = S.cityMsgs = a; if (S.open === 'city') renderCity(true); }, () => {}); }
   function renderCity(keepFoot) { if (S.open !== 'city') return;
     const c = S.opts.getCity();
     if (c == null) { $('twsBody').innerHTML = '<div class="tws-empty">Metro nav pilsētas čata. 🚇</div>'; $('twsFoot').innerHTML = ''; return; }
@@ -208,12 +203,13 @@
       Object.entries(S.inbox).forEach(([u, v]) => { const p = prev[u];
         if (v.u && (v.t || 0) > t0 && (!p || (v.t || 0) > (p.t || 0)) && S.conv !== u && !S.blocks[u]) {
           buzz(); toast(`💬 <b>${esc(v.n)}</b>: ${esc(Array.from(S.clean(v.x || '')).slice(0, 60).join(''))}`, () => S.openDM(u)); } });
+      if (S.conv && S.open === 'conv' && S.isOpen() && S.inbox[S.conv] && S.inbox[S.conv].u) { S.inbox[S.conv].u = 0; db.ref('inbox/' + me.uid + '/' + S.conv + '/u').set(0).catch(() => {}); } // izlasīts uzreiz, atvērtā sarunā
       paintDots(); renderInbox(); }, () => {});
     db.ref('friendReq/' + me.uid).on('value', s => { const prev = S.reqs; S.reqs = s.val() || {};
       if (!firstReq) Object.entries(S.reqs).forEach(([u, v]) => { if (!prev[u]) { buzz(); toast(`🤝 <b>${esc(v.n)}</b> grib būt tavs draugs!`, () => S.openPanel('fr')); } });
       firstReq = false; paintDots(); renderFriends(); }, () => {});
     db.ref('friends/' + me.uid).on('value', s => { S.friends = s.val() || {}; renderFriends(); }, () => {});
-    db.ref('blocks/' + me.uid).on('value', s => { S.blocks = s.val() || {}; }, () => {});
+    db.ref('blocks/' + me.uid).on('value', s => { S.blocks = s.val() || {}; cityMsgs = S.cityMsgs = cityMsgs.filter(m => !S.blocks[m.u]); }, () => {});
     if (S.opts.getCity) setInterval(watchCity, 1000);
   };
 })();

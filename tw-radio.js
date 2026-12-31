@@ -16,25 +16,26 @@
   const save = () => { try { localStorage.setItem('twMusic', JSON.stringify({ vol: R.vol, muted: R.muted, radio: R.radio })); } catch (e) {} };
   const now = () => performance.now() / 1000;
   R.title = () => (R.muted ? '🔇 ' : '') + (R.pl ? '✈ Papīra Lidmašīnas – ' + TRACKS[R.i].t : '📻 ' + RADIOS[R.radio].t);
-  R.playing = () => !!(R.el && !R.el.paused);
+  R.playing = () => !!(R.el && !R.el.paused && !R.el.error);
   const emit = () => R.listeners.forEach(f => { try { f(R); } catch (e) {} });
   R.onChange = f => { R.listeners.push(f); f(R); };
   const go = () => { if (R.held) R.was = true; else R.el.play().catch(() => {}); };
+  const dead = () => !!(R.el && R.el.error); // straume pārtrūka (piem., Wi-Fi → mobilie dati): jāielādē no jauna
   R.hold = on => { on = !!on; if (on === R.held) return; if (on) { R.was = R.playing(); R.held = true; if (R.el) R.el.pause(); } else { R.held = false; if (R.was) { const n = R.nextPL; if (R.pl) go(); else { R.playRadio(R.radio); R.nextPL = n; } } R.was = false; } emit(); };
   function ensure() { if (R.el) return; R.el = new Audio(); R.el.preload = 'none';
     R.el.addEventListener('ended', () => { if (R.pl) { R.i = (R.i + 1) % TRACKS.length; R.playRadio(R.radio); } });
     ['play', 'pause'].forEach(e => R.el.addEventListener(e, emit));
-    R.el.addEventListener('error', () => { if (R.pl) { R.i = (R.i + 1) % TRACKS.length; R.playRadio(R.radio); } }); }
+    R.el.addEventListener('error', () => { if (R.pl) { R.i = (R.i + 1) % TRACKS.length; R.playRadio(R.radio); } else emit(); }); }
   function setSrc(u, hls) { if (R.hls) { R.hls.destroy(); R.hls = null; }
     if (hls && !R.el.canPlayType('application/vnd.apple.mpegurl') && window.Hls && Hls.isSupported()) { R.hls = new Hls(); R.hls.loadSource(u); R.hls.attachMedia(R.el); }
     else if (hls && !R.el.canPlayType('application/vnd.apple.mpegurl') && !window.Hls) { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js'; s.onload = () => setSrc(u, hls); document.head.appendChild(s); }
     else R.el.src = u; }
-  R.apply = () => { if (R.el) R.el.volume = Math.max(0, Math.min(1, R.vol * R.k * (R.muted ? 0 : 1))); };
+  R.apply = () => { if (R.el) { const v = Math.max(0, Math.min(1, R.vol * R.k * (R.muted ? 0 : 1))); R.el.volume = v; R.el.muted = v <= 0; /* iPhone skaļumu neņem vērā, bet „muted” gan */ } };
   R.playRadio = r => { ensure(); R.radio = (r + RADIOS.length) % RADIOS.length; R.pl = false; R.nextPL = now() + PL_EVERY; const x = RADIOS[R.radio]; setSrc(x.u, x.hls); R.apply(); go(); save(); emit(); };
   R.playPL = () => { ensure(); R.pl = true; setSrc(BASE + TRACKS[R.i].f, false); R.apply(); go(); emit(); };
   R.next = () => { R.start(); if (R.pl) { R.i = (R.i + 1) % TRACKS.length; R.playPL(); } else R.playRadio(R.radio + 1); };
   R.prev = () => { R.start(); if (R.pl) { R.i = (R.i - 1 + TRACKS.length) % TRACKS.length; R.playPL(); } else R.playRadio(R.radio - 1); };
-  R.toggle = () => { R.start(); if (R.playing()) R.el.pause(); else go(); emit(); };
+  R.toggle = () => { R.start(); if (R.playing()) R.el.pause(); else if (dead()) { if (R.pl) R.playPL(); else R.playRadio(R.radio); } else go(); emit(); };
   R.song = () => { R.start(); if (R.pl) R.i = (R.i + 1) % TRACKS.length; R.playPL(); };
   R.setVol = v => { R.vol = Math.max(0, Math.min(1, v)); if (R.muted && R.vol > 0) R.muted = false; R.apply(); save(); emit(); };
   R.mute = () => { R.muted = !R.muted; R.apply(); save(); emit(); };

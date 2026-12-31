@@ -24,7 +24,7 @@ button{font:inherit;cursor:pointer}
 #banner{position:fixed;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);width:min(460px,64vw);box-sizing:border-box;background:#ffd34d;color:#2b1a00;border-radius:16px;padding:11px 16px;font-size:16px;font-weight:900;text-align:center;box-shadow:0 8px 24px #0005;opacity:0;transition:.3s;pointer-events:none;z-index:8}
 #banner.on{opacity:1;transform:translateX(-50%)}
 
-#toast{position:fixed;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);background:#0f1220ee;border:1px solid var(--line);padding:11px 18px;border-radius:14px;font-size:16px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:20;text-align:center;max-width:86vw}
+#toast{position:fixed;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px);background:#0f1220ee;border:1px solid var(--line);padding:11px 18px;border-radius:14px;font-size:16px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:40;text-align:center;max-width:86vw}
 #toast.on{opacity:1;transform:translateX(-50%)}
 
 /* logi */

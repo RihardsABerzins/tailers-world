@@ -383,3 +383,7 @@ body #znB.sm{padding:5px 12px;font-size:12px}
 .klZ{display:block;white-space:nowrap}.klZ i{font-style:normal;font-size:15px;filter:grayscale(1);opacity:.35}.klZ .y{filter:none;opacity:1}.klE{text-align:center}.klE .klZ i{font-size:38px}.klP{display:block;font-size:46px;font-weight:900;line-height:1.1}.klE p{margin:4px 0}#klH u{text-decoration:none;font-weight:900}
 @media (orientation:landscape) and (max-height:520px){.klL,.klC2{grid-template-columns:1fr 1fr}.klE{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 14px}.klE h2,.klE p{width:100%;margin:2px 0}.klE .klZ i{font-size:27px}.klP{font-size:32px}.klC2{margin:6px 0}.klC2 .part{padding:6px 12px}}
 body:has(#klU.on) #toast{top:calc(92px + var(--st));bottom:auto}body:has(#klU.on) #banner{visibility:hidden}
+#sheet h2 small{font-size:max(.55em,13px)}
+.misR .mis{min-width:0}
+@media(max-width:350px){.mis{gap:7px;padding-left:8px;padding-right:8px}.mis em{white-space:normal;max-width:62px}}
+.path i,.mis i{min-width:28px;text-align:center}

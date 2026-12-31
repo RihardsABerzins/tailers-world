@@ -320,11 +320,11 @@ function freeDrive() { M.state = 'idle'; M.route = null; if (amb.siren) toggleSi
   M.freeT = 60;
 }
 function act() {
-  if (nearFuel() && Math.abs(amb.v) < 70 && M.state !== 'scene') { amb.v = 0; refuel(); return; }
-  if (M.state === 'idle') { newCall(); return; }
+  const fuel = () => nearFuel() && amb.fuel < 99 && Math.abs(amb.v) < 70 && M.state !== 'scene' && (amb.v = 0, refuel(), true);
+  if (M.state === 'idle') { if (!fuel()) newCall(); return; }
   if (M.state === 'toPatient' && near(M.rx, M.ry, amb.heli ? 210 : 130) && Math.abs(amb.v) < 70) { amb.v = 0; startScene(); }
   else if (M.state === 'toHospital' && near(HOSP_BAY.x, HOSP_BAY.y, amb.heli ? 210 : 140) && Math.abs(amb.v) < 70) { amb.v = 0; arriveHospital(); }
-  else if (M.state === 'toPatient' || M.state === 'toHospital') toast('Piebrauc tuvāk un apstājies pie mērķa 📍');
+  else if (!fuel() && (M.state === 'toPatient' || M.state === 'toHospital')) toast('Piebrauc tuvāk un apstājies pie mērķa 📍');
 }
 const near = (x, y, r) => Math.hypot(amb.x - x, amb.y - y) < r;
 let repairs = 0;
@@ -365,8 +365,8 @@ function stepDx() {
     document.querySelectorAll('[data-d]').forEach(x => { const o = opts[+x.dataset.d]; x.disabled = true; if (o.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
     sfx(d.ok ? 'good' : 'bad');
     // simulētājs atmaskots – izsaukums beidzas uzreiz, palīdzēt un vest uz slimnīcu nevajag
-    if (d.ok && c.fake) { M.sc.help = 100; M.sc.decide = 100; M.decision = false; setTimeout(() => finish(true), 700); return; }
-    if (d.ok) { setTimeout(stepTools, 800); return; }
+    if (d.ok && c.fake) { M.sc.help = 100; M.sc.decide = 100; M.decision = false; setTimeout(() => M.state === 'scene' && finish(true), 700); return; }
+    if (d.ok) { setTimeout(() => M.state === 'scene' && stepTools(), 800); return; }
     // nepareizi – parāda pareizo atbildi un ļauj izlasīt savā tempā
     const right = opts.find(o => o.ok), fb = document.createElement('div'); fb.className = 'fact'; fb.innerHTML = `❌ Šoreiz nē. Pareizi ir: <b>${right.t}</b>.<br><small>Pievērs uzmanību pazīmēm aprakstā un pacienta atbildēm.</small>`;
     const nb = document.createElement('button'); nb.className = 'main'; nb.textContent = 'Saprotu, palīdzam →'; nb.onclick = stepTools; $('sheet').append(fb, nb); nb.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
@@ -391,7 +391,7 @@ function cprGame(done) {
   let taps = [], goodN = 0, n = 0, t0 = performance.now(), raf = 0; const ov = document.createElement('div'); ov.className = 'cprOv';
   ov.innerHTML = `<div class="cprBox"><h2>❤️ Spied ritmā!</h2><p>Spied, kad sarkanais punkts ir zaļajā zonā. Īstā dzīvē – 100–120 reizes minūtē, stipri krūškurvja vidū.</p>
     <div class="cpr"><div class="beat"><div class="zone"></div><div class="dot"></div></div><button class="press">❤️</button><div class="cprInfo">0 / 30</div></div></div>`;
-  document.body.appendChild(ov); const dot = ov.querySelector('.dot'), info = ov.querySelector('.cprInfo'), per = 545;
+  document.body.appendChild(ov); const dot = ov.querySelector('.dot'), info = ov.querySelector('.cprInfo'), per = 1090; /* punkts zaļo zonu šķērso divreiz periodā: 110 spiedieni minūtē */
   const loop = () => { const ph = ((performance.now() - t0) % per) / per; dot.style.left = (8 + 84 * (ph < .5 ? ph * 2 : 2 - ph * 2)) + '%'; raf = requestAnimationFrame(loop); }; loop();
   ov.querySelector('.press').addEventListener('pointerdown', e => { e.preventDefault(); const now = performance.now(); n++; sfx('beat'); buzz(20);
     if (taps.length) { const dtp = now - taps[taps.length - 1]; const ok = dtp > 470 && dtp < 660; if (ok) goodN++; info.textContent = `${n} / 30 · ${ok ? '👍 Labi!' : dtp <= 470 ? '⏩ Par ātru' : '⏪ Par lēnu'}`; } else info.textContent = `${n} / 30`;
@@ -789,7 +789,7 @@ function hud() {
   if (M.state === 'toPatient') { dist = Math.round(M.route.len / 10); ti = M.c.who; task = `${M.c.call}<small>${streetOf(M.rx, M.ry)} · ${Math.floor(M.t)} s</small>`; actOn = near(M.rx, M.ry, amb.heli ? 210 : 130) && Math.abs(amb.v) < 70; }
   else if (M.state === 'toHospital') { dist = Math.round(M.route.len / 10); ti = '🏥'; task = `Ved pacientu uz slimnīcu<small>${M.c.name} · ${Math.floor(M.t2)} s</small>`; actOn = near(HOSP_BAY.x, HOSP_BAY.y, amb.heli ? 210 : 140) && Math.abs(amb.v) < 70; actI = '🏥'; actT = 'Nodot'; go = true; }
   else if (M.state === 'scene') { ti = '🩺'; task = 'Palīdzi pacientam'; } else { task = 'Brīvs brauciens<small>Spied zaļo pogu, kad gribi izsaukumu</small>'; actOn = true; actI = '📞'; actT = 'Izsaukums'; go = true; }
-  if (nearFuel() && Math.abs(amb.v) < 70 && M.state !== 'scene' && amb.fuel < 99) { actOn = true; actI = '⛽'; actT = `€${fuelCost()}`; go = true; }
+  if (nearFuel() && Math.abs(amb.v) < 70 && M.state !== 'scene' && amb.fuel < 99 && !(actOn && M.state !== 'idle')) { actOn = true; actI = '⛽'; actT = `€${fuelCost()}`; go = true; }
   const key = [L.l, L.cur, wallet, Math.floor(hourNow() * 6), task, dist, actOn, actI, actT, Math.round(M.cond), Math.round(amb.fuel)].join('|'); if (key === hudKey) return; hudKey = key;
   const hh = hourNow(), clk = `${String(Math.floor(hh)).padStart(2, '0')}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}`; $('sLv').textContent = `${L.l}. līm.`; $('sClk').textContent = `${isNight() ? '🌙' : '☀️'} ${clk}`; $('sXp').style.width = (L.cur / L.need * 100) + '%'; $('sMoney').textContent = `€${wallet}`; $('sMoney').classList.toggle('neg', wallet < 0); $('sFuel').textContent = `⛽ ${Math.round(amb.fuel)}%`; $('sFuel').classList.toggle('low', amb.fuel < 20);
   $('task').innerHTML = `<i class="ti">${ti}</i><div class="tx">${task}</div>` + (dist ? `<span class="dist">${dist} m</span>` : '');
@@ -842,7 +842,7 @@ if (ONLINE && window.firebase && window.TW_FIREBASE) {
     if (!u) { location.href = '../index.html'; return; }
     UID = u.uid; NAME = u.email.split('@')[0]; const db = firebase.database();
     try { const v = (await db.ref('users/' + UID).get()).val() || {}; if (v.name) NAME = v.name; NICK = v.nick || ''; if (v.look) LOOK = Object.assign(LOOK, v.look); } catch (e) {}
-    try { const s = (await db.ref('ap/saves/' + UID).get()).val(); if (s) save = Object.assign(save, s); else { const l = JSON.parse(localStorage.getItem(LKEY())); if (l) save = Object.assign(save, l); } } catch (e) {}
+    save = Object.assign(save, await TW.loadSave('ap/saves/' + UID, LKEY()));
     TW.wallet.watch(UID, v => { if (v != null) { wallet = v; hudKey = ''; } });
     if (window.TW) await TW.ready;
     if (window.TW) { TW.heartbeat(UID, () => ({ game: 'Ātrā palīdzība', where: M.state === 'toHospital' ? 'Ved pacientu uz slimnīcu' : M.state === 'scene' ? 'Pie pacienta' : `Līm. ${levelOf(save.xp).l}`, name: NAME, nick: NICK, lv: levelOf(save.xp).l })); }

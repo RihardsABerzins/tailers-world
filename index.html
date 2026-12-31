@@ -23,8 +23,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js?v=4"></script>
 <script>window.twIsAdmin=window.twIsAdmin||(()=>false);</script>
-<script src="tw-common.js?v=22"></script>
-<script src="tw-social.js?v=4"></script>
+<script src="tw-common.js?v=23"></script>
+<script src="tw-social.js?v=5"></script>
 <script src="tw-ach.js?v=16"></script>
 <style>
   /* spēļu lapas stils: liela bilde, treknie burti ar kontūru, krāsainas joslas ar viļņotu malu, "taustāmas" pogas */
@@ -46,6 +46,7 @@
   .logo{width:44px;height:44px;border-radius:14px;background:var(--blue);display:grid;place-items:center;font-size:23px;flex:none;box-shadow:0 4px 0 var(--ink)}
   .brand{font-weight:900;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 2px 6px #0007}
   .me{display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+  #meMoney:empty{display:none}
   .chip,.me button,#meName{border:0;border-radius:999px;background:#0d1326b8;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:inherit;font-weight:800;font-size:14px;padding:9px 13px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}
   #meName{max-width:44vw;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:480px){header:has(#me[style*=flex]) .brand{display:none}}
@@ -429,7 +430,7 @@ try{ sessionStorage.removeItem('twFrom'); }catch(e){} // Tailerija: no sākumlap
 { const d=new Date(), x=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7), im=x?'pasaule/hero-ziema.webp?v=1':'pasaule/cover.webp?v=2'; $('worldImg').src=im; $('newsImg').src=im; }
 // viesis: poga ved uz profila izveidi (pilsētā vajag kontu)
 $('world').addEventListener('click',e=>{ if(ME) return; e.preventDefault(); if($('auth').style.display!=='grid') return; if(!$('regForm').classList.contains('open')&&!$('loginForm').classList.contains('open')) authTab('reg'); else $('auth').scrollIntoView({behavior:'smooth',block:'nearest'}); });
-function showNews(created){ try{ if(localStorage.getItem('twNews')==='tailerija') return; localStorage.setItem('twNews','tailerija'); }catch(e){} if(created&&Date.now()-created<6e5) return; $('newsModal').classList.add('on'); }
+function showNews(created){ if(!created) return; try{ if(localStorage.getItem('twNews')==='tailerija') return; localStorage.setItem('twNews','tailerija'); }catch(e){} if(created&&Date.now()-created<6e5) return; $('newsModal').classList.add('on'); }
 $('newsLater').onclick=()=>$('newsModal').classList.remove('on');
 if(SUPPORT_URL){ const b=$('supportBtn'); b.href=SUPPORT_URL; b.target='_blank'; b.rel='noopener'; b.textContent='💛 Atbalstīt'; b.removeAttribute('aria-disabled'); }
 
@@ -441,9 +442,8 @@ let INV_BY='';
 
 // ---- konti ----
 const auth=firebase.auth(), db=firebase.database(), TS=firebase.database.ServerValue.TIMESTAMP;
-const BAD=['fuck','shit','bitch','dick','sex','porn','nazi','hitler','pimp','pis','dirs','sūd','sud','kak','huj','hui','bljad','blyat','suka','pidar','pedik','idiot','muļķ','mulk'];
 const norm=s=>s.trim().toLowerCase();
-function checkName(n){ if(!/^[a-z0-9_]{3,16}$/i.test(n)) return 'Lietotājvārdā drīkst būt tikai latīņu burti (a–z), cipari un _ (3–16 zīmes).'; if(BAD.some(w=>n.toLowerCase().includes(w))) return 'Lūdzu, izvēlies citu, pieklājīgu lietotājvārdu.'; return ''; }
+function checkName(n){ if(!/^[a-z0-9_]{3,16}$/i.test(n)) return 'Lietotājvārdā drīkst būt tikai latīņu burti (a–z), cipari un _ (3–16 zīmes).'; if(TW.badName(n)) return 'Lūdzu, izvēlies citu, pieklājīgu lietotājvārdu.'; return ''; }
 const authErr=e=>({'auth/invalid-credential':'Nepareizs lietotājvārds vai parole.','auth/wrong-password':'Nepareizs lietotājvārds vai parole.','auth/user-not-found':'Nepareizs lietotājvārds vai parole.','auth/invalid-email':'Nepareizs lietotājvārds.','auth/too-many-requests':'Pārāk daudz mēģinājumu – pagaidi mazliet.','auth/network-request-failed':'Nav interneta savienojuma.','auth/email-already-in-use':'Šis lietotājvārds jau ir aizņemts.','auth/weak-password':'Parolei jābūt vismaz 6 zīmēm.'}[e.code]||'Kaut kas nogāja greizi. Mēģini vēlreiz.');
 
 // ielogoties / izveidot kontu – katra forma izveras zem savas pogas
@@ -455,11 +455,12 @@ $('loginForm').addEventListener('submit',async e=>{ e.preventDefault(); const b=
   if(checkName(n)&&!/^[a-z0-9_]{3,16}$/.test(n)){ $('lErr').textContent='Nepareizs lietotājvārds vai parole.'; return; }
   b.disabled=true; try{ await auth.signInWithEmailAndPassword(twUserEmail(n),p); }catch(err){ $('lErr').textContent=authErr(err); } b.disabled=false; });
 
+let NEWN='';
 $('regForm').addEventListener('submit',async e=>{ e.preventDefault(); const b=e.submitter; const out=$('rErr'); out.textContent='';
   const disp=$('rName').value.trim(), n=disp.toLowerCase(), p=$('rPass').value, p2=$('rPass2').value; const bad=checkName(disp);
   if(bad){ out.textContent=bad; return; } if(p.length<6){ out.textContent='Parolei jābūt vismaz 6 zīmēm.'; return; } if(p!==p2){ out.textContent='Paroles nesakrīt.'; return; }
   b.disabled=true;
-  try{
+  try{ NEWN=disp; // onAuthStateChanged nostrādā, pirms profils ierakstīts
     if((await db.ref('usernames/'+n).get()).exists()) throw {code:'auth/email-already-in-use'};
     const cred=await auth.createUserWithEmailAndPassword(twUserEmail(n),p); const uid=cred.user.uid;
     try{ await db.ref('usernames/'+n).set(uid); }catch(x){ await cred.user.delete(); throw {code:'auth/email-already-in-use'}; }
@@ -485,12 +486,12 @@ auth.onAuthStateChanged(async u=>{
   $('loading').style.display='none';
   if(!u){ if(INV_BY){ const b=$('invBanner'); b.innerHTML=`🎁 Tevi uzaicināja <b>${INV_BY.replace(/[<>&]/g,'')}</b>! Izveido profilu – un jūs abi saņemsiet medaļu.`; b.style.display='block'; if(!$('regForm').classList.contains('open')) authTab('reg'); }
     $('emailBox').style.display='none'; $('auth').style.display='grid'; $('tryRipo').style.display='flex'; $('games').style.display='none'; setupNotify(null); $('me').style.display='none'; $('hello').innerHTML='Labdien! <span class="wave">👋</span>'; return; }
-  let name=u.email.split('@')[0], prof={}; try{ const s=await db.ref('users/'+u.uid).get(); if(s.exists()){ prof=s.val()||{}; if(prof.name) name=prof.name; } }catch(e){}
+  let name=NEWN&&NEWN.toLowerCase()===u.email.split('@')[0]?NEWN:u.email.split('@')[0], prof={}; try{ const s=await db.ref('users/'+u.uid).get(); if(s.exists()){ prof=s.val()||{}; if(prof.name) name=prof.name; } }catch(e){}
   await TW.ready; ME={uid:u.uid,name,nick:prof.nick||''};
   $('invBanner').style.display='none'; $('auth').style.display='none'; $('tryRipo').style.display='none'; $('games').style.display='block'; $('me').style.display='flex'; paintMe();
   setupNotify(u.uid); setupEmail(u.uid,prof); setupStaff(); setupIdeas(); setupMedals(u.uid,prof); showNews(prof.created); lbSync().catch(()=>{});
   if(!window.TWS.me) TWS.init(ME,{});
-  if(!window._wW){ window._wW=1; TW.wallet.watch(ME.uid,v=>{ $('meMoney').textContent=v!=null?'💰 €'+v:''; $('meMoney').style.color=v<0?'#ff5a6a':'#ffd34d'; }); }
+  if(!window._wW){ window._wW=1; TW.wallet.watch(ME.uid,v=>{ $('meMoney').textContent='💰 €'+(v||0); $('meMoney').style.color=v<0?'#ff5a6a':'#ffd34d'; }); }
   if(!HB) HB=TW.heartbeat(u.uid,()=>({game:'Sākumlapa',where:'',name:ME.name,nick:ME.nick||''}));
 });
 
@@ -537,7 +538,7 @@ function setupMedals(uid,prof){ if(MED.uid===uid) return; MED.uid=uid; MED.invit
 }
 async function copyInvite(url){ let ok=false; try{ await navigator.clipboard.writeText(url); ok=true; }catch(e){}
   $('invInfo').innerHTML=ok?'✅ Saite nokopēta! Iesūti to draugam.':`Iesūti draugam šo saiti:<br><b style="user-select:all;word-break:break-all">${url}</b>`; }
-function paintInvites(){ const n=MED.invites; $('invInfo').textContent=n?`Ar tavu saiti pievienojušies: ${n} ${n===1?'draugs':'draugi'} 🎉 Nākamā medaļa pie ${n<3?3:n<10?10:'…'}!`:'Kad draugs izveidos profilu ar tavu saiti, jūs abi saņemsiet medaļu.'; }
+function paintInvites(){ const n=MED.invites; $('invInfo').textContent=n?`Ar tavu saiti pievienojušies: ${n} ${n%10===1&&n%100!==11?'draugs':'draugi'} 🎉${n<50?` Nākamā medaļa pie ${[3,10,25,50].find(x=>x>n)}!`:''}`:'Kad draugs izveidos profilu ar tavu saiti, jūs abi saņemsiet medaļu.'; }
 async function checkMedals(){ if(!MED.uid) return; const st=MED.stats;
   const p=MED.prof||{}, fresh=await TWA.sync(MED.uid,{invites:MED.invites,friends:MED.friends,invited:MED.invited||!!p.invitedBy,nick:p.nick,notify:p.notify,idea:p.idea,streak:(MED.visits||{}).best||0,days:(MED.visits||{}).days||0});
   renderMedals(); if(fresh.length){ MED.queue.push(...fresh); if(!$('medalModal').classList.contains('on')) showNextMedal(); } }

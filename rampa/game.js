@@ -695,7 +695,7 @@ addEventListener('resize', () => { resize(); }); setInterval(() => { if (innerWi
 
 // ---- lidojums ----
 function go() { MM.trail = [];
-  if (state !== 'shop' && state !== 'end') return;
+  if (state !== 'shop' && state !== 'end') return; if (!own(save.veh)) { openShop(); toast('Šis vēl nav tavs. Izvēlies savu braucamo!'); return; }
   audioInit(); closeSheet(); $('shop').classList.remove('on'); setVehicle(); updateStreaks(VEHM, 0, 0, 0, 0, false); clearFX();
   sim = new Sim(ST, RAMP, WORLD); prev = { z: sim.z, y: sim.y, x: 0, phi: sim.phi, psi: 0, bank: 0, s: 0 }; camPsi = 0; camSnap = true; resetBirds(); ejected = false; boomT = 0; FOCUS = null; camW = 0; runId++; $('eject').classList.remove('on'); acc = 0; runT = 0; crashT = 0; endInfo = null; state = 'ready'; document.body.classList.add('run'); viewOffset();
   gateA = 0; leverK = 0; setLever(0); spShown = -1; speedo(0); $('lever').classList.add('on'); $('dist').classList.add('on'); $('dM').textContent = '0 m'; $('dSub').textContent = VEH[save.veh].i + ' ' + VEH[save.veh].n;
@@ -1028,7 +1028,7 @@ if (ONLINE && window.firebase && window.TW_FIREBASE) {
     if (!u) { location.href = '../index.html'; return; }
     UID = u.uid; NAME = u.email.split('@')[0]; const db = firebase.database();
     try { const v = (await db.ref('users/' + UID).get()).val() || {}; if (v.name) NAME = v.name; NICK = v.nick || ''; if (v.look) LOOK = Object.assign(LOOK, v.look); } catch (e) {}
-    try { const s = (await db.ref('rampa/saves/' + UID).get()).val(); if (s) save = Object.assign(save, s); else { const l = JSON.parse(localStorage.getItem(LKEY())); if (l) save = Object.assign(save, l); } } catch (e) {}
+    save = Object.assign(save, await TW.loadSave('rampa/saves/' + UID, LKEY()));
     TW.wallet.watch(UID, v => { if (v != null) { wallet = v; hudKey = ''; hud(); } });
     if (window.TW) await TW.ready;
     if (window.TW) TW.heartbeat(UID, () => ({ game: 'Mega rampa', where: state === 'run' || state === 'ready' ? `Lido ${VEH[save.veh].i} ${Math.round(sim ? sim.maxZ : 0)} m` : `Darbnīcā (līm. ${levelOf(save.xp).l})`, name: NAME, nick: NICK, lv: levelOf(save.xp).l }));

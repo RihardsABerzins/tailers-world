@@ -26,7 +26,7 @@ function near(a, pref = []) { const st = Number.isInteger(a) ? 1 : .25, out = []
     if (Number.isFinite(v) && v !== a && v >= 0 && !out.includes(v)) out.push(v); if (out.length === 3) break; }
   return out; }
 const WP = [
-  () => { const n = ri(18, 30), k = ri(3, 9); return [`Klasē ir ${n} skolēni. ${k} aizgāja uz koncertu. Cik palika klasē?`, n - k, `${n} − ${k} = ${n - k}.`]; },
+  () => { const n = ri(18, 30), k = ri(3, 9); return [`Klasē ir ${n} ${n === 21 ? 'skolēns' : 'skolēni'}. ${k} aizgāja uz koncertu. Cik palika klasē?`, n - k, `${n} − ${k} = ${n - k}.`]; },
   () => { const b = ri(3, 6), c = ri(4, 8); return [`Katrā no ${b} kastēm ir ${c} zīmuļi. Cik zīmuļu ir pavisam?`, b * c, `${b} · ${c} = ${b * c}.`]; },
   () => { const n = ri(3, 8) * 4; return [`${n} konfektes vienādi sadala 4 draugiem. Cik dabū katrs?`, n / 4, `${n} : 4 = ${n / 4}.`]; },
   () => { const p = ri(2, 9), q = ri(11, 25); return [`Grāmata maksā €${q}, pildspalva €${p}. Cik maksā abas kopā?`, p + q, `${q} + ${p} = ${p + q}.`]; },
@@ -310,7 +310,7 @@ function endLesson() {
   const ok = L.ok, perfect = ok === QN, stars = ok >= 7 ? 3 : ok >= 5 ? 2 : 1, md = Math.round(L.mood);
   const lunch = save.day % 4 === 1, dayEnd = save.day % 4 === 3;
   const money = 3 + ok * 5 + L.caught + L.wcOk + (md >= 80 ? 5 : 0) + (perfect ? 5 : 0) + (dayEnd ? 10 : 0), xp = ok * 10 + L.caught * 5 + L.wcOk * 5 + (perfect ? 20 : 0);
-  save.day++; save.en = Math.round(energy);
+  save.day++; save.en = dayEnd ? 100 : Math.round(energy);
   const lv0 = levelOf(save.xp).l; save.xp += xp; save.lessons++; save.correct += ok; save.caught += L.caught; if (perfect) save.perfect++; save.tut = 1;
   const lv1 = levelOf(save.xp).l; persist(); walletAdd(money); medals(); hud();
   const praise = perfect ? '🏆 Izcila stunda!' : stars === 3 ? '🌟 Lieliska stunda!' : stars === 2 ? '👍 Laba stunda!' : '🙂 Stunda pabeigta!';
@@ -807,11 +807,11 @@ function shop(back) {
     <div class="shop">${DECO.map(d => `<button data-d="${d.id}" class="${save.deco[d.id] ? 'own' : wallet < d.p ? 'no' : ''}"><i>${d.i}</i>${d.n}<em>${save.deco[d.id] ? '✔ Ir klasē' : '€' + d.p}</em></button>`).join('')}</div>
     <button class="main" id="shopOk">✔ Gatavs</button>`, back);
   document.querySelectorAll('[data-b]').forEach(el => el.onclick = () => { const b = BOARDS.find(o => o.id === el.dataset.b);
-    if (!save.boards[b.id]) { if (wallet < b.p) { toast(`💰 Vēl jānopelna €${b.p - wallet} – vadi stundas!`); sfx('bad'); return; } walletAdd(-b.p); save.boards[b.id] = 1; sfx('win'); medals(); }
+    if (!save.boards[b.id]) { if (wallet < b.p) { toast(`💰 Vēl jānopelna €${b.p - wallet} – vadi stundas!`); sfx('bad'); return; } if (!TW.buyOk(b.p, wallet, b.n, el, { i: '🖍' })) return; walletAdd(-b.p); save.boards[b.id] = 1; sfx('win'); medals(); }
     else sfx('tick'); save.board = b.id; persist(); shop(back); toast(`🖍 Tāfele tagad ir ${b.n.toLowerCase()}!`); });
   document.querySelectorAll('[data-d]').forEach(el => el.onclick = () => { const d = DECO.find(o => o.id === el.dataset.d); if (save.deco[d.id]) return;
     if (wallet < d.p) { toast(`💰 Vēl jānopelna €${d.p - wallet} – vadi stundas!`); sfx('bad'); return; }
-    walletAdd(-d.p); save.deco[d.id] = 1; persist(); medals(); sfx('win'); toast(`${d.i} ${d.n} ir tavā klasē!`); shop(back); });
+    if (!TW.buyOk(d.p, wallet, d.n, el, { i: d.i })) return; walletAdd(-d.p); save.deco[d.id] = 1; persist(); medals(); sfx('win'); toast(`${d.i} ${d.n} ir tavā klasē!`); shop(back); });
   $('shopOk').onclick = back;
 }
 $('gear').onclick = e => { e.stopPropagation(); audioInit(); const wasOpen = $('ov').classList.contains('on'), prev = wasOpen ? $('sheet').innerHTML : null;
@@ -870,7 +870,7 @@ if (ONLINE && window.firebase && window.TW_FIREBASE) {
     if (!u) { location.href = '../index.html'; return; }
     UID = u.uid; NAME = u.email.split('@')[0]; const db = firebase.database();
     try { const v = (await db.ref('users/' + UID).get()).val() || {}; if (v.name) NAME = v.name; NICK = v.nick || ''; } catch (e) {}
-    try { const s = (await db.ref('skola/saves/' + UID).get()).val(); if (s) save = Object.assign(save, s); else { const l = JSON.parse(localStorage.getItem(LKEY())); if (l) save = Object.assign(save, l); } } catch (e) {}
+    save = Object.assign(save, await TW.loadSave('skola/saves/' + UID, LKEY()));
     save.miss = save.miss || []; save.seen = save.seen || []; save.deco = save.deco || {}; save.boards = save.boards || { green: 1 }; save.board = save.board || 'green'; save.day = save.day || 0; energy = save.en ?? 100;
     TW.wallet.watch(UID, v => { if (v != null) { wallet = v; hudKey = ''; hud(); } });
     if (window.TW) await TW.ready;

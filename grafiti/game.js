@@ -695,7 +695,7 @@ function openFoodShop(kind){ mode='shop'; promptEl.style.display='none'; renderF
 function renderFoodShop(kind){ save.snacks=save.snacks||{};
   const rows=snackIds(kind).map(id=>{ const x=SNACKS[id], pr=snackPrice(id); return `<div class="row bagRow"><div class="bi">${x.i}</div><div class="n"><b>${x.n}</b> <small>+${x.f}% food</small><br><small>In bag: ${save.snacks[id]||0}</small></div><button data-buy="${id}" ${save.money<pr?'disabled':''}>€ ${pr}</button></div>`; }).join('');
   shopEl.innerHTML=`<h2 class="hd">${kind==='pizza'?'🍕 Pizzeria':'🍔 Café'} <span class="mon">€ ${save.money}</span></h2><p class="sub">Takeaway – the food goes into your backpack 🎒. Eat it whenever you are hungry!</p>${rows}<br><button id="shopClose">Close<span class="kh"> (E / Esc)</span></button>`;
-  shopEl.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{ const id=b.dataset.buy, pr=snackPrice(id); if(save.money<pr||!TW.buyOk(pr,save.money,tr1(SNACKS[id].n),b,{i:SNACKS[id].i})) return; save.money-=pr; save.snacks[id]=(save.snacks[id]||0)+1; stat('eat'); sfx('buy'); persist(); dispMoney=save.money; shownMoney=-1; renderFoodShop(kind); renderInv(); });
+  shopEl.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{ const id=b.dataset.buy, pr=snackPrice(id); if(save.money<pr||!TW.buyOk(pr,save.money,tr1(SNACKS[id].n),b,{i:SNACKS[id].i})) return; save.money-=pr; save.snacks[id]=(save.snacks[id]||0)+1; sfx('buy'); persist(); dispMoney=save.money; shownMoney=-1; renderFoodShop(kind); renderInv(); });
   document.getElementById('shopClose').onclick=closeShop; }
 function eatSnack(id){ save.snacks=save.snacks||{}; if(!(save.snacks[id]>0)) return; if(save.food>=100){ toast('🍔 You are full!'); return; }
   save.snacks[id]--; save.food=Math.min(100,(save.food||0)+SNACKS[id].f); foodBand=3; stat('eat'); persist(); sfx('buy'); floatText(player.x,GROUND-110,`+${SNACKS[id].f}% ${SNACKS[id].i}`,'#7cff8a'); toast(`${SNACKS[id].i} Yum! Food ${Math.round(save.food)}%`); renderInv(); }
@@ -1416,6 +1416,7 @@ function finishDraw(){ if(curWall&&curWall.isBonus){ finishBonus(); return; } if
   // krāsas bonuss – pēc tā, cik garu līniju ar katru krāsu uzvilka (nevis viens neona punkts visai sienai)
   const sl=s_=>{ let L=0; for(let i=1;i<s_.pts.length;i++) L+=Math.hypot(s_.pts[i].x-s_.pts[i-1].x,s_.pts[i].y-s_.pts[i-1].y); return L; };
   let tot=0, wsum=0, needL=0; strokes.forEach(s_=>{ const L=sl(s_); tot+=L; wsum+=L*colorById(s_.color).mult; if(s_.color===curWall.need) needL+=L; });
+  if(!tot){ leaveDraw(false); return; } // tukša siena – ne balvas, ne tukšs slānis pāri citu zīmējumiem
   const r=evaluate(), mult=Math.max(1,Math.round((tot?wsum/tot:1)*100)/100), wrongColor=curWall.need&&tot&&needL/tot<.5;
   const money=Math.round(TIERS[curWall.tier].base*r.acc*r.acc*mult*(wrongColor?.5:1));
   const rating=r.acc>=.9?'Masterpiece!':r.acc>=.75?'Super!':r.acc>=.5?'Good':r.acc>=.25?'Poor':'Scribble';
@@ -1579,7 +1580,7 @@ function drawMetroInterior(vx0,vx1){
     rr(ctx,w.cx-100,w.py-54,200,30,15,'#ffc933'); ctx.fillStyle='#1b2140'; ctx.font='bold 14px ui-rounded, system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(w.cool>0?`⏳ drying ${Math.ceil(w.cool)} s`:`🎁 BONUS · shape ${w.tier+1}`,w.cx,w.py-39); ctx.textBaseline='alphabetic'; });
 }
 function rollBoxTier(acc){ const w=[70,22+8*acc,7+4*acc,1+1.5*acc]; let r=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<4;i++){ if((r-=w[i])<0) return i; } return 0; }
-function finishBonus(){ const w=curWall, r=evaluate();
+function finishBonus(){ if(!strokes.some(s_=>s_.pts.length>1)){ leaveDraw(false); return; } const w=curWall, r=evaluate();
   const bt=Math.random()<.15+.25*r.acc?rollBoxTier(r.acc):-1, cash=Math.round(TIERS[w.tier].base*.25*r.acc);
   stat('bonus'); if(cash>0){ save.money+=cash; stat('earned',cash); shownMoney=-1; } persist();
   redraw(false); const art=artFromDraw();
@@ -1712,7 +1713,7 @@ function ctxInfo(){ if(mode!=='world') return null;
   if(hidden) return null;
   const l=nearLot; if(!l) return null;
   if(l.kind==='wall'&&l.rep) return l.cool>0?{i:'⏳',t:Math.ceil(l.cool)+' s'}:{i:'🔁',t:'Repeat'};
-  if(l.kind==='wall') return locked(l)?{i:'🔒',t:'Lv '+(l.tier+1)}:l.need&&!save.colors.includes(l.need)?{i:'🛒',t:colorById(l.need).name}:l.cool>0?{i:'⏳',t:Math.ceil(l.cool)+' s'}:{i:'🎨',t:'Paint'};
+  if(l.kind==='wall') return locked(l)?{i:'🔒',t:(window.TW_LANG==='en'?'Lv ':'Līm. ')+(l.tier+1)}:l.need&&!save.colors.includes(l.need)?{i:'🛒',t:colorById(l.need).name}:l.cool>0?{i:'⏳',t:Math.ceil(l.cool)+' s'}:{i:'🎨',t:'Paint'};
   if(l.kind==='mwall') return l.cool>0?{i:'⏳',t:Math.ceil(l.cool)+' s'}:{i:'🎁',t:'Bonus'};
   return {paint:{i:'🛒',t:'Shop'},cafe:{i:'🍔',t:'Buy'},pizza:{i:'🍕',t:'Buy'},shoes:{i:'👟',t:'Shop'},barber:{i:'💈',t:'Look'},metro:{i:'🚇',t:'Metro'},mtrain:{i:'🚆',t:'Travel'},mexit:{i:'⬆️',t:'Exit'}}[l.kind]||null; }
 function updateCtx(){ if(!isTouch) return; const c=ctxInfo(), hs=hidden?'out':nearHide?'in':'';
@@ -1786,7 +1787,7 @@ if(window.firebase&&window.TW_FIREBASE&&location.protocol==='https:'){
       await loadSave(u.uid);
       if(window.TWA){ const v=await TWA.visit(u.uid); NET.visits={streak:v.best||0,days:v.days||0}; }
       NET.on=true; netStats(true); toast(`👋 ${window.TW_LANG==='en'?'Hi':'Sveiks'}, <span data-notr>${String(TW.display(NET.name,NET.nick)).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}</span>${TW.badge(TW.role(NET.uid))?' '+TW.badge(TW.role(NET.uid)):''}!`);
-      TW.heartbeat(NET.uid,()=>({game:'Graffiti RPG',where:inMetro?'Metro':`City ${curCity+1} · Līm. ${level()}`,name:NET.name,nick:NET.nick||'',lv:level()}));
+      TW.heartbeat(NET.uid,()=>({game:'Graffiti RPG',where:inMetro?'Metro':`Pilsēta ${curCity+1}`,name:NET.name,nick:NET.nick||'',lv:level()}));
       NET.db.ref('kicks/'+NET.uid).on('value',s=>{ const k=s.val(); if(k&&k.until>TW.now()) kickedOut(k); },()=>{});
       let st=''; try{ st=sessionStorage.getItem('twMode'); }catch(e){}
       if(window.TWS) TWS.init({uid:NET.uid,name:NET.name,nick:NET.nick||''},{fab:false,getCity:()=>inMetro?null:curCity,
@@ -1801,9 +1802,8 @@ if(window.firebase&&window.TW_FIREBASE&&location.protocol==='https:'){
 // lai brālis uz tās pašas planšetes nepaņem māsas progresu.
 async function loadSave(uid){
   const rd=k=>{ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }, xpOf=s=>(s&&s.xp)||0;
-  let cloud=null, cloudOk=false, stats=null;
-  try{ cloud=(await NET.db.ref(DBP+'saves/'+uid).get()).val(); cloudOk=true; }catch(e){}
-  if(cloudOk&&!cloud) try{ cloud=(await NET.db.ref('saves/'+uid).get()).val(); }catch(e){} // vecā vieta (pirms spēļu zariem)
+  let cloud=await TW.loadSave(DBP+'saves/'+uid,''), stats=null; // bez tīkla neatgriežas (rāda „Mēģināt vēlreiz”) – citādi tukšs progress pārrakstītu īsto
+  if(!cloud) cloud=await TW.loadSave('saves/'+uid,''); // vecā vieta (pirms spēļu zariem)
   let best=cloud; const mine=rd('grafitiRPG:'+uid); if(xpOf(mine)>xpOf(best)) best=mine;
   const legacy=rd('grafitiRPG');
   if(legacy&&!cloud){ try{ stats=(await NET.db.ref('stats/'+uid).get()).val(); }catch(e){}
@@ -1818,7 +1818,7 @@ async function loadSave(uid){
   saveUid=uid; saveOk=true; _lx=-1; dispMoney=save.money; shownMoney=-1; foodBand=3;
   metroObjs.forEach(o=>{ if(o.kind==='mwall'){ o.tier=Math.max(0,level()-1-Math.floor(Math.random()*4)); o.shape=pickShape(o.tier); } });
   renderInv(); updateHud(); setTimeout(dailyGift,2500); setTimeout(repCheck,6000);
-  if(cloudOk) NET.db.ref(DBP+'saves/'+uid).set(JSON.parse(JSON.stringify(save))).catch(()=>{}); }
+  NET.db.ref(DBP+'saves/'+uid).set(JSON.parse(JSON.stringify(save))).catch(()=>{}); }
 // Ikdienas dāvana: katru nakti 02:00 +€20 (tieši melnās krāsas uzpilde). Laiks pēc servera pulksteņa.
 function dailyGift(){ if(!saveOk) return; const d=new Date(Date.now()+(NET.off||0)-2*3600e3), key=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
   if(save.daily===key) return; save.daily=key; save.money+=20; dispMoney=save.money-20; shownMoney=-1; persist(); ding([523,659,784,1047]);
@@ -1826,9 +1826,14 @@ function dailyGift(){ if(!saveOk) return; const d=new Date(Date.now()+(NET.off||
 setInterval(dailyGift,60000);
 let walletBase=0, walletBusy=false;
 function walletSync(){ if(!saveUid||walletBusy||!NET.on) return; const d=Math.round(save.money-walletBase); if(!d) return; walletBusy=true; const sent=save.money;
-  TW.wallet.add(saveUid,d).then(v=>{ save.money=v+(save.money-sent); walletBase=v; walletBusy=false; shownMoney=-1; }).catch(()=>{ walletBusy=false; }); }
+  TW.wallet.add(saveUid,d).then(v=>{ save.money=v+(save.money-sent); walletBase=v; walletBusy=false; shownMoney=-1; }).catch(e=>{ if(e&&e.message==='disconnect') walletBase+=d; /* aizgāja līdz serverim, tikai atbilde nepaspēja – otrreiz nesūtām */ walletBusy=false; }); }
 function cloudSave(){ walletSync(); if(NET.on&&saveOk&&saveUid) NET.db.ref(DBP+'saves/'+saveUid).set(JSON.parse(JSON.stringify(save))).catch(()=>{}); }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') cloudSave(); });
+// capture: jāpaspēj pirms tw-common.js, kas paslēpjot lapu atslēdz savienojumu (citādi nopelnītā nauda pazūd)
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ hidAt=Date.now(); cloudSave(); } else backCheck(); },true);
+addEventListener('pagehide',()=>{ if(document.visibilityState!=='hidden') cloudSave(); },true);
+// atgriežoties: ja pa to laiku tajā pašā kontā spēlēts citā ierīcē, ielādē jaunāko, nevis pārraksta to ar veco
+let hidAt=0; async function backCheck(){ if(!NET.on||!saveOk||!saveUid||Date.now()-hidAt<20000) return; saveOk=false;
+  try{ const c=await Promise.race([NET.db.ref(DBP+'saves/'+saveUid).get(),new Promise((r,j)=>setTimeout(()=>j(new Error('laiks')),8000))]), v=c.val(); if(v&&(v.xp||0)>(save.xp||0)){ location.reload(); return; } }catch(e){} saveOk=true; }
 function netTick(){ if(!NET.on) return;
   if(window.TW&&TW.active&&!TW.active()){ if(NET.ref){ NET.ref.remove().catch(()=>{}); NET.ref.onDisconnect().cancel(); NET.ref=null; } NET.city=-2; return; } // fonā/neaktīvs – citiem nerādāmies
   const c=inMetro?-1:curCity;

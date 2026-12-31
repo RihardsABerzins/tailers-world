@@ -54,7 +54,7 @@ setInterval(() => { if (dirty && performance.now() - lastSave > 3000) flush(); }
 addEventListener('pagehide', () => { dirty = 1; flush(); }, true); document.addEventListener('visibilitychange', () => { if (document.hidden) { dirty = 1; flush(); } }, true);
 // maciņš uzreiz mainās ekrānā; serverim sūta pa vienai transakcijai, un kamēr tā ceļā, jaunās summas krājas wPend (citādi veca atbilde uz brīdi noņemtu tikko paņemto monētu)
 let wPend = 0, wBusy = false; const walletGot = v => { wallet = v + wPend; hudDirty(); };
-function walletSend() { if (wBusy || !wPend) return; const d = wPend; wPend = 0; wBusy = true; const end = () => { wBusy = false; walletSend(); }; TW.wallet.add(UID, d).then(v => { walletGot(v); end(); }).catch(end); }
+function walletSend() { if (wBusy || !wPend) return; const d = wPend; wPend = 0; wBusy = true; const end = () => { wBusy = false; walletSend(); }; TW.wallet.add(UID, d).then(v => { walletGot(v); end(); }).catch(e => { if (e && e.message === 'maxretry') { wPend += d; setTimeout(end, 1500); } else end(); }); }
 function walletAdd(m, quiet) { m = Math.round(m > 0 && !quiet && window.tal ? m * (1 + tal('cash')) : m); if (!m) return; wallet += m; hudDirty(); if (!quiet && m > 0) { floatTxt('+' + eur(m), '#ffd34d'); sfx('coin'); }
   if (UID) { wPend += m; walletSend(); } else try { localStorage.setItem('paWalletDev', wallet); } catch (e) {} }
 // pirkums: pietiek naudas + jautājums (TW.buyOk, tw-common.js); el – poga, ko pēc „Jā” nospiež vēlreiz
