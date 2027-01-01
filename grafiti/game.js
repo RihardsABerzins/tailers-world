@@ -1317,7 +1317,7 @@ function evaluate(){ if(!targetSamples.length) return {acc:0,cover:0,prec:0};
   const prec=pts.filter(p=>near(p,targetSamples,tol*1.6)).length/pts.length;
   return {acc:cover*prec,cover,prec};
 }
-function leaveDraw(burst){ stopPaint(); dOv.classList.remove('on'); mode='exiting'; tr.t=0; tr.burst=burst; player.face='up'; }
+function leaveDraw(burst){ if(mode!=='draw'||!tr) return; /* dubults pieskāriens vai tikko notverts */ stopPaint(); dOv.classList.remove('on'); mode='exiting'; tr.t=0; tr.burst=burst; player.face='up'; }
 // Rezultāta kartīte: zvaigznes, zīmējums virs kontūras un ikonas (bērniem – mazāk teksta). Netraucē spēlei, pazūd pati.
 let resT=0;
 function showResult(o){ const el=document.getElementById('result'); clearTimeout(resT);
@@ -1412,7 +1412,7 @@ function finishRepeat(){ const w=curWall, src=w.repSrc, f=freeFrame(); let tot=0
   const wx=w.px+PANEL.w/2, wy=w.py+PANEL.h/2; leaveDraw(true);
   if(money>0){ coins(wx,wy+40,Math.min(24,4+Math.round(money/12))); floatText(wx,wy-30,`+€${money}`,'#ffd34d'); sfx('coin'); }
   showResult(Object.assign(res,{money,xp:xpGain,mult,lvUp:level()>lv0?level():0,art})); }
-function finishDraw(){ if(curWall&&curWall.isBonus){ finishBonus(); return; } if(curWall&&curWall.rep){ finishRepeat(); return; } if(curWall&&curWall.free){ finishFree(); return; }
+function finishDraw(){ if(mode!=='draw'||!tr) return; if(curWall&&curWall.isBonus){ finishBonus(); return; } if(curWall&&curWall.rep){ finishRepeat(); return; } if(curWall&&curWall.free){ finishFree(); return; }
   // krāsas bonuss – pēc tā, cik garu līniju ar katru krāsu uzvilka (nevis viens neona punkts visai sienai)
   const sl=s_=>{ let L=0; for(let i=1;i<s_.pts.length;i++) L+=Math.hypot(s_.pts[i].x-s_.pts[i-1].x,s_.pts[i].y-s_.pts[i-1].y); return L; };
   let tot=0, wsum=0, needL=0; strokes.forEach(s_=>{ const L=sl(s_); tot+=L; wsum+=L*colorById(s_.color).mult; if(s_.color===curWall.need) needL+=L; });
@@ -1736,7 +1736,7 @@ function actionE(){
   else if(nearLot.kind==='shoes') openShoes();
   else if(nearLot.kind==='barber') openBarber();
 }
-function toggleFS(){ const d=document; if(!d.fullscreenElement) (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement); else (d.exitFullscreen||d.webkitExitFullscreen||(()=>{})).call(d); }
+function toggleFS(){ const d=document; if(!d.fullscreenElement){ const p=(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement); if(p&&p.catch) p.catch(()=>{}); } else (d.exitFullscreen||d.webkitExitFullscreen||(()=>{})).call(d); }
 document.getElementById('fsBtn').onclick=toggleFS;
 addEventListener('keydown',e=>{
   audioInit();
