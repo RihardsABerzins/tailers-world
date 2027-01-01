@@ -242,7 +242,7 @@
 <script src="jaungads.js?v=1"></script><!-- Jaungada sveiciens līdz 10.01.2027.; pēc tam dzēst -->
 <!-- augša: Tailerijas bilde visā platumā, viena galvenā poga -->
 <section class="hero">
-  <img id="worldImg" src="pasaule/cover.webp" alt="Tailerija – pilsēta, kur spēlēt kopā ar draugiem">
+  <img id="worldImg" alt="Tailerija – pilsēta, kur spēlēt kopā ar draugiem"><script src="hero2027.js?v=1"></script><!-- ieliek bildi; līdz 10.01.2027. – nakts ar salūtu un 2027 -->
   <div class="cloud" style="top:16%;animation-duration:48s;animation-delay:-20s"></div><div class="cloud" style="top:30%;transform:scale(.7);animation-duration:64s;animation-delay:-45s"></div>
   <div class="fly" style="top:22%;animation-duration:17s">✈️</div><div class="fly" style="top:48%;font-size:22px;animation-duration:24s;animation-delay:-11s">✈️</div>
   <header><div class="logo">🎮</div><div class="brand">Tailers World</div>
@@ -271,7 +271,7 @@
 <section class="band b-blue"><div class="in">
   <div class="invbanner" id="invBanner"></div>
 
-  <div class="tries" id="tryRipo"><a class="tryit" href="lido/index.html"><img src="lido/cover.webp?v=1" alt=""><span><b>Pamēģini bez konta</b><small>Lido – spied un izlido cauri 999 logiem</small></span><i class="tri"></i></a><a class="tryit" href="ripo/index.html"><img src="ripo/cover.webp?v=1" alt=""><span><b>Pamēģini bez konta</b><small>Ripo! – sver telefonu un ripini bumbu</small></span><i class="tri"></i></a></div>
+  <div class="tries" id="tryRipo"><a class="tryit" href="lido/index.html"><img src="lido/cover.webp?v=2" alt=""><span><b>Pamēģini bez konta</b><small>Lido – spied un izlido cauri 999 logiem</small></span><i class="tri"></i></a><a class="tryit" href="ripo/index.html"><img src="ripo/cover.webp?v=2" alt=""><span><b>Pamēģini bez konta</b><small>Ripo! – sver telefonu un ripini bumbu</small></span><i class="tri"></i></a></div>
 
   <div class="auth" id="auth">
     <h2 class="fat">Ienāc spēlē</h2>
@@ -428,7 +428,7 @@ const SUPPORT_URL='';
 const $=id=>document.getElementById(id);
 try{ sessionStorage.removeItem('twFrom'); }catch(e){} // Tailerija: no sākumlapas atvērta spēle atgriežas sākumlapā
 // bilde: ziemā svētku pilsēta, citādi parastā
-{ const d=new Date(), x=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7), im=x?'pasaule/hero-ziema.webp?v=1':'pasaule/cover.webp?v=2'; $('worldImg').src=im; $('newsImg').src=im; }
+{ const d=new Date(), x=d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=7), im=x?'pasaule/hero-ziema.webp?v=1':'pasaule/cover.webp?v=2'; $('newsImg').src=im; }
 // viesis: poga ved uz profila izveidi (pilsētā vajag kontu)
 $('world').addEventListener('click',e=>{ if(ME) return; e.preventDefault(); if($('auth').style.display!=='grid') return; if(!$('regForm').classList.contains('open')&&!$('loginForm').classList.contains('open')) authTab('reg'); else $('auth').scrollIntoView({behavior:'smooth',block:'nearest'}); });
 function showNews(created){ if(!created) return; try{ if(localStorage.getItem('twNews')==='tailerija') return; localStorage.setItem('twNews','tailerija'); }catch(e){} if(created&&Date.now()-created<6e5) return; $('newsModal').classList.add('on'); }
